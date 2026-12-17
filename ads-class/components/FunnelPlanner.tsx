@@ -3,8 +3,9 @@
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { base } from '@/lib/lang';
+import { linkTo } from '@/lib/lang';
 import type { Lang } from '@/lib/lang';
+import { pick, say, unmarked } from '@/lib/shan';
 import { FIXED_DESTINATIONS, GOALS, PLANNER_SOURCES, createFunnelPlan, suggestGoals } from '@/lib/funnel';
 import type { AdPlatform, Destination, FunnelPlan, GoalId } from '@/lib/funnel';
 import './FunnelPlanner.css';
@@ -50,25 +51,25 @@ const TEXT = {
 };
 
 export function planAsText(plan: FunnelPlan, lang: Lang): string {
-  const t = TEXT[lang];
+  const t = pick(TEXT, lang);
   const i = plan.input;
-  return [
-    t.title, `${t.brief}: ${i.brief}`, `${t.goal}: ${GOALS.find((g) => g.id === i.goal)!.label[lang]}`,
+  return unmarked([
+    t.title, `${t.brief}: ${i.brief}`, `${t.goal}: ${pick(GOALS.find((g) => g.id === i.goal)!.label, lang)}`,
     `${t.overview}: ${i.platform} · ${t.destinations[i.destination]} · ${i.tracking ? t.trackingReady : t.noTracking} · ${i.warmAudience ? t.warmReady : t.noWarm}`,
     ...(plan.blocked ? [t.unavailable] : []), ...(i.goal === 'retarget' && !i.warmAudience ? [t.pendingAudience] : []),
-    `${t.primary}: ${plan.primary.objective}`, `${t.settings}: ${plan.primary.settings}`, plan.primary.reason[lang], `${t.metric}: ${plan.primary.metric[lang]}`, plan.start[lang],
-    t.prep, ...plan.preparation.map((p) => `• ${p[lang]}`), t.funnel,
+    `${t.primary}: ${plan.primary.objective}`, `${t.settings}: ${plan.primary.settings}`, pick(plan.primary.reason, lang), `${t.metric}: ${pick(plan.primary.metric, lang)}`, pick(plan.start, lang),
+    t.prep, ...plan.preparation.map((p) => `• ${pick(p, lang)}`), t.funnel,
     ...plan.stages.flatMap((s) => [
-      `${s.id}: ${s.title[lang]} · ${s.primary ? t.primaryStage : ''} ${s.paid ? t.paid : t.organic}`,
-      `${t.audience}: ${s.audience[lang]}`, `${t.content}: ${s.content[lang]}`, `${t.action}: ${s.action[lang]}`,
-      ...(s.paid ? [`${t.primary}: ${s.recommendation.objective}`, `${t.settings}: ${s.recommendation.settings}`, `${t.metric}: ${s.recommendation.metric[lang]}`] : []),
-      `${t.lesson}: ${typeof window === 'undefined' ? '' : window.location.origin}${base(lang)}/${s.recommendation.lesson.platform}/${s.recommendation.lesson.topic}/${(s.recommendation.lesson.example ?? 1) > 1 ? `${s.recommendation.lesson.example}/` : ''}`,
-    ]), t.questions, ...plan.questions.map((p) => `• ${p[lang]}`), t.notes, ...plan.notes.map((p) => `• ${p[lang]}`), t.sources, ...PLANNER_SOURCES.map((s) => `${s.name}: ${s.url}`),
-  ].join('\n\n');
+      `${s.id}: ${pick(s.title, lang)} · ${s.primary ? t.primaryStage : ''} ${s.paid ? t.paid : t.organic}`,
+      `${t.audience}: ${pick(s.audience, lang)}`, `${t.content}: ${pick(s.content, lang)}`, `${t.action}: ${pick(s.action, lang)}`,
+      ...(s.paid ? [`${t.primary}: ${s.recommendation.objective}`, `${t.settings}: ${s.recommendation.settings}`, `${t.metric}: ${pick(s.recommendation.metric, lang)}`] : []),
+      `${t.lesson}: ${typeof window === 'undefined' ? '' : window.location.origin}${linkTo(lang, `${s.recommendation.lesson.platform}/${s.recommendation.lesson.topic}/${(s.recommendation.lesson.example ?? 1) > 1 ? `${s.recommendation.lesson.example}/` : ''}`)}`,
+    ]), t.questions, ...plan.questions.map((p) => `• ${pick(p, lang)}`), t.notes, ...plan.notes.map((p) => `• ${pick(p, lang)}`), t.sources, ...PLANNER_SOURCES.map((s) => `${s.name}: ${s.url}`),
+  ].join('\n\n'));
 }
 
 export function FunnelPlanner({ lang }: { lang: Lang }) {
-  const t = TEXT[lang];
+  const t = pick(TEXT, lang);
   const [brief, setBrief] = useState('');
   const [goal, setGoal] = useState<GoalId | 'auto'>('auto');
   const [platform, setPlatform] = useState<AdPlatform>('meta');
@@ -86,7 +87,7 @@ export function FunnelPlanner({ lang }: { lang: Lang }) {
   const fixedDestination = previewGoal ? FIXED_DESTINATIONS[previewGoal] : undefined;
   const changed = () => { setPlan(null); setError(''); setStatus(''); };
   const chooseExample = (g: typeof GOALS[number]) => {
-    changed(); setBrief(g.example[lang]); setGoal(g.id);
+    changed(); setBrief(unmarked(pick(g.example, lang))); setGoal(g.id);
     if (g.id === 'traffic') setDestination('website');
     if (g.id === 'app') setDestination('app');
     if (g.id === 'store' || g.id === 'calls') setDestination('store');
@@ -113,20 +114,20 @@ export function FunnelPlanner({ lang }: { lang: Lang }) {
   }
   function lessonHref(recommendation: FunnelPlan['primary']) {
     const l = recommendation.lesson;
-    return `${base(lang)}/${l.platform}/${l.topic}/${(l.example ?? 1) > 1 ? `${l.example}/` : ''}`;
+    return linkTo(lang, `${l.platform}/${l.topic}/${(l.example ?? 1) > 1 ? `${l.example}/` : ''}`);
   }
   return (
     <div className="fp">
       <header className="fp-header"><p className="fp-eyebrow">{t.tag}</p><h1>{t.title}</h1><p>{t.intro}</p></header>
       <form className="fp-form" onSubmit={submit}>
-        <div className="fp-examples"><h2>{t.examples}</h2><div>{GOALS.slice(0, 8).map((g) => <button type="button" key={g.id} onClick={() => chooseExample(g)}>{g.label[lang]}</button>)}</div></div>
+        <div className="fp-examples"><h2>{t.examples}</h2><div>{GOALS.slice(0, 8).map((g) => <button type="button" key={g.id} onClick={() => chooseExample(g)}>{pick(g.label, lang)}</button>)}</div></div>
         <label className="fp-field" htmlFor="client-brief">{t.brief}<textarea id="client-brief" value={brief} maxLength={1500} rows={4} placeholder={t.placeholder} onChange={(e) => { changed(); setBrief(e.target.value); setGoal('auto'); }} aria-describedby="brief-privacy goal-hint" /></label>
         <p className="fp-hint" id="brief-privacy">{t.privacy}</p>
-        {brief.trim() && <p className="fp-detection" id="goal-hint">{suggestions.length === 1 ? `${t.matched}: ${GOALS.find((g) => g.id === suggestions[0])!.label[lang]}` : suggestions.length > 1 ? t.ambiguous : t.unknown}</p>}
+        {brief.trim() && <p className="fp-detection" id="goal-hint">{suggestions.length === 1 ? `${t.matched}: ${pick(GOALS.find((g) => g.id === suggestions[0])!.label, lang)}` : suggestions.length > 1 ? t.ambiguous : t.unknown}</p>}
         <div className="fp-fields">
-          <label className="fp-field" htmlFor="primary-goal">{t.goal}<select id="primary-goal" value={goal} onChange={(e) => { changed(); setGoal(e.target.value as GoalId | 'auto'); if (e.target.value === 'app') setDestination('app'); }}><option value="auto">{t.auto}</option>{GOALS.map((g) => <option key={g.id} value={g.id}>{g.label[lang]}</option>)}</select></label>
+          <label className="fp-field" htmlFor="primary-goal">{t.goal}<select id="primary-goal" value={goal} onChange={(e) => { changed(); setGoal(e.target.value as GoalId | 'auto'); if (e.target.value === 'app') setDestination('app'); }}><option value="auto">{t.auto}</option>{GOALS.map((g) => <option key={g.id} value={g.id}>{pick(g.label, lang)}</option>)}</select></label>
           <label className="fp-field" htmlFor="ad-platform">{t.platform}<select id="ad-platform" value={platform} onChange={(e) => { changed(); setPlatform(e.target.value as AdPlatform); }}><option value="meta">Meta Ads</option><option value="google">Google Ads</option><option value="tiktok">TikTok</option></select></label>
-          <label className="fp-field" htmlFor="sale-destination">{t.destination}<select id="sale-destination" value={fixedDestination ?? destination} disabled={!!fixedDestination} onChange={(e) => { changed(); setDestination(e.target.value as Destination); }}>{Object.entries(t.destinations).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select>{fixedDestination && <span className="fp-hint">{lang === 'my' ? 'ရွေးထားတဲ့ရည်မှန်းချက်အရ သတ်မှတ်ထားပါတယ်။' : 'Set by the selected business result.'}</span>}</label>
+          <label className="fp-field" htmlFor="sale-destination">{t.destination}<select id="sale-destination" value={fixedDestination ?? destination} disabled={!!fixedDestination} onChange={(e) => { changed(); setDestination(e.target.value as Destination); }}>{Object.entries(t.destinations).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select>{fixedDestination && <span className="fp-hint">{say(lang, 'ရွေးထားတဲ့ရည်မှန်းချက်အရ သတ်မှတ်ထားပါတယ်။', 'Set by the selected business result.')}</span>}</label>
         </div>
         {platform === 'tiktok' && <div className="fp-market"><label className="fp-check"><input type="checkbox" checked={myanmar} onChange={(e) => { changed(); setMyanmar(e.target.checked); }} />{t.myanmar}</label><p className="fp-hint">{t.marketHint}</p></div>}
         <div className="fp-checks">
@@ -138,19 +139,19 @@ export function FunnelPlanner({ lang }: { lang: Lang }) {
         <button className="fp-submit" type="submit">{t.submit} <span aria-hidden="true">→</span></button>
       </form>
       {plan ? <section className="fp-result" aria-label={t.draft} tabIndex={-1} ref={result}>
-        <div className="fp-result-top"><div><p className="fp-eyebrow">{t.draft}</p><h2>{GOALS.find((g) => g.id === plan.input.goal)!.label[lang]}</h2><blockquote>{plan.input.brief}</blockquote><p className="fp-hint">{plan.input.platform.toUpperCase()} · {t.destinations[plan.input.destination]} · {plan.input.tracking ? t.trackingReady : t.noTracking} · {plan.input.warmAudience ? t.warmReady : t.noWarm}</p></div><div className="fp-actions"><button type="button" onClick={copyPlan}>{t.copy}</button><button type="button" onClick={downloadPlan}>{t.download}</button></div></div>
+        <div className="fp-result-top"><div><p className="fp-eyebrow">{t.draft}</p><h2>{pick(GOALS.find((g) => g.id === plan.input.goal)!.label, lang)}</h2><blockquote>{plan.input.brief}</blockquote><p className="fp-hint">{plan.input.platform.toUpperCase()} · {t.destinations[plan.input.destination]} · {plan.input.tracking ? t.trackingReady : t.noTracking} · {plan.input.warmAudience ? t.warmReady : t.noWarm}</p></div><div className="fp-actions"><button type="button" onClick={copyPlan}>{t.copy}</button><button type="button" onClick={downloadPlan}>{t.download}</button></div></div>
         <p role="status" className="fp-status">{status}</p>
         {plan.blocked && <p className="fp-blocked" role="status">{t.unavailable}</p>}
         {plan.input.goal === 'retarget' && !plan.input.warmAudience && <p className="fp-blocked">{t.pendingAudience}</p>}
-        <div className="fp-recommendation"><div><span>{t.primary}</span><h3>{plan.primary.objective}</h3><p>{t.settings}: <b>{plan.primary.settings}</b></p></div><div><h3>{t.why}</h3><p>{plan.primary.reason[lang]}</p><h3>{t.metric}</h3><p>{plan.primary.metric[lang]}</p><Link href={lessonHref(plan.primary)}>{t.lesson} →</Link></div></div>
-        <aside className="fp-prep"><h3>{t.start}</h3><p><strong>{plan.start[lang]}</strong></p><h3>{t.prep}</h3><ul>{plan.preparation.map((p) => <li key={p.en}>{p[lang]}</li>)}</ul></aside>
+        <div className="fp-recommendation"><div><span>{t.primary}</span><h3>{plan.primary.objective}</h3><p>{t.settings}: <b>{plan.primary.settings}</b></p></div><div><h3>{t.why}</h3><p>{pick(plan.primary.reason, lang)}</p><h3>{t.metric}</h3><p>{pick(plan.primary.metric, lang)}</p><Link href={lessonHref(plan.primary)}>{t.lesson} →</Link></div></div>
+        <aside className="fp-prep"><h3>{t.start}</h3><p><strong>{pick(plan.start, lang)}</strong></p><h3>{t.prep}</h3><ul>{plan.preparation.map((p) => <li key={p.en}>{pick(p, lang)}</li>)}</ul></aside>
         <h2>{t.funnel}</h2><ol className="fp-stages">{plan.stages.map((s) => <li className="fp-stage" data-primary={s.primary || undefined} key={s.id}>
-          <div className="fp-stage-top"><span>{s.id}</span><small>{s.primary ? t.primaryStage : s.paid ? t.paid : t.organic}</small></div><h3>{s.title[lang]}</h3>
-          <dl><dt>{t.audience}</dt><dd>{s.audience[lang]}</dd><dt>{t.content}</dt><dd>{s.content[lang]}</dd><dt>{t.action}</dt><dd>{s.action[lang]}</dd></dl>
-          {s.paid && <div className="fp-stage-objective"><b>{s.recommendation.objective}</b><p>{s.recommendation.settings}</p><p><strong>KPI:</strong> {s.recommendation.metric[lang]}</p></div>}
+          <div className="fp-stage-top"><span>{s.id}</span><small>{s.primary ? t.primaryStage : s.paid ? t.paid : t.organic}</small></div><h3>{pick(s.title, lang)}</h3>
+          <dl><dt>{t.audience}</dt><dd>{pick(s.audience, lang)}</dd><dt>{t.content}</dt><dd>{pick(s.content, lang)}</dd><dt>{t.action}</dt><dd>{pick(s.action, lang)}</dd></dl>
+          {s.paid && <div className="fp-stage-objective"><b>{s.recommendation.objective}</b><p>{s.recommendation.settings}</p><p><strong>KPI:</strong> {pick(s.recommendation.metric, lang)}</p></div>}
           <Link href={lessonHref(s.recommendation)}>{t.lesson} →</Link>
         </li>)}</ol>
-        <div className="fp-followup"><section><h2>{t.questions}</h2><ul>{plan.questions.map((p) => <li key={p.en}>{p[lang]}</li>)}</ul></section><section><h2>{t.notes}</h2><ul>{plan.notes.map((p) => <li key={p.en}>{p[lang]}</li>)}</ul></section></div>
+        <div className="fp-followup"><section><h2>{t.questions}</h2><ul>{plan.questions.map((p) => <li key={p.en}>{pick(p, lang)}</li>)}</ul></section><section><h2>{t.notes}</h2><ul>{plan.notes.map((p) => <li key={p.en}>{pick(p, lang)}</li>)}</ul></section></div>
       </section> : <p className="fp-empty">{t.before}</p>}
       <WorkshopEntry lang={lang} />
       <footer className="fp-sources"><h2>{t.sources}</h2><ul>{PLANNER_SOURCES.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.name} ↗</a></li>)}</ul></footer>

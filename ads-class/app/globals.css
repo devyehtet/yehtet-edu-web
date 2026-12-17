@@ -274,3 +274,13 @@ html:lang(my) .ready dl{gap:24px}
   html:lang(my) .ask{padding-inline:18px}
   html:lang(my) :is(.me,.you){max-width:100%}
 }
+
+/* Shan (draft sample) uses the same letters and spacing as Burmese */
+html:lang(shn){--reading-size:16px;--reading-leading:2}
+html:lang(shn) body{font-family:var(--f-burmese),var(--f-latin),"Myanmar Sangam MN","Myanmar Text",sans-serif;font-size:16px;line-height:2;overflow-wrap:anywhere}
+html:lang(shn) .w{white-space:normal}
+@media(min-width:700px){html:lang(shn) .cf:not(.cf-compact) .cf-cap{min-height:136px}}
+@media(min-width:700px) and (max-width:1000px){html:lang(shn) .ce .cf .cf-cap{min-height:164px}}
+@media(max-width:699px){html:lang(shn) .ce .cf .cf-cap{min-height:300px}}
+@media(max-width:680px){html:lang(shn) .lang+.lang{display:none}html:lang(shn) .ce-bar{flex-wrap:wrap}html:lang(shn) .top nav a{font-size:11px}}
+.shn-draft{margin:0 0 16px!important;padding:8px 18px;border-radius:12px;background:#fff3d6;font-size:15px}

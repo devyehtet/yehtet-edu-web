@@ -7,6 +7,7 @@ import { Picture } from '@/components/pictures';
 import { CourseButton, TopicBadge } from '@/components/Progress';
 import { base, digits } from '@/lib/lang';
 import type { Lang } from '@/lib/lang';
+import { pick, unmarked } from '@/lib/shan';
 import { shortName, site } from '@/lib/site';
 
 const TEXT = {
@@ -24,10 +25,10 @@ const TEXT = {
   },
 };
 
-export const courseMetadata = (lang: Lang): Metadata => ({ title: TEXT[lang].name, description: TEXT[lang].description });
+export const courseMetadata = (lang: Lang): Metadata => ({ title: unmarked(pick(TEXT, lang).name), description: unmarked(pick(TEXT, lang).description) });
 
 export function Course({ lang }: { lang: Lang }) {
-  const t = TEXT[lang];
+  const t = pick(TEXT, lang);
   const { course, findPlatform, lessonPath } = site(lang);
   const count = digits(course.length, lang);
   const lessons = course.map(({ platform, topic, why, example }) => {

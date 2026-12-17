@@ -3,8 +3,9 @@
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { base, digits } from '@/lib/lang';
+import { base, digits, linkTo } from '@/lib/lang';
 import type { Lang } from '@/lib/lang';
+import { pick, say, unmarked } from '@/lib/shan';
 import { calculateResults, emptyWorksheet, worksheetFields, worksheetText, workshopLessons, workshopSources } from '@/lib/workshop';
 import type { ResultInput, ResultMetrics, Worksheet } from '@/lib/workshop';
 import './Workshop.css';
@@ -39,7 +40,7 @@ const resultFields = ['spend', 'enquiries', 'buyers', 'revenue'] as const;
 const initialNumbers = { spend: '80', enquiries: '40', buyers: '8', revenue: '240' };
 
 export function Workshop({ lang }: { lang: Lang }) {
-  const t = TEXT[lang];
+  const t = pick(TEXT, lang);
   const [values, setValues] = useState<Worksheet>(emptyWorksheet);
   const [status, setStatus] = useState('');
   const [replaceSample, setReplaceSample] = useState(false);
@@ -49,7 +50,7 @@ export function Workshop({ lang }: { lang: Lang }) {
   const metricsRef = useRef<HTMLElement>(null);
   const number = (n: number) => new Intl.NumberFormat(lang === 'my' ? 'my-MM' : 'en-US', { maximumFractionDigits: 2 }).format(n);
   const sample = () => {
-    setValues(Object.fromEntries(worksheetFields.map(f => [f.id, f.sample[lang]])) as Worksheet);
+    setValues(Object.fromEntries(worksheetFields.map(f => [f.id, unmarked(pick(f.sample, lang))])) as Worksheet);
     setStatus(''); setReplaceSample(false);
   };
   const requestSample = () => { if (Object.values(values).some(v => v.trim())) setReplaceSample(true); else sample(); };
@@ -77,22 +78,22 @@ export function Workshop({ lang }: { lang: Lang }) {
         <Link href={`${base(lang)}/planner/`}>{t.planner} →</Link>
       </header>
       <nav className="wk-toc" aria-label={t.nav}>
-        {workshopLessons.map((lesson, i) => <a key={lesson.id} href={`#${lesson.id}`}>{digits(i + 1, lang)}. {lesson.title[lang]}</a>)}
+        {workshopLessons.map((lesson, i) => <a key={lesson.id} href={`#${lesson.id}`}>{digits(i + 1, lang)}. {pick(lesson.title, lang)}</a>)}
         <a href="#worksheet">{t.sheet}</a><a href="#calculator">{t.calc}</a>
       </nav>
       <div className="wk-lessons">
         {workshopLessons.map((lesson, i) => <article className="wk-lesson" id={lesson.id} key={lesson.id} aria-labelledby={`${lesson.id}-title`}>
           <span className="wk-number">{digits(i + 1, lang)}</span>
-          <h2 id={`${lesson.id}-title`}>{lesson.title[lang]}</h2><p>{lesson.intro[lang]}</p>
-          <h3>{t.steps}</h3><ol>{lesson.steps.map((step, n) => <li key={n}>{step[lang]}</li>)}</ol>
-          <div className="wk-example"><h3>{t.example}</h3><p>{lesson.example[lang]}</p></div>
-          <div className="wk-task"><h3>{t.task}</h3><p>{lesson.task[lang]}</p></div>
-          <div className="wk-links"><b>{t.related}</b>{lesson.related.map(link => <Link key={link.path} href={`${base(lang)}${link.path}`}>{link.label} →</Link>)}</div>
+          <h2 id={`${lesson.id}-title`}>{pick(lesson.title, lang)}</h2><p>{pick(lesson.intro, lang)}</p>
+          <h3>{t.steps}</h3><ol>{lesson.steps.map((step, n) => <li key={n}>{pick(step, lang)}</li>)}</ol>
+          <div className="wk-example"><h3>{t.example}</h3><p>{pick(lesson.example, lang)}</p></div>
+          <div className="wk-task"><h3>{t.task}</h3><p>{pick(lesson.task, lang)}</p></div>
+          <div className="wk-links"><b>{t.related}</b>{lesson.related.map(link => <Link key={link.path} href={linkTo(lang, link.path)}>{link.label} →</Link>)}</div>
         </article>)}
       </div>
       <section className="wk-quiz" aria-labelledby="quiz-title">
         <h2 id="quiz-title">{t.quiz}</h2><p>{t.question}</p>
-        <fieldset><legend>{lang === 'my' ? 'အဖြေတစ်ခု ရွေးပါ' : 'Choose one answer'}</legend>
+        <fieldset><legend>{say(lang, 'အဖြေတစ်ခု ရွေးပါ', 'Choose one answer')}</legend>
           {t.answers.map((a, i) => <label key={i}><input type="radio" name="client-answer" checked={answer === i} onChange={() => setAnswer(i)} />{a}</label>)}
         </fieldset>
         <p className="wk-feedback" role="status">{answer === null ? '' : answer === 1 ? t.correct : t.wrong}</p>
@@ -100,8 +101,8 @@ export function Workshop({ lang }: { lang: Lang }) {
       <section id="worksheet" className="wk-sheet" aria-labelledby="sheet-title">
         <h2 id="sheet-title">{t.sheet}</h2><p>{t.sheetHint}</p>
         <button type="button" onClick={requestSample}>{t.sample}</button>
-        {replaceSample && <div className="wk-replace"><p>{t.sampleConfirm}</p><button type="button" onClick={sample}>{lang === 'my' ? 'နမူနာနဲ့ အစားထိုးမယ်' : 'Replace with example'}</button><button type="button" onClick={() => setReplaceSample(false)}>{lang === 'my' ? 'ရေးထားတာကိုပဲ ထားမယ်' : 'Keep my entries'}</button></div>}
-        <div className="wk-fields">{worksheetFields.map(f => <label key={f.id} htmlFor={`wk-${f.id}`}>{f.label[lang]}<textarea id={`wk-${f.id}`} maxLength={1200} rows={4} value={values[f.id]} onChange={e => { setValues(v => ({ ...v, [f.id]: e.target.value })); setStatus(''); setReplaceSample(false); }} /></label>)}</div>
+        {replaceSample && <div className="wk-replace"><p>{t.sampleConfirm}</p><button type="button" onClick={sample}>{say(lang, 'နမူနာနဲ့ အစားထိုးမယ်', 'Replace with example')}</button><button type="button" onClick={() => setReplaceSample(false)}>{say(lang, 'ရေးထားတာကိုပဲ ထားမယ်', 'Keep my entries')}</button></div>}
+        <div className="wk-fields">{worksheetFields.map(f => <label key={f.id} htmlFor={`wk-${f.id}`}>{pick(f.label, lang)}<textarea id={`wk-${f.id}`} maxLength={1200} rows={4} value={values[f.id]} onChange={e => { setValues(v => ({ ...v, [f.id]: e.target.value })); setStatus(''); setReplaceSample(false); }} /></label>)}</div>
         <div className="wk-actions"><button type="button" onClick={copy}>{t.copy}</button><button type="button" onClick={download}>{t.download}</button></div><p className="wk-status" role="status">{status}</p>
       </section>
       <section id="calculator" className="wk-calculator" aria-labelledby="calc-title">
@@ -116,11 +117,11 @@ export function Workshop({ lang }: { lang: Lang }) {
             <dl>{(['costPerEnquiry', 'costPerBuyer', 'closeRate', 'roas'] as const).map(f => <div key={f}><dt>{t[f]}</dt><dd>{metrics[f] === null ? '—' : `${number(metrics[f])}${f === 'closeRate' ? '%' : f === 'roas' ? t.times : ''}`}</dd>{metrics[f] === null && <small>{t.noDenominator}</small>}</div>)}</dl>
             {Number(numbers.buyers) === 0 && <p className="wk-notice">{t.noBuyers}</p>}
             <p className="wk-small">{t.profit}</p>
-            <div className="wk-formulas">{lang === 'my' ? 'တွက်နည်း — သုံးငွေ ÷ စာမေးသူ၊ သုံးငွေ ÷ ဝယ်သူ၊ ဝယ်သူ ÷ စာမေးသူ × ၁၀၀၊ ရောင်းရငွေ ÷ သုံးငွေ။' : 'Formulas: spend ÷ enquirers; spend ÷ buyers; buyers ÷ enquirers × 100; revenue ÷ spend.'}</div>
+            <div className="wk-formulas">{say(lang, 'တွက်နည်း — သုံးငွေ ÷ စာမေးသူ၊ သုံးငွေ ÷ ဝယ်သူ၊ ဝယ်သူ ÷ စာမေးသူ × ၁၀၀၊ ရောင်းရငွေ ÷ သုံးငွေ။', 'Formulas: spend ÷ enquirers; spend ÷ buyers; buyers ÷ enquirers × 100; revenue ÷ spend.')}</div>
           </>}
         </section>
       </section>
-      <p style={{ marginTop: 28 }}><Link href={`${base(lang)}/marketing/`}>{lang === 'my' ? 'Funnel၊ Content နဲ့ SEO ကို ဆက်လေ့လာမယ်' : 'Continue with funnels, content and SEO'} →</Link></p>
+      <p style={{ marginTop: 28 }}><Link href={`${base(lang)}/marketing/`}>{say(lang, 'Funnel၊ Content နဲ့ SEO ကို ဆက်လေ့လာမယ်', 'Continue with funnels, content and SEO')} →</Link></p>
       <footer className="wk-sources"><h2>{t.sources}</h2>{workshopSources.map(s => <a key={s.url} href={s.url} target="_blank" rel="noreferrer">{s.label} ↗</a>)}</footer>
     </div>
   );

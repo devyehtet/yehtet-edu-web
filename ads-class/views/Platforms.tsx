@@ -4,8 +4,9 @@ import { PageHead } from '@/components/PageHead';
 import { Picture } from '@/components/pictures';
 import { PlatformCount } from '@/components/Progress';
 import { TrackScene } from '@/components/TrackScene';
-import { base, digits } from '@/lib/lang';
+import { base, digits, linkTo } from '@/lib/lang';
 import type { Lang } from '@/lib/lang';
+import { pick, unmarked } from '@/lib/shan';
 import { marketingTracks } from '@/lib/marketing';
 import { shortName, site, topicOrder } from '@/lib/site';
 import '@/app/explore.css';
@@ -23,10 +24,10 @@ const TEXT = {
   },
 };
 
-export const platformsMetadata = (lang: Lang): Metadata => ({ title: TEXT[lang].name, description: TEXT[lang].description });
+export const platformsMetadata = (lang: Lang): Metadata => ({ title: unmarked(pick(TEXT, lang).name), description: unmarked(pick(TEXT, lang).description) });
 
 export function Platforms({ lang }: { lang: Lang }) {
-  const t = TEXT[lang];
+  const t = pick(TEXT, lang);
   const { platforms, lessonPath } = site(lang);
   return (
     <div className="home">
@@ -36,7 +37,7 @@ export function Platforms({ lang }: { lang: Lang }) {
           <li key={track.id}>
             <Link href={`${base(lang)}/marketing/${track.id}/`}>
               <TrackScene id={track.id} />
-              <div><h2>{track.name}</h2><p>{track.title[lang]}</p><span>{t.track(digits(track.lessons.length, lang))}<i> →</i></span></div>
+              <div><h2>{track.name}</h2><p>{pick(track.title, lang)}</p><span>{t.track(digits(track.lessons.length, lang))}<i> →</i></span></div>
             </Link>
           </li>
         ))}
@@ -47,7 +48,7 @@ export function Platforms({ lang }: { lang: Lang }) {
           {platforms.map((p) => (
             <article key={p.id} className={`xp-ad xp-ad-${p.id}`}>
               <div>
-                <h3><Link href={`${base(lang)}/${p.id}`}>{p.name}</Link></h3>
+                <h3><Link href={linkTo(lang, p.id)}>{p.name}</Link></h3>
                 <p>{p.suits}</p>
                 <p><b>{t.myanmar}</b> {p.myanmar}</p>
                 <span className="xp-all"><PlatformCount platform={p.id} topics={topicOrder(p)} /> →</span>

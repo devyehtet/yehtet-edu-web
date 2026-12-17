@@ -6,8 +6,9 @@ import { Picture } from '@/components/pictures';
 import { TopicBadge } from '@/components/Progress';
 import { StartGuide } from '@/components/StartGuide';
 import { Words } from '@/components/Words';
-import { base } from '@/lib/lang';
+import { base, linkTo } from '@/lib/lang';
 import type { Lang } from '@/lib/lang';
+import { pick, unmarked } from '@/lib/shan';
 import { shortName, site, topicOrder } from '@/lib/site';
 
 export interface PlatformParams { params: Promise<{ platform: string }> }
@@ -15,7 +16,7 @@ export const platformParams = () => site('my').platforms.map((p) => ({ platform:
 
 export async function platformMetadata(lang: Lang, params: PlatformParams['params']): Promise<Metadata> {
   const p = site(lang).findPlatform((await params).platform);
-  return p ? { title: p.name, description: p.guide.title.join(' ') } : {};
+  return p ? { title: p.name, description: unmarked(p.guide.title.join(' ')) } : {};
 }
 
 const ASK = {
@@ -32,13 +33,13 @@ export async function Platform({ lang, params }: PlatformParams & { lang: Lang }
   return (
     <div className="ce" style={{ '--accent': accent } as CSSProperties}>
       <nav className="tabs" aria-label="Platform">
-        {platforms.map((x) => <Link key={x.id} href={`${base(lang)}/${x.id}`} aria-current={x.id === p.id ? 'page' : undefined}>{x.name}</Link>)}
+        {platforms.map((x) => <Link key={x.id} href={linkTo(lang, x.id)} aria-current={x.id === p.id ? 'page' : undefined}>{x.name}</Link>)}
       </nav>
       <section className="ce-list">
         <header className={`ce-head platform-${p.id}`}>
           <div>
             <h1><span>{title[0]}</span> <Words>{title[1]}</Words></h1>
-            <p>{ASK[lang]}</p>
+            <p>{pick(ASK, lang)}</p>
           </div>
           <div className="fan" aria-hidden="true">{order.slice(2, 7).map((t) => <Picture key={t} name={topics[t].picture} />)}</div>
         </header>

@@ -1,12 +1,13 @@
 import { toEnglish } from './english';
 import { googleGuide, metaGuide, tiktokGuide } from './guides';
 import type { Guide } from './guides';
-import { base } from './lang';
-import type { Lang } from './lang';
+import { linkTo } from './lang';
+import type { Lang, Written } from './lang';
+import { inShan, pick, say } from './shan';
 import { practice } from './practice';
 
 /** Change the name of the site here. */
-export const SITE: Record<Lang, { name: string; description: string }> = {
+export const SITE: Record<Written, { name: string; description: string }> = {
   my: {
     name: 'Digital Marketing သင်ခန်းစာများ',
     description: "Funnel၊ Content၊ SEO နဲ့ Meta၊ Google၊ TikTok ကြော်ငြာဖန်တီးခြင်းကို လက်တွေ့နမူနာနဲ့ လေ့လာပါ။",
@@ -36,7 +37,7 @@ export interface CourseStep {
   example?: number;
 }
 
-const platforms: Record<Lang, Platform[]> = {
+const platforms: Record<Written, Platform[]> = {
   my: [
     {
       id: 'meta', name: 'Meta Ads', guide: metaGuide,
@@ -73,7 +74,7 @@ const platforms: Record<Lang, Platform[]> = {
   ],
 };
 
-const course: (Omit<CourseStep, 'why'> & { why: Record<Lang, string> })[] = [
+const course: (Omit<CourseStep, 'why'> & { why: Record<Written, string> })[] = [
   { platform: 'meta', topic: 'business', why: { my: "ကြော်ငြာမဖန်တီးခင် လုပ်ငန်းအကောင့်ဖွင့်ပြီး Page နဲ့ ကြော်ငြာအကောင့်တွေ ချိတ်ထားပါမယ်။", en: 'The later steps only work once your account is set up properly.' } },
   { platform: 'meta', topic: 'engagement', example: 3, why: { my: "ဝက်ဘ်ဆိုက်မရှိသေးရင်လည်း Chat မှာ စာလာမေးသူရဖို့ ဒီ Campaign နဲ့ စမ်းနိုင်ပါတယ်။", en: 'The easiest campaign. You can get messages without a website.' } },
   { platform: 'meta', topic: 'pixel', why: { my: "ဝက်ဘ်ဆိုက်မှာ ဘာကြည့်လဲ၊ ဘာဝယ်လဲ မှတ်တမ်းကြည့်လို့ရအောင် Pixel ချိတ်နည်း လေ့လာပါမယ်။", en: 'Count who does what on your website. Traffic and Sales need it.' } },
@@ -88,10 +89,10 @@ export const topicOrder = (p: Platform) => p.guide.stages.flatMap((s) => s.ids);
 export const lessonKey = (platform: string, topic: string, example = 1) => `${platform}/${topic}${example > 1 ? `/${example}` : ''}`;
 
 function build(lang: Lang) {
-  const all = platforms[lang];
-  const steps: CourseStep[] = course.map((x) => ({ ...x, why: x.why[lang] }));
+  const all = lang === 'shn' ? inShan(platforms.my) : platforms[lang];
+  const steps: CourseStep[] = course.map((x) => ({ ...x, why: pick(x.why, lang) }));
   const findPlatform = (id: string) => all.find((p) => p.id === id);
-  const lessonPath = (platform: string, topic: string, example?: number) => `${base(lang)}/${lessonKey(platform, topic, example)}`;
+  const lessonPath = (platform: string, topic: string, example?: number) => linkTo(lang, lessonKey(platform, topic, example));
 
   /** The lesson to do next: the beginner course while on it, else the platform's own list. */
   const nextLesson = (p: Platform, topic: string) => {
@@ -102,7 +103,7 @@ function build(lang: Lang) {
     }
     const left = topicOrder(p).filter((t) => !steps.some((x) => x.platform === p.id && x.topic === t));
     const t = left[left.indexOf(topic) + 1];
-    return t ? { href: lessonPath(p.id, t), name: shortName(p, t), at } : { href: `${base(lang)}/${p.id}`, name: lang === 'en' ? 'Back to the list' : 'စာရင်း ပြန်ကြည့်မယ်', at, last: true };
+    return t ? { href: lessonPath(p.id, t), name: shortName(p, t), at } : { href: linkTo(lang, p.id), name: say(lang, 'စာရင်း ပြန်ကြည့်မယ်', 'Back to the list'), at, last: true };
   };
 
   /** Saved lesson to the name on the "continue" button: "Meta Engagement", but not "Google Google Ads account". */
@@ -112,9 +113,10 @@ function build(lang: Lang) {
     return p.guide.topics[t].scenarios.map((_, i) => [lessonKey(p.id, t, i + 1), name.startsWith(brand) ? name : `${brand} ${name}`]);
   })));
 
-  return { lang, ...SITE[lang], platforms: all, course: steps, practice: lang === 'en' ? toEnglish(practice) : practice, findPlatform, lessonPath, nextLesson, lessonNames };
+  return { lang, ...pick(SITE, lang), platforms: all, course: steps, practice: lang === 'en' ? toEnglish(practice) : lang === 'shn' ? inShan(practice) : practice, findPlatform, lessonPath, nextLesson, lessonNames };
 }
 
 const sites = { my: build('my'), en: build('en') };
+let shanSite: ReturnType<typeof build> | undefined;
 /** Everything the pages need in one language. */
-export const site = (lang: Lang) => sites[lang];
+export const site = (lang: Lang) => (lang === 'shn' ? (shanSite ??= build('shn')) : sites[lang]);

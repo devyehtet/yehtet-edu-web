@@ -4,7 +4,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { LEARNING_TARGET } from '@/lib/learning';
 import type { Body, Campaign } from '@/lib/campaigns';
-import type { Lang } from '@/lib/lang';
+import type { Lang, Written } from '@/lib/lang';
+import { pick as inLang } from '@/lib/shan';
 import { PICTURES } from './pictures';
 import { Words } from './Words';
 import './CampaignFlow.css';
@@ -45,7 +46,7 @@ const TEXT = {
     columns: ['Problem', 'Where to look', 'How to fix it'],
   },
 };
-type Text = (typeof TEXT)[Lang];
+type Text = (typeof TEXT)[Written];
 
 const CARD_W = 304;
 const CARD_H = 122;
@@ -180,7 +181,7 @@ const easeInOut = (x: number) => x * x * (3 - 2 * x);
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 export function CampaignFlow({ campaign: content, lang = 'my', scenario: first = 0, accent = '#244f28', stepSeconds = 5, className, headingLevel: Heading = 'h1', compact, onScenario, picker, children }: CampaignFlowProps) {
-  const t = TEXT[lang];
+  const t = inLang(TEXT, lang);
   const rootRef = useRef<HTMLElement>(null);
   const timeRef = useRef(0); // in steps
   const stepRef = useRef(0);

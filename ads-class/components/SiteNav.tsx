@@ -1,8 +1,9 @@
 'use client';
 
+import { pick, say } from '@/lib/shan';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { base, langOf, otherPath } from '@/lib/lang';
+import { base, langOf, pathIn } from '@/lib/lang';
 
 const items = [
   { id: '', my: 'ပင်မ', en: 'Home', icon: 'M3 11l9-8 9 8v10h-6v-6H9v6H3z' },
@@ -17,23 +18,24 @@ const items = [
 export function SiteNav({ platforms }: { platforms: string[] }) {
   const path = usePathname();
   const lang = langOf(path);
-  const first = path.split('/')[lang === 'en' ? 2 : 1] ?? '';
+  const first = path.split('/')[lang === 'my' ? 1 : 2] ?? '';
   const here = platforms.includes(first) || first === 'marketing' ? 'platforms' : first;
   return (
-    <nav aria-label={lang === 'en' ? 'Pages' : 'စာမျက်နှာများ'}>
+    <nav aria-label={say(lang, 'စာမျက်နှာများ', 'Pages')}>
       {items.map((x) => (
         <Link key={x.id} href={`${base(lang)}/${x.id}`} className={x.id ? undefined : 'go-home'} aria-current={x.id === here ? (x.id === first ? 'page' : 'true') : undefined}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={x.icon} /></svg>
-          {x[lang]}
+          {pick(x, lang)}
         </Link>
       ))}
     </nav>
   );
 }
 
-/** Opens the page being read in the other language. */
+/** Opens the page being read in another language. The Shan draft is not offered until a Shan reader has checked it. */
 export function LangSwitch() {
   const path = usePathname();
-  const other = langOf(path) === 'en' ? 'my' : 'en';
-  return <a className="lang" href={otherPath(path)} lang={other} hrefLang={other}>{other === 'en' ? 'English' : 'မြန်မာ'}</a>;
+  const lang = langOf(path);
+  const others = lang === 'my' ? ['en'] as const : lang === 'en' ? ['my'] as const : ['my', 'en'] as const;
+  return <>{others.map((x) => <a key={x} className="lang" href={pathIn(path, x)} lang={x} hrefLang={x}>{x === 'en' ? 'English' : 'မြန်မာ'}</a>)}</>;
 }

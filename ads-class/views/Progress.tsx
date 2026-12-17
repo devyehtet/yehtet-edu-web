@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { PageHead } from '@/components/PageHead';
 import { PlatformCount, StartButton, TopicBadge, Total } from '@/components/Progress';
 import type { Lang } from '@/lib/lang';
+import { pick, unmarked } from '@/lib/shan';
 import { lessonKey, shortName, site, topicOrder } from '@/lib/site';
 
 const TEXT = {
@@ -18,10 +19,10 @@ const TEXT = {
   },
 };
 
-export const progressMetadata = (lang: Lang): Metadata => ({ title: TEXT[lang].title, description: TEXT[lang].description });
+export const progressMetadata = (lang: Lang): Metadata => ({ title: unmarked(pick(TEXT, lang).title), description: unmarked(pick(TEXT, lang).description) });
 
 export function Progress({ lang }: { lang: Lang }) {
-  const t = TEXT[lang];
+  const t = pick(TEXT, lang);
   const { platforms, course, lessonNames, lessonPath } = site(lang);
   const lessons = platforms.flatMap((p) => topicOrder(p).map((id): [string, string] => [p.id, id]));
   return (

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Lang } from '@/lib/lang';
+import { pick, say, unmarked } from '@/lib/shan';
 import type { TrackId } from '@/lib/marketing';
 import { buildMarketingFunnel, createCalendar, emptySeoBrief, planText, seoBriefText, seoChecks, seoFields, validBrief } from '@/lib/marketing/tools';
 import type { BriefInput, PlanCard, SeoBrief } from '@/lib/marketing/tools';
@@ -29,13 +30,12 @@ const TEXT = {
   },
 };
 
-const sampleBrief = (lang: Lang): BriefInput => lang === 'my' ? {
-  business: 'ရန်ကုန် အဲကွန်းပြင်ဆိုင်', audience: 'အဲကွန်းမအေးလို့ စစ်ဆေးပြင်ဆင်ချင်တဲ့ ရန်ကုန်က အိမ်ရှင်များ', offer: 'အဲကွန်းဆေးခြင်းနဲ့ ပြင်ဆင်ခြင်းဝန်ဆောင်မှု', action: 'လာပေးနိုင်တဲ့မြို့နယ်နဲ့ အချိန်ကို ဖုန်းဆက်မေးပြီး ကြိုချိန်းပါ။',
-} : { business: 'Yangon aircon repair shop', audience: 'Yangon households with an aircon that is not cooling', offer: 'Aircon cleaning and repair', action: 'Call to confirm the service area and book a time.' };
+const sampleBrief = (lang: Lang): BriefInput => pick({ my: {
+  business: 'ရန်ကုန် အဲကွန်းပြင်ဆိုင်', audience: 'အဲကွန်းမအေးလို့ စစ်ဆေးပြင်ဆင်ချင်တဲ့ ရန်ကုန်က အိမ်ရှင်များ', offer: 'အဲကွန်းဆေးခြင်းနဲ့ ပြင်ဆင်ခြင်းဝန်ဆောင်မှု', action: 'လာပေးနိုင်တဲ့မြို့နယ်နဲ့ အချိန်ကို ဖုန်းဆက်မေးပြီး ကြိုချိန်းပါ။', }, en: { business: 'Yangon aircon repair shop', audience: 'Yangon households with an aircon that is not cooling', offer: 'Aircon cleaning and repair', action: 'Call to confirm the service area and book a time.' } }, lang);
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
 function ExportDraft({ value, filename, lang }: { value: string; filename: string; lang: Lang }) {
-  const t = TEXT[lang]; const [status, setStatus] = useState('');
+  const t = pick(TEXT, lang); const [status, setStatus] = useState('');
   useEffect(() => setStatus(''), [value]);
   async function copy() { try { await navigator.clipboard.writeText(value); setStatus(t.copied); } catch { setStatus(t.failed); } }
   function download() {
@@ -46,29 +46,29 @@ function ExportDraft({ value, filename, lang }: { value: string; filename: strin
 }
 
 function SeoWorksheet({ lang }: { lang: Lang }) {
-  const t = TEXT[lang]; const [brief, setBrief] = useState<SeoBrief>(emptySeoBrief); const [checked, setChecked] = useState<string[]>([]);
-  function fill() { setBrief(v => Object.fromEntries(seoFields.map(f => [f.id, v[f.id].trim() ? v[f.id] : f.sample[lang]])) as SeoBrief); setChecked([]); }
+  const t = pick(TEXT, lang); const [brief, setBrief] = useState<SeoBrief>(emptySeoBrief); const [checked, setChecked] = useState<string[]>([]);
+  function fill() { setBrief(v => Object.fromEntries(seoFields.map(f => [f.id, v[f.id].trim() ? v[f.id] : unmarked(pick(f.sample, lang))])) as SeoBrief); setChecked([]); }
   return <section className="mk-tool" id="tool" aria-labelledby="tool-title">
     <h2 id="tool-title">{t.seo}</h2><p>{t.note}</p><button type="button" onClick={fill}>{t.sample}</button>
-    <div className="mk-fields">{seoFields.map(f => <label key={f.id} htmlFor={`seo-${f.id}`}>{f.label[lang]}<textarea id={`seo-${f.id}`} rows={f.id === 'outline' || f.id === 'links' ? 4 : 2} maxLength={1500} value={brief[f.id]} onChange={e => { setBrief(v => ({ ...v, [f.id]: e.target.value })); setChecked([]); }} /></label>)}</div>
+    <div className="mk-fields">{seoFields.map(f => <label key={f.id} htmlFor={`seo-${f.id}`}>{pick(f.label, lang)}<textarea id={`seo-${f.id}`} rows={f.id === 'outline' || f.id === 'links' ? 4 : 2} maxLength={1500} value={brief[f.id]} onChange={e => { setBrief(v => ({ ...v, [f.id]: e.target.value })); setChecked([]); }} /></label>)}</div>
     <section className="mk-preview" aria-labelledby="preview-title"><h3 id="preview-title">{t.preview}</h3><p className="mk-small">{t.previewNote}</p><p className="mk-path">{brief.path || '/page-path/'}</p><b>{brief.title || t.blankTitle}</b><p>{brief.description || t.blankDescription}</p></section>
     <fieldset className="mk-checks"><legend>{t.checklist}</legend><p>{t.auditNote}</p>
-      {seoChecks.map(check => <label key={check.id}><input type="checkbox" checked={checked.includes(check.id)} onChange={() => setChecked(v => v.includes(check.id) ? v.filter(id => id !== check.id) : [...v, check.id])} />{check.text[lang]}</label>)}
+      {seoChecks.map(check => <label key={check.id}><input type="checkbox" checked={checked.includes(check.id)} onChange={() => setChecked(v => v.includes(check.id) ? v.filter(id => id !== check.id) : [...v, check.id])} />{pick(check.text, lang)}</label>)}
     </fieldset>
     <p className="mk-review-count" role="status">{t.checked}: {checked.length}/{seoChecks.length}</p>
-    <p className="mk-small">{lang === 'my' ? 'မူကြမ်းစာသားကို ပြန်ပြင်ရင် အမှန်ခြစ်တွေ ပြန်ရှင်းပေးပါတယ်။ ပြင်ထားတာကို ပြန်စစ်ပြီးမှ အမှန်ခြစ်ပါ။' : 'Editing the brief clears the review ticks so you can review the new version.'}</p>
+    <p className="mk-small">{say(lang, 'မူကြမ်းစာသားကို ပြန်ပြင်ရင် အမှန်ခြစ်တွေ ပြန်ရှင်းပေးပါတယ်။ ပြင်ထားတာကို ပြန်စစ်ပြီးမှ အမှန်ခြစ်ပါ။', 'Editing the brief clears the review ticks so you can review the new version.')}</p>
     <ExportDraft value={seoBriefText(brief, checked, lang)} filename="seo-page-brief.txt" lang={lang} />
   </section>;
 }
 
 export function MarketingTools({ track, lang }: { track: TrackId; lang: Lang }) {
-  const t = TEXT[lang]; const [brief, setBrief] = useState<BriefInput>({ business: '', audience: '', offer: '', action: '' });
+  const t = pick(TEXT, lang); const [brief, setBrief] = useState<BriefInput>({ business: '', audience: '', offer: '', action: '' });
   const [startDate, setStartDate] = useState(''); const [posts, setPosts] = useState<3 | 5>(3); const [format, setFormat] = useState<'mixed' | 'video' | 'article'>('mixed');
   const [plan, setPlan] = useState<PlanCard[] | null>(null); const [error, setError] = useState(''); const result = useRef<HTMLElement>(null);
   if (track === 'seo') return <SeoWorksheet lang={lang} />;
   const fields = ['business', 'audience', 'offer', 'action'] as const;
   const changed = () => { setPlan(null); setError(''); };
-  function fill() { const sample = sampleBrief(lang); setBrief(v => { const next = { ...v }; for (const f of fields) if (!next[f].trim()) next[f] = sample[f]; return next; }); if (!startDate) setStartDate(today()); changed(); }
+  function fill() { const sample = sampleBrief(lang); setBrief(v => { const next = { ...v }; for (const f of fields) if (!next[f].trim()) next[f] = unmarked(sample[f]); return next; }); if (!startDate) setStartDate(today()); changed(); }
   function submit(e: FormEvent) {
     e.preventDefault(); if (!validBrief(brief)) { setError(t.error); return; }
     try {
@@ -77,7 +77,7 @@ export function MarketingTools({ track, lang }: { track: TrackId; lang: Lang }) 
     } catch { setPlan(null); setError(t.dateError); }
   }
   const context = fields.map(f => `${t[f]}: ${brief[f].trim()}`).join('\n');
-  const exportText = plan ? [t.draft, context, track === 'content' ? t.calendarHint : t.planHint, planText(t[track], plan)].join('\n\n') : '';
+  const exportText = plan ? [t.draft, context, track === 'content' ? t.calendarHint : t.planHint, planText(t[track], plan)].map(unmarked).join('\n\n') : '';
   return <section className="mk-tool" id="tool" aria-labelledby="tool-title">
     <h2 id="tool-title">{t[track]}</h2><p>{t.note}</p><button type="button" onClick={fill}>{t.sample}</button>
     <form onSubmit={submit} noValidate>

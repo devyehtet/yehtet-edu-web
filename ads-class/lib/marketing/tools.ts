@@ -1,4 +1,5 @@
 import type { Lang } from '../lang';
+import { aroundWords, pick, say, unmarked } from '../shan';
 import { copy as c } from './types';
 
 export interface BriefInput { business: string; audience: string; offer: string; action: string }
@@ -8,6 +9,7 @@ export function validBrief(i: BriefInput): boolean { return Object.values(clean(
 const line = (label: string, value: string) => ({ label, value });
 export function buildMarketingFunnel(input: BriefInput, lang: Lang): PlanCard[] {
   const i = clean(input); if (!validBrief(i)) throw new Error('brief');
+  if (lang === 'shn') return aroundWords(i, words => buildMarketingFunnel(words, 'my'));
   const my = lang === 'my';
   const labels = { channel: my ? 'ဘယ်နေရာမှာ ပြမလဲ' : 'Channels', content: my ? 'ဘာဖန်တီးမလဲ' : 'Content', next: my ? 'ဘာဆက်လုပ်စေချင်လဲ' : 'Next step', metric: my ? 'ဘယ်ရလဒ်ကို မှတ်မလဲ' : 'Measure' };
   return [
@@ -48,6 +50,7 @@ export function createCalendar(input: CalendarInput, lang: Lang): PlanCard[] {
   if (!validBrief(i)) throw new Error('brief');
   if (!validDate(i.startDate)) throw new Error('date');
   if (![3, 5].includes(i.posts) || !['mixed', 'video', 'article'].includes(i.format)) throw new Error('options');
+  if (lang === 'shn') return aroundWords(clean(i), words => createCalendar({ ...i, ...words }, 'my'));
   const my = lang === 'my';
   const recipes = [
     { id: 'question', stage: 'TOFU', angle: c('ဝယ်သူမေးခွန်းတစ်ခု ဖြေမယ်', 'Answer a buyer question'), hook: c(`${i.offer} ကို မရွေးခင် ဘာသိထားသင့်လဲ?`, `What should ${i.audience} know before choosing ${i.offer}?`), brief: c('တကယ်မေးလေ့ရှိတဲ့မေးခွန်းတစ်ခုကို ရွေးပြီး အဖြေ၊ နမူနာနဲ့ ဆက်ဖတ်စရာ ထည့်ပါ။', 'Choose a real question, answer it with an example and link to more detail.'), next: c('ဆက်ဖတ်ဖို့ / သက်ဆိုင်ရာစာမျက်နှာကို ဝင်ကြည့်ဖို့', 'Read the relevant detailed page'), metric: c('အသေးစိတ်ဝင်ဖတ်သူနဲ့ ထပ်မေးလာတာ', 'Relevant detail visits and follow-up questions') },
@@ -99,9 +102,9 @@ export function planText(title: string, cards: PlanCard[]): string {
   return [title, ...cards.map(card => [card.title, ...card.lines.map(l => `${l.label}: ${l.value}`)].join('\n'))].join('\n\n');
 }
 export function seoBriefText(i: SeoBrief, checks: string[], lang: Lang): string {
-  return [lang === 'my' ? 'SEO Brief — ကိုယ်တိုင်ပြင်ဆင်ရန် မူကြမ်း' : 'SEO brief — manual planning draft',
-    ...seoFields.map(f => `${f.label[lang]}\n${i[f.id].trim() || (lang === 'my' ? '(မဖြည့်ရသေး)' : '(not filled)')}`),
-    lang === 'my' ? 'ကိုယ်တိုင်စစ်ထားတဲ့အချက်များ (ဆိုက်ကို အလိုအလျောက်စစ်ထားခြင်း မဟုတ်ပါ)' : 'Manual review record (not an automated site audit)',
-    ...seoChecks.map(check => `${checks.includes(check.id) ? '[x]' : '[ ]'} ${check.text[lang]}`),
-  ].join('\n\n');
+  return unmarked([say(lang, 'SEO Brief — ကိုယ်တိုင်ပြင်ဆင်ရန် မူကြမ်း', 'SEO brief — manual planning draft'),
+    ...seoFields.map(f => `${pick(f.label, lang)}\n${i[f.id].trim() || (say(lang, '(မဖြည့်ရသေး)', '(not filled)'))}`),
+    say(lang, 'ကိုယ်တိုင်စစ်ထားတဲ့အချက်များ (ဆိုက်ကို အလိုအလျောက်စစ်ထားခြင်း မဟုတ်ပါ)', 'Manual review record (not an automated site audit)'),
+    ...seoChecks.map(check => `${checks.includes(check.id) ? '[x]' : '[ ]'} ${pick(check.text, lang)}`),
+  ].join('\n\n'));
 }

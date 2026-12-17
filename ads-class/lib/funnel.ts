@@ -1,6 +1,6 @@
-import type { Lang } from './lang';
+import type { Written } from './lang';
 
-export type LocalText = Record<Lang, string>;
+export type LocalText = Record<Written, string>;
 export const copy = (my: string, en: string): LocalText => ({ my, en });
 export type GoalId = 'sales' | 'messages' | 'leads' | 'awareness' | 'traffic' | 'retarget' | 'followers' | 'calls' | 'store' | 'app';
 export type AdPlatform = 'meta' | 'google' | 'tiktok';
@@ -26,16 +26,16 @@ export interface Goal {
 }
 
 export const GOALS: Goal[] = [
-  { id: 'sales', label: copy('ရောင်းအား တက်ချင်တယ်', 'More sales and orders'), example: copy('အဝတ်အထည်ရောင်းတာ အော်ဒါတွေ ပိုရချင်တယ်။', 'We want more orders for our clothing shop.'), words: ['အရောင်း', 'ရောင်းအား', 'အော်ဒါ', 'ဝယ်ယူ', 'sales', 'orders', 'purchases'] },
-  { id: 'messages', label: copy('Chat မှာ လာမေးတဲ့သူ ပိုများချင်တယ်', 'More messages'), example: copy('Page ကို စာပို့ပြီး ဈေးလာမေးတဲ့သူတွေ ပိုများချင်တယ်။', 'We want more people to message our Page.'), words: ['စာပို့', 'စာလာ', 'messenger', 'message', 'messages', 'inbox', 'dm', 'chat'] },
-  { id: 'leads', label: copy('စိတ်ဝင်စားသူတွေရဲ့ ဖုန်းနံပါတ် ရချင်တယ်', 'More leads and registrations'), example: copy('သင်တန်းအကြောင်း ပြန်ဆက်ရှင်းပြလို့ရအောင် စိတ်ဝင်စားသူတွေရဲ့ ဖုန်းနံပါတ် ရချင်တယ်။', 'We want contact details and registrations for our course.'), words: ['ဖုန်းနံပါတ်', 'စာရင်းပေး', 'ဆက်သွယ်ရန်အချက်အလက်', 'leads', 'registrations', 'signups', 'sign-ups'] },
-  { id: 'awareness', label: copy('လုပ်ငန်းကို လူပိုသိစေချင်တယ်', 'More brand awareness'), example: copy('ဆိုင်အသစ်ဖွင့်ထားတာ အနီးအနားကလူတွေ သိစေချင်တယ်။', 'Our new shop needs to be better known nearby.'), words: ['လူသိ', 'လူပိုသိ', 'သိစေချင်', 'မှတ်မိ', 'မိတ်ဆက်', 'awareness', 'reach', 'known'] },
-  { id: 'traffic', label: copy('ဝက်ဘ်ဆိုက်ကို လူပိုဝင်ကြည့်စေချင်တယ်', 'More website visits'), example: copy('ကိုယ်ပေးတဲ့ ဝန်ဆောင်မှုတွေအကြောင်း ဝက်ဘ်ဆိုက်မှာ လူပိုဝင်ကြည့်စေချင်တယ်။', 'We want more visits to our service information page.'), words: ['ဝင်ကြည့်', 'ဝင်ဖတ်', 'traffic', 'website visits', 'visits', 'visitors'] },
-  { id: 'retarget', label: copy('မေးထားပြီး မဝယ်သေးတဲ့သူတွေကို ကြော်ငြာပြန်ပြချင်တယ်', 'Bring interested people back'), example: copy('ကုန်ပစ္စည်းကြည့်ဖူးပေမဲ့ မဝယ်သေးသူတွေကို ကြော်ငြာပြန်ပြချင်တယ်။', 'We want to bring back people who viewed products but did not buy.'), words: ['မဝယ်', 'ပြန်ပြ', 'ပြန်ဝယ်', 'ပြန်ဆက်သွယ်', 'retarget', 'remarket', 'abandoned', 'cart', 'did not buy', 'bring back'] },
+  { id: 'sales', label: copy('ရောင်းအား တက်ချင်တယ်', 'More sales and orders'), example: copy('အဝတ်အထည်ရောင်းတာ အော်ဒါတွေ ပိုရချင်တယ်။', 'We want more orders for our clothing shop.'), words: ['အရောင်း', 'ရောင်းအား', 'အော်ဒါ', 'ဝယ်ယူ', 'sales', 'orders', 'purchases', 'ဢေႃႇတႃႇ', 'ၶၢႆလႆႈ'] },
+  { id: 'messages', label: copy('Chat မှာ လာမေးတဲ့သူ ပိုများချင်တယ်', 'More messages'), example: copy('Page ကို စာပို့ပြီး ဈေးလာမေးတဲ့သူတွေ ပိုများချင်တယ်။', 'We want more people to message our Page.'), words: ['စာပို့', 'စာလာ', 'messenger', 'message', 'messages', 'inbox', 'dm', 'chat', 'သူင်ႇလိၵ်ႈ', 'ထၢမ်တီႈ chat'] },
+  { id: 'leads', label: copy('စိတ်ဝင်စားသူတွေရဲ့ ဖုန်းနံပါတ် ရချင်တယ်', 'More leads and registrations'), example: copy('သင်တန်းအကြောင်း ပြန်ဆက်ရှင်းပြလို့ရအောင် စိတ်ဝင်စားသူတွေရဲ့ ဖုန်းနံပါတ် ရချင်တယ်။', 'We want contact details and registrations for our course.'), words: ['ဖုန်းနံပါတ်', 'စာရင်းပေး', 'ဆက်သွယ်ရန်အချက်အလက်', 'leads', 'registrations', 'signups', 'sign-ups', 'မၢႆၾူၼ်း', 'ပၼ်ၸိုဝ်ႈ'] },
+  { id: 'awareness', label: copy('လုပ်ငန်းကို လူပိုသိစေချင်တယ်', 'More brand awareness'), example: copy('ဆိုင်အသစ်ဖွင့်ထားတာ အနီးအနားကလူတွေ သိစေချင်တယ်။', 'Our new shop needs to be better known nearby.'), words: ['လူသိ', 'လူပိုသိ', 'သိစေချင်', 'မှတ်မိ', 'မိတ်ဆက်', 'awareness', 'reach', 'known', 'ႁူႉၸၵ်း', 'ၵူၼ်းႁူႉ', 'ၸမ်ႁူႉ'] },
+  { id: 'traffic', label: copy('ဝက်ဘ်ဆိုက်ကို လူပိုဝင်ကြည့်စေချင်တယ်', 'More website visits'), example: copy('ကိုယ်ပေးတဲ့ ဝန်ဆောင်မှုတွေအကြောင်း ဝက်ဘ်ဆိုက်မှာ လူပိုဝင်ကြည့်စေချင်တယ်။', 'We want more visits to our service information page.'), words: ['ဝင်ကြည့်', 'ဝင်ဖတ်', 'traffic', 'website visits', 'visits', 'visitors', 'ၶဝ်ႈတူၺ်း', 'ၶဝ်ႈလူ'] },
+  { id: 'retarget', label: copy('မေးထားပြီး မဝယ်သေးတဲ့သူတွေကို ကြော်ငြာပြန်ပြချင်တယ်', 'Bring interested people back'), example: copy('ကုန်ပစ္စည်းကြည့်ဖူးပေမဲ့ မဝယ်သေးသူတွေကို ကြော်ငြာပြန်ပြချင်တယ်။', 'We want to bring back people who viewed products but did not buy.'), words: ['မဝယ်', 'ပြန်ပြ', 'ပြန်ဝယ်', 'ပြန်ဆက်သွယ်', 'retarget', 'remarket', 'abandoned', 'cart', 'did not buy', 'bring back', 'ပႆႇသိုဝ်ႉ', 'ဢမ်ႇသိုဝ်ႉ', 'ၶၢဝ်ႇၵႃႉၶိုၼ်း'] },
   { id: 'followers', label: copy('Follower တိုးချင်တယ်', 'More followers'), example: copy('TikTok အကောင့်မှာ Follower ပိုများချင်တယ်။', 'We want more followers for our TikTok account.'), words: ['follow', 'follower', 'followers', 'ဖော်လို', 'ပရိသတ်တိုး'] },
-  { id: 'calls', label: copy('ဖုန်းဆက်မေးတဲ့သူ ပိုများချင်တယ်', 'More phone enquiries'), example: copy('အဲကွန်းပြင်ဖို့ ဖုန်းဆက်မေးတဲ့သူတွေ ပိုများချင်တယ်။', 'We want more phone enquiries for aircon repairs.'), words: ['ဖုန်းဆက်', 'ဖုန်းခေါ်', 'calls', 'phone enquiries', 'phone inquiries'] },
-  { id: 'store', label: copy('ဆိုင်ကို လူပိုလာစေချင်တယ်', 'More shop visits'), example: copy('စားသောက်ဆိုင်မှာ လူပိုလာစားစေချင်တယ်။', 'We want more people to visit our restaurant.'), words: ['လာစား', 'ဆိုင်ကို လူပိုလာ', 'ဆိုင်လာ', 'လာရောက်', 'ဆိုင်ကိုလာ', 'store visits', 'footfall', 'visit our'] },
-  { id: 'app', label: copy('အက်ပ်ကို လူပိုဒေါင်းလုဒ်လုပ်စေချင်တယ်', 'More app installs'), example: copy('အက်ပ်ကို ဒေါင်းလုဒ်လုပ်ပြီး သုံးတဲ့သူ ပိုများချင်တယ်။', 'We want more people to install and use our app.'), words: ['ဒေါင်းလုဒ်', 'အက်ပ်ထည့်', 'app install', 'download', 'install', 'install our app'] },
+  { id: 'calls', label: copy('ဖုန်းဆက်မေးတဲ့သူ ပိုများချင်တယ်', 'More phone enquiries'), example: copy('အဲကွန်းပြင်ဖို့ ဖုန်းဆက်မေးတဲ့သူတွေ ပိုများချင်တယ်။', 'We want more phone enquiries for aircon repairs.'), words: ['ဖုန်းဆက်', 'ဖုန်းခေါ်', 'calls', 'phone enquiries', 'phone inquiries', 'ၾူၼ်းမႃး'] },
+  { id: 'store', label: copy('ဆိုင်ကို လူပိုလာစေချင်တယ်', 'More shop visits'), example: copy('စားသောက်ဆိုင်မှာ လူပိုလာစားစေချင်တယ်။', 'We want more people to visit our restaurant.'), words: ['လာစား', 'ဆိုင်ကို လူပိုလာ', 'ဆိုင်လာ', 'လာရောက်', 'ဆိုင်ကိုလာ', 'store visits', 'footfall', 'visit our', 'မႃးႁၢၼ်ႉ', 'မႃးၵိၼ်'] },
+  { id: 'app', label: copy('အက်ပ်ကို လူပိုဒေါင်းလုဒ်လုပ်စေချင်တယ်', 'More app installs'), example: copy('အက်ပ်ကို ဒေါင်းလုဒ်လုပ်ပြီး သုံးတဲ့သူ ပိုများချင်တယ်။', 'We want more people to install and use our app.'), words: ['ဒေါင်းလုဒ်', 'အက်ပ်ထည့်', 'app install', 'download', 'install', 'install our app', 'လူတ်ႇဢဝ်', 'သႂ်ႇဢႅပ်ႉ'] },
 ];
 
 /** Suggestions only: multiple matches need the advertiser to pick the primary result. */

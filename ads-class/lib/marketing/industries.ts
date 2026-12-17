@@ -1,5 +1,6 @@
 import type { Body } from '../campaigns';
-import type { Lang } from '../lang';
+import type { Lang, Written } from '../lang';
+import { aroundWords, inShan, pick, say } from '../shan';
 
 /*
  * More businesses for the Funnel walkthrough. Each one only lists its own facts;
@@ -95,9 +96,9 @@ const OUTCOMES = {
     my: { result: 'ဆိုင်လာသူ', wants: 'လိပ်စာ၊ ဖွင့်ချိန်', proof: ['ဆိုင် ပုံအစစ်', 'ဘာတွေ ရလဲ', 'ဈေးနှုန်း'], button: 'လမ်းညွှန် ကြည့်မယ်', show: 'လိပ်စာ၊ ဖွင့်ချိန်', confirm: ['လာမယ့်ရက်', 'လိုချင်တဲ့ပစ္စည်း', 'လက်ကျန် ရှိမရှိ'], care: ['ကျေးဇူးတင်ကြောင်း ပြော', 'အကြံပြုချက် မေး', 'ပစ္စည်းသစ် ပြောပြ'], obstacle: 'နေရာ ဒါမှမဟုတ် ဖွင့်ချိန်' },
     en: { result: 'Shop visits', wants: 'Address and hours', proof: ['Real shop photos', 'What you can buy', 'Prices'], button: 'Get directions', show: 'Address, hours', confirm: ['Day of the visit', 'Item wanted', 'In stock or not'], care: ['Say thank you', 'Ask for feedback', 'Share new arrivals'], obstacle: 'location or opening hours' },
   },
-} satisfies Record<string, Record<Lang, Pick<Facts, 'result' | 'wants' | 'proof' | 'button' | 'show' | 'confirm' | 'care' | 'obstacle'>>>;
+} satisfies Record<string, Record<Written, Pick<Facts, 'result' | 'wants' | 'proof' | 'button' | 'show' | 'confirm' | 'care' | 'obstacle'>>>;
 
-export const outcomeNames: Record<Lang, [keyof typeof OUTCOMES, string][]> = {
+export const outcomeNames: Record<Written, [keyof typeof OUTCOMES, string][]> = {
   my: [['order', 'ပစ္စည်း မှာယူဖို့'], ['booking', 'ရက်ချိန်း ယူဖို့'], ['signup', 'စာရင်းပေးဖို့'], ['visit', 'ဆိုင်ကို လာဖို့']],
   en: [['order', 'Order a product'], ['booking', 'Book an appointment'], ['signup', 'Sign up'], ['visit', 'Visit the shop']],
 };
@@ -108,20 +109,21 @@ function short(text: string, max = 15) {
   return letters.length > max ? `${letters.slice(0, max).join('').trim()}…` : text;
 }
 
+const HOOK = { my: (name: string) => `${name} ကို မရွေးခင် ဘာတွေ သိထားသင့်လဲ?`, en: (name: string) => `${name}: what should I know before choosing?` };
 function ownFacts(own: OwnBusiness, lang: Lang): Facts {
-  const my = lang === 'my', name = own.name.trim() || (my ? 'ကိုယ့်လုပ်ငန်း' : 'Your business'), asked = own.question.trim();
+  const name = own.name.trim() || say(lang, 'ကိုယ့်လုပ်ငန်း', 'Your business'), asked = own.question.trim();
   return {
-    ...OUTCOMES[own.outcome][lang], name,
-    who: my ? 'ကိုယ့်ဝယ်သူ' : 'Your customers',
-    problem: asked ? short(asked) : my ? 'သူတို့ ရှာနေတာ' : 'What they look for',
-    hook: asked || (my ? `${name} ကို မရွေးခင် ဘာတွေ သိထားသင့်လဲ?` : `${name}: what should I know before choosing?`),
-    topic: asked ? short(asked) : my ? 'မေးလေ့ရှိတာ' : 'A common question',
+    ...pick<Partial<Facts>>(OUTCOMES[own.outcome], lang) as Omit<Facts, 'name' | 'who' | 'problem' | 'hook' | 'topic'>, name,
+    who: say(lang, 'ကိုယ့်ဝယ်သူ', 'Your customers'),
+    problem: asked ? short(asked) : say(lang, 'သူတို့ ရှာနေတာ', 'What they look for'),
+    hook: asked || pick(HOOK, lang)(name),
+    topic: asked ? short(asked) : say(lang, 'မေးလေ့ရှိတာ', 'A common question'),
   };
 }
 
-const goals: Record<Lang, [string, string]> = { my: ['Like များဖို့', 'Follower တိုးဖို့'], en: ['More likes', 'More followers'] };
+const goals: Record<Written, [string, string]> = { my: ['Like များဖို့', 'Follower တိုးဖို့'], en: ['More likes', 'More followers'] };
 
-function story(f: Facts, lang: Lang): { want: string; bodies: Body[]; texts: string[] } {
+function story(f: Facts, lang: Written): { want: string; bodies: Body[]; texts: string[] } {
   const my = lang === 'my', [a, b] = goals[lang];
   const rows = (...items: [string, string][]): Body => ({ kind: 'rows', items });
   const low = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
@@ -158,5 +160,11 @@ function story(f: Facts, lang: Lang): { want: string; bodies: Body[]; texts: str
   return { want: f.name, bodies, texts };
 }
 
-export const industryStory = (industry: Industry, lang: Lang) => story(industry[lang], lang);
-export const ownStory = (own: OwnBusiness, lang: Lang) => ({ ...story(ownFacts(own, lang), lang), want: lang === 'my' ? '+ ကိုယ့်လုပ်ငန်း ထည့်မယ်' : '+ My own business' });
+/** In Shan the facts and the sentences around them are looked up apart, so a new business needs only its facts. */
+function shanStory({ tip, ...facts }: Facts) {
+  const s = aroundWords(facts, words => story(words, 'my'));
+  if (tip) s.texts[tip[0]] += ` ${tip[1]}`;
+  return s;
+}
+export const industryStory = (industry: Industry, lang: Lang) => lang === 'shn' ? shanStory(inShan(industry.my)) : story(industry[lang], lang);
+export const ownStory = (own: OwnBusiness, lang: Lang) => ({ ...(lang === 'shn' ? shanStory(ownFacts(own, lang)) : story(ownFacts(own, lang), lang)), want: say(lang, '+ ကိုယ့်လုပ်ငန်း ထည့်မယ်', '+ My own business') });

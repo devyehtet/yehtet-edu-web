@@ -1,9 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { base, digits } from '@/lib/lang';
+import { base, digits, linkTo } from '@/lib/lang';
 import { topicSteps, useProgress } from '@/lib/progress';
 import { useLang } from './useLang';
+import { pick } from '@/lib/shan';
 
 const STEPS = 10;
 
@@ -25,14 +26,14 @@ export function TopicBadge({ platform, topic }: { platform: string; topic: strin
   const lang = useLang();
   const n = topicSteps(useProgress(), platform, topic);
   if (!n) return null;
-  return n >= STEPS ? <em className="badge badge-done">✓ {TEXT[lang].done}</em> : <em className="badge">{digits(n, lang)}/{digits(STEPS, lang)}</em>;
+  return n >= STEPS ? <em className="badge badge-done">✓ {pick(TEXT, lang).done}</em> : <em className="badge">{digits(n, lang)}/{digits(STEPS, lang)}</em>;
 }
 
 export function PlatformCount({ platform, topics }: { platform: string; topics: string[] }) {
   const lang = useLang();
   const progress = useProgress();
   const n = topics.filter((t) => topicSteps(progress, platform, t) >= STEPS).length;
-  return <>{TEXT[lang].lessons(digits(topics.length, lang))}{n > 0 && ` · ${TEXT[lang].finished(digits(n, lang))}`}</>;
+  return <>{pick(TEXT, lang).lessons(digits(topics.length, lang))}{n > 0 && ` · ${pick(TEXT, lang).finished(digits(n, lang))}`}</>;
 }
 
 /** Start button that turns into "continue" once a lesson has been opened. */
@@ -41,8 +42,8 @@ export function StartButton({ first, names }: { first: string; names: Record<str
   const { last } = useProgress();
   const name = last && names[last];
   return (
-    <Link className="start" href={`${base(lang)}/${name ? last : first}`}>
-      {name ? TEXT[lang].go(name) : TEXT[lang].first}{' →'}
+    <Link className="start" href={linkTo(lang, name ? last! : first)}>
+      {name ? pick(TEXT, lang).go(name) : pick(TEXT, lang).first}{' →'}
     </Link>
   );
 }
@@ -54,7 +55,7 @@ export function Total({ lessons }: { lessons: [platform: string, topic: string][
   const n = lessons.filter(([p, t]) => topicSteps(progress, p, t) >= STEPS).length;
   return (
     <div className="total">
-      <b>{TEXT[lang].finished(`${digits(n, lang)}/${digits(lessons.length, lang)}`)}</b>
+      <b>{pick(TEXT, lang).finished(`${digits(n, lang)}/${digits(lessons.length, lang)}`)}</b>
       <span className="bar" aria-hidden="true"><i style={{ width: `${(n / lessons.length) * 100}%` }} /></span>
     </div>
   );
@@ -65,6 +66,6 @@ export function CourseButton({ lessons }: { lessons: { platform: string; topic: 
   const lang = useLang();
   const progress = useProgress();
   const next = lessons.find((x) => topicSteps(progress, x.platform, x.topic) < STEPS);
-  if (!next) return <Link className="start" href={`${base(lang)}/platforms`}>{TEXT[lang].all(digits(lessons.length, lang))}{' →'}</Link>;
-  return <Link className="start" href={next.href}>{TEXT[lang].open(digits(lessons.indexOf(next) + 1, lang), next.name)}{' →'}</Link>;
+  if (!next) return <Link className="start" href={`${base(lang)}/platforms`}>{pick(TEXT, lang).all(digits(lessons.length, lang))}{' →'}</Link>;
+  return <Link className="start" href={next.href}>{pick(TEXT, lang).open(digits(lessons.indexOf(next) + 1, lang), next.name)}{' →'}</Link>;
 }

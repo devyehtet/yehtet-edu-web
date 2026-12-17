@@ -77,7 +77,7 @@ export const practice: Record<string, Record<string, Practice>> = {
 };
 
 /** The step where money starts. Later steps only happen once the ad is running. -1 when there is none. */
-export const payStep = (steps: Step[]) => steps.findIndex((s) => /Publish|Pay နှိပ်|press Pay/.test(s.title));
+export const payStep = (steps: Step[]) => steps.findIndex((s) => /Publish|Pay နှိပ်|press Pay| Pay$/.test(s.title));
 
 /** The `open` hint belongs to the first step on each level. */
 export const openHint = (p: Practice, steps: Step[], i: number) =>

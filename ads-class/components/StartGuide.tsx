@@ -6,6 +6,7 @@ import type { Guide, Result } from '@/lib/guides';
 import { base } from '@/lib/lang';
 import { setAnswers, useProgress } from '@/lib/progress';
 import { useLang } from './useLang';
+import { pick } from '@/lib/shan';
 
 const TEXT = {
   my: { label: 'ဘယ်ကစရမလဲ', top: "ဘယ်သင်ခန်းစာက စရမလဲ မသေချာဘူးလား", order: 'ဒီအစဉ်အတိုင်း လေ့လာပါ', one: 'ဒီသင်ခန်းစာကနေ စလေ့လာပါ', back: "အရင်မေးခွန်းကို ပြန်သွားမယ်", restart: 'အစကနေ ပြန်ရွေးမယ်' },
@@ -21,7 +22,7 @@ export interface StartGuideProps {
 
 export function StartGuide({ platform, questions, names }: StartGuideProps) {
   const lang = useLang();
-  const t = TEXT[lang];
+  const t = pick(TEXT, lang);
   const answers = useProgress().answers[platform] ?? [];
   const answer = (next: number[]) => { moved.current = true; setAnswers(platform, next); };
   const headRef = useRef<HTMLHeadingElement>(null);

@@ -11,8 +11,9 @@ import { Picture } from '@/components/pictures';
 import { PlatformCount, StartButton, TopicBadge } from '@/components/Progress';
 import { Words } from '@/components/Words';
 import { Tilt } from '@/components/Tilt';
-import { base, digits } from '@/lib/lang';
+import { base, digits, linkTo } from '@/lib/lang';
 import type { Lang } from '@/lib/lang';
+import { pick, say } from '@/lib/shan';
 import { lessonKey, shortName, site, topicOrder } from '@/lib/site';
 import '@/app/home.css';
 import '@/components/FunnelPlanner.css';
@@ -70,10 +71,13 @@ const TEXT = {
     ],
     how: 'How to practise without spending money',
   },
+  shn: {
+    reply: (i: number, step: string, value: ReactNode) => <>{i ? 'ဝၢႆးၼၼ်ႉ ' : ''}တီႈ “{step}” လိူၵ်ႈ {value}။</>,
+  },
 };
 
 export function Home({ lang }: { lang: Lang }) {
-  const t = TEXT[lang];
+  const t = pick(TEXT, lang);
   const { platforms, course, lessonNames, lessonPath, findPlatform } = site(lang);
   const meta = platforms[0];
   const wants = goals.map(([platform, topic, example = 1], i) => {
@@ -116,10 +120,10 @@ export function Home({ lang }: { lang: Lang }) {
 
       <section className="planner-entry" aria-labelledby="planner-title">
         <div>
-          <h2 id="planner-title">{lang === 'my' ? 'Client က လိုချင်တာပဲ ပြောထားလား' : 'A client gave you a goal, but no plan?'}</h2>
-          <p>{lang === 'my' ? 'Client လိုချင်တာကို ရေးထည့်ပြီး ဘယ် Objective သုံးသင့်လဲ၊ ဘယ်သူတွေကို ဘာကြော်ငြာပြမလဲ၊ ရလာတဲ့ရလဒ်ကို ဘယ်လိုကြည့်မလဲဆိုတာ အကြံပြုချက် ယူနိုင်ပါတယ်။' : 'Choose an objective from the brief, then plan the TOFU → MOFU → BOFU journey, creative and success metrics.'}</p>
+          <h2 id="planner-title">{say(lang, 'Client က လိုချင်တာပဲ ပြောထားလား', 'A client gave you a goal, but no plan?')}</h2>
+          <p>{say(lang, 'Client လိုချင်တာကို ရေးထည့်ပြီး ဘယ် Objective သုံးသင့်လဲ၊ ဘယ်သူတွေကို ဘာကြော်ငြာပြမလဲ၊ ရလာတဲ့ရလဒ်ကို ဘယ်လိုကြည့်မလဲဆိုတာ အကြံပြုချက် ယူနိုင်ပါတယ်။', 'Choose an objective from the brief, then plan the TOFU → MOFU → BOFU journey, creative and success metrics.')}</p>
         </div>
-        <Link href={`${base(lang)}/planner/`}>{lang === 'my' ? 'Client အတွက် အစီအစဉ်ဆွဲမယ်' : 'Plan a client funnel'} →</Link>
+        <Link href={`${base(lang)}/planner/`}>{say(lang, 'Client အတွက် အစီအစဉ်ဆွဲမယ်', 'Plan a client funnel')} →</Link>
       </section>
 
       <WorkshopEntry lang={lang} />
@@ -148,7 +152,7 @@ export function Home({ lang }: { lang: Lang }) {
         <ul className="where">
           {platforms.map((p) => (
             <li key={p.id}>
-              <Link href={`${base(lang)}/${p.id}`}>
+              <Link href={linkTo(lang, p.id)}>
                 <b>{p.name}</b>
                 <p>{p.suits}</p>
                 <p><strong>{t.myanmar}</strong> {p.myanmar}</p>

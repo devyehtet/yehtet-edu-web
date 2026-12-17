@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { LEARNING_TARGET } from '@/lib/learning';
 import { useLang } from './useLang';
+import { pick } from '@/lib/shan';
 
 const TEXT = {
   my: {
@@ -26,7 +27,7 @@ const TEXT = {
 
 /** Two sliders and fifty dots: does this budget reach the results Meta needs in a week? */
 export function Budget({ more }: { more: ReactNode }) {
-  const t = TEXT[useLang()];
+  const t = pick(TEXT, useLang());
   const [cost, setCost] = useState(1);
   const [daily, setDaily] = useState(5);
   /* The tiny extra keeps 0.1 steps from losing a whole result to rounding. */

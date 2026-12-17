@@ -5,6 +5,7 @@ import type { CSSProperties } from 'react';
 import { Lesson } from '@/components/Lesson';
 import { base } from '@/lib/lang';
 import type { Lang } from '@/lib/lang';
+import { pick, unmarked } from '@/lib/shan';
 import { shortName, site, topicOrder } from '@/lib/site';
 
 /* /meta/engagement opens the first example, /meta/engagement/3 the third. */
@@ -21,7 +22,7 @@ async function load(lang: Lang, params: TopicParams['params']) {
 
 export async function topicMetadata(lang: Lang, params: TopicParams['params']): Promise<Metadata> {
   const { p, topic, campaign } = await load(lang, params);
-  return { title: `${shortName(p, topic)} (${p.name})`, description: campaign.summary };
+  return { title: unmarked(`${shortName(p, topic)} (${p.name})`), description: unmarked(campaign.summary) };
 }
 
 const TEXT = {
@@ -30,7 +31,7 @@ const TEXT = {
 };
 
 export async function Topic({ lang, params }: TopicParams & { lang: Lang }) {
-  const t = TEXT[lang];
+  const t = pick(TEXT, lang);
   const { practice, lessonPath, nextLesson } = site(lang);
   const { p, topic, campaign, scenario } = await load(lang, params);
   const next = nextLesson(p, topic);

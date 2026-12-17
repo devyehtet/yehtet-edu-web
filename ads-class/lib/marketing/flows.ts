@@ -1,5 +1,6 @@
 import type { Body, Campaign, Fix, Step } from '../campaigns';
-import type { Lang } from '../lang';
+import type { Lang, Written } from '../lang';
+import { pick, say } from '../shan';
 import { industries, industryStory, ownStory } from './industries';
 import type { OwnBusiness } from './industries';
 import { copy as c } from './types';
@@ -11,7 +12,7 @@ import { walkthroughs } from './walkthroughs';
  * Titles and explanations come from walkthroughs.ts. This file adds the three short lines on each card.
  * A card is narrow: keep label and value together under about 30 letters.
  */
-type Card = Record<Lang, Body>;
+type Card = Record<Written, Body>;
 const both = (my: string, en: string, body: (items: string[]) => Body): Card => ({ my: body(my.split(';')), en: body(en.split(';')) });
 /** "label=value;label=value;label=value" */
 const R = (my: string, en: string) => both(my, en, items => ({ kind: 'rows', items: items.map(x => x.split('=') as [string, string]) }));
@@ -23,11 +24,11 @@ const O = (picked: number, my: string, en: string) => both(my, en, items => ({ k
 interface FlowStep { name: LocalText; level: LocalText; status: Step['status']; picture: Campaign['picture']; term?: LocalText }
 const s = (my: string, en: string, level: [string, string], status: Step['status'], picture: Campaign['picture'], term?: [string, string]): FlowStep =>
   ({ name: c(my, en), level: c(...level), status, picture, term: term && c(...term) });
-const fix = (my: [string, string, string], en: [string, string, string]): Record<Lang, Fix> => {
+const fix = (my: [string, string, string], en: [string, string, string]): Record<Written, Fix> => {
   const row = ([sign, look, fix]: [string, string, string]): Fix => ({ sign, look, fix });
   return { my: row(my), en: row(en) };
 };
-interface Flow { name: string; picture: Campaign['picture']; icon: Campaign['scenarios'][number]['icon']; steps: FlowStep[]; cards: Record<string, Card[]>; fixes: Record<Lang, Fix>[] }
+interface Flow { name: string; picture: Campaign['picture']; icon: Campaign['scenarios'][number]['icon']; steps: FlowStep[]; cards: Record<string, Card[]>; fixes: Record<Written, Fix>[] }
 
 const CTA: [string, string] = ['CTA ဆိုတာ ဖတ်ပြီးရင် ဘာဆက်လုပ်ရမလဲ ပြောပြတဲ့စာ ဒါမှမဟုတ် ခလုတ်ပါ။', 'A CTA is the line or button that says what to do next.'];
 
@@ -192,20 +193,18 @@ export function marketingFlow(track: TrackId, lang: Lang, own?: OwnBusiness): Ca
   const flow = FLOWS[track], data = walkthroughs[track];
   const step = (i: number, body: Body, text: string): Step => {
     const st = flow.steps[i];
-    return { name: st.name[lang], level: st.level[lang], status: st.status, picture: st.picture, title: data.steps[i].title[lang], body, text: [st.term?.[lang], text].filter(Boolean).join(' ') };
+    return { name: pick(st.name, lang), level: pick(st.level, lang), status: st.status, picture: st.picture, title: pick(data.steps[i].title, lang), body, text: [(st.term && pick(st.term, lang)), text].filter(Boolean).join(' ') };
   };
   const more = track !== 'funnel' ? [] : [...industries.map(x => industryStory(x, lang)), ...(own ? [ownStory(own, lang)] : [])];
-  const question = track !== 'funnel' ? data.intro[lang] : lang === 'my'
-    ? 'ကိုယ့်လုပ်ငန်းနဲ့ တူတာကို ရွေးပါ။ စာရင်းထဲမပါရင် “+ ကိုယ့်လုပ်ငန်း ထည့်မယ်” ကို နှိပ်ပါ။'
-    : 'Choose the business closest to yours. If it is not listed, press “+ My own business”.';
+  const question = track !== 'funnel' ? pick(data.intro, lang) : say(lang, 'ကိုယ့်လုပ်ငန်းနဲ့ တူတာကို ရွေးပါ။ စာရင်းထဲမပါရင် “+ ကိုယ့်လုပ်ငန်း ထည့်မယ်” ကို နှိပ်ပါ။', 'Choose the business closest to yours. If it is not listed, press “+ My own business”.');
   return {
-    name: flow.name, summary: data.intro[lang], question, picture: flow.picture, firstChoice: 0,
-    fixes: flow.fixes.map(f => f[lang]),
-    fixNote: lang === 'my' ? 'တစ်ခါပြင်ရင် တစ်ချက်ပဲ ပြောင်းစမ်းပါ။ ဒါမှ ဘာကြောင့် ပိုကောင်းလာလဲ သိနိုင်မှာပါ။' : 'Change one thing at a time so you can tell what helped.',
+    name: flow.name, summary: pick(data.intro, lang), question, picture: flow.picture, firstChoice: 0,
+    fixes: flow.fixes.map(f => pick(f, lang)),
+    fixNote: say(lang, 'တစ်ခါပြင်ရင် တစ်ချက်ပဲ ပြောင်းစမ်းပါ။ ဒါမှ ဘာကြောင့် ပိုကောင်းလာလဲ သိနိုင်မှာပါ။', 'Change one thing at a time so you can tell what helped.'),
     scenarios: [
       ...data.scenarios.map(x => ({
-        want: x.name[lang], icon: flow.icon, weekly: 0,
-        steps: flow.steps.map((_, i) => step(i, flow.cards[x.id][i][lang], i === 0 ? `${x.goal[lang]} ${x.notes[i][lang]}` : x.notes[i][lang])),
+        want: pick(x.name, lang), icon: flow.icon, weekly: 0,
+        steps: flow.steps.map((_, i) => step(i, pick(flow.cards[x.id][i], lang), i === 0 ? `${pick(x.goal, lang)} ${pick(x.notes[i], lang)}` : pick(x.notes[i], lang))),
       })),
       ...more.map(x => ({ want: x.want, icon: flow.icon, weekly: 0, steps: x.bodies.map((body, i) => step(i, body, x.texts[i])) })),
     ],

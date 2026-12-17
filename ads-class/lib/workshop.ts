@@ -1,6 +1,7 @@
-import type { Lang } from './lang';
+import type { Lang, Written } from './lang';
+import { pick, say, unmarked } from './shan';
 
-type Bilingual = Record<Lang, string>;
+type Bilingual = Record<Written, string>;
 const text = (my: string, en: string): Bilingual => ({ my, en });
 export interface WorkshopLesson {
   id: string;
@@ -120,7 +121,7 @@ export type WorksheetId = typeof worksheetFields[number]['id'];
 export type Worksheet = Record<WorksheetId, string>;
 export const emptyWorksheet = (): Worksheet => Object.fromEntries(worksheetFields.map(f => [f.id, ''])) as Worksheet;
 export function worksheetText(values: Worksheet, lang: Lang): string {
-  return [lang === 'my' ? 'Client အလုပ်စာရွက် — ဆွေးနွေးရန် မူကြမ်း' : 'Client worksheet — discussion draft', ...worksheetFields.map(f => `${f.label[lang]}\n${values[f.id].trim() || (lang === 'my' ? '(မဖြည့်ရသေး)' : '(not filled)')}`)].join('\n\n');
+  return unmarked([say(lang, 'Client အလုပ်စာရွက် — ဆွေးနွေးရန် မူကြမ်း', 'Client worksheet — discussion draft'), ...worksheetFields.map(f => `${pick(f.label, lang)}\n${values[f.id].trim() || (say(lang, '(မဖြည့်ရသေး)', '(not filled)'))}`)].join('\n\n'));
 }
 
 export interface ResultInput { spend: number; enquiries: number; buyers: number; revenue: number }

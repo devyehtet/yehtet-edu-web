@@ -1,5 +1,5 @@
-import type { Lang } from '../lang';
-export type LocalText = Record<Lang, string>;
+import type { Written } from '../lang';
+export type LocalText = Record<Written, string>;
 export const copy = (my: string, en: string): LocalText => ({ my, en });
 export type TrackId = 'funnel' | 'content' | 'seo';
 export interface MarketingLesson {

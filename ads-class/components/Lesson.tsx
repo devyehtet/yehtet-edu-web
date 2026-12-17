@@ -13,6 +13,7 @@ import { Words } from './Words';
 import { TopicBadge } from './Progress';
 import { WorkshopEntry } from './WorkshopEntry';
 import { useLang } from './useLang';
+import { pick } from '@/lib/shan';
 
 const TEXT = {
   my: {
@@ -63,7 +64,7 @@ export interface LessonProps {
 /** The animation, then the same steps written out to tick off while doing them. */
 export function Lesson({ platform, topic, campaign, scenario: first, accent, practice, needs: allNeeds, next }: LessonProps) {
   const lang = useLang();
-  const t = TEXT[lang];
+  const t = pick(TEXT, lang);
   const mm = (n: number) => digits(n, lang);
   const [scenario, setScenario] = useState(first);
   const key = `${platform}/${topic}/${scenario}`;

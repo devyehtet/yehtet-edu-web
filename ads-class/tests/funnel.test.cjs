@@ -23,6 +23,10 @@ const plan = (values) => createFunnelPlan({ ...defaults, ...values });
 test('Burmese and English examples suggest their intended result', () => {
   for (const g of GOALS) for (const lang of ['my', 'en']) assert.ok(suggestGoals(g.example[lang]).includes(g.id), `${g.id}: ${lang}`);
 });
+test('Shan examples suggest their intended result', () => {
+  const shan = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../lib/shan.json'), 'utf8'));
+  for (const g of GOALS) assert.deepEqual(suggestGoals(shan[g.example.my]), [g.id], g.id);
+});
 test('ambiguous and unknown briefs require a primary goal, not a made-up answer', () => {
   assert.deepEqual(suggestGoals('လူသိများပြီး အရောင်းလည်း ပိုရချင်တယ်'), ['sales', 'awareness']);
   assert.deepEqual(suggestGoals('Please help our business improve.'), []);
