@@ -1,0 +1,52 @@
+import { copy as c } from './types';
+import type { MarketingTrack } from './types';
+export const funnelTrack: MarketingTrack = {
+  id: 'funnel', name: 'Funnel',
+  title: c('လူတွေ စသိလာအောင်၊ ဝယ်ဖြစ်အောင် ဘယ်လိုစီစဉ်မလဲ', 'Plan the journey from discovery to repeat business'),
+  summary: c('Content၊ SEO နဲ့ ကြော်ငြာကနေ ရောက်လာသူတွေကို ဘာပြမလဲ၊ ဘယ်လိုစာပြန်မလဲ၊ ဝယ်ဖြစ်အောင် ဘာတွေပြင်ဆင်ထားရမလဲ လေ့လာမယ်။', 'Connect organic content, SEO, advertising and customer follow-up.'),
+  outcome: c('လေ့လာပြီးရင် ကိုယ့်လုပ်ငန်းအတွက် အဆင့် ၄ ဆင့်ပါတဲ့ Funnel အစီအစဉ်တစ်ခု ဆွဲနိုင်မယ်။', 'Leave with a four-stage funnel map for your business.'),
+  lessons: [
+    { id: 'journey', title: c('ဝယ်သူရဲ့ အခြေအနေကို အရင်နားလည်မယ်', 'Start with the buyer’s situation'),
+      intro: c('ကိုယ့်လုပ်ငန်းကို အခုမှစသိသူနဲ့ ဝယ်ဖို့စဉ်းစားနေသူက သိချင်တဲ့အချက် မတူပါဘူး။ Funnel ဆွဲတယ်ဆိုတာ ဘယ်သူ့ကို ဘာရှင်းပြမလဲ၊ စိတ်ဝင်စားလာရင် ဘယ်ကမေးနိုင်မလဲ၊ ဝယ်ချင်ရင် ဘယ်လိုမှာနိုင်မလဲဆိုတာ ကြိုစီစဉ်ထားတာပါ။', 'People need different information before they know you, while comparing and when ready to buy. A funnel plans that support and the next action.'),
+      steps: [
+        c('ဘာရောင်းမလဲ၊ ဘယ်သူ့အတွက်လဲ၊ ဘာကြောင့်ဝယ်ကြလဲ အရင်ရေးပါ။ “အမျိုးသမီး ၂၀–၄၀” လို့ပဲ မရေးဘဲ အဲဒီလူက ဘာအခက်အခဲရှိလဲ ရေးပါ။', 'Define the offer, buyer and buying reason. Describe the need beyond demographics.'),
+        c('လူသိလာဖို့ → ယုံကြည်လာဖို့ → ဝယ်ဖြစ်ဖို့ → ပြန်ဝယ်ဖို့ ဆိုပြီး ခွဲကြည့်ပါ။ လူတိုင်း အစဉ်လိုက်သွားတာ မဟုတ်လို့ ရှာပြီး တန်းဝယ်မယ့်သူအတွက်လည်း လမ်းတိုရှိရပါမယ်။', 'Map discovery, evaluation, purchase and retention. Allow direct routes for buyers who are already ready.'),
+        c('အဆင့်တစ်ခုစီအတွက် ဘယ်ကရောက်လာမလဲ၊ ဘာအကြောင်းအရာပြမလဲ၊ ဘာဆက်လုပ်စေချင်လဲ ရေးပါ။ အလုပ်ဖြစ်မဖြစ်သိဖို့ ဘယ်ရလဒ်ကို မှတ်မလဲဆိုတာပါ သတ်မှတ်ပါ။', 'For each stage, name the channel, content, next step and measurement.'),
+      ],
+      example: c('အဲကွန်းပြင်ဆိုင် — အဲကွန်းမအေးရတဲ့အကြောင်း ဗီဒီယိုကနေ လူသိလာနိုင်တယ်။ ဈေးနှုန်းနဲ့ ဝန်ဆောင်မှုဧရိယာကြည့်ပြီး ဖုန်းဆက်နိုင်တယ်။ “အဲကွန်းပြင် ရန်ကုန်” လို့ ရှာနေသူကတော့ ဝန်ဆောင်မှုစာမျက်နှာကို တန်းဝင်ပြီး ချိန်းနိုင်တယ်။', 'An aircon repair shop can introduce itself through troubleshooting videos. Others search for a Yangon repair service and go directly to a service page and booking.'),
+      task: c('သင့်လုပ်ငန်းကို လူတွေ စသိတဲ့နေရာ ၃ ခုနဲ့ အော်ဒါအတည်ပြုတဲ့နေရာကို ချရေးပါ။', 'List three discovery routes and the place where the order is confirmed.'),
+    },
+    { id: 'stages', title: c('TOFU၊ MOFU၊ BOFU မှာ ဘာတွေပြမလဲ', 'Match content to each stage'),
+      intro: c('TOFU က စသိလာတဲ့အဆင့်၊ MOFU က နှိုင်းယှဉ်စဉ်းစားနေတဲ့အဆင့်၊ BOFU က ဝယ်ဖို့ဆုံးဖြတ်တဲ့အဆင့်ပါ။ နာမည်တွေမှတ်မိတာထက် အဲဒီလူ ဘာသိဖို့လိုနေလဲဆိုတာကို အဓိကထားပါ။', 'TOFU introduces, MOFU helps evaluation and BOFU helps a decision. Focus on the buyer’s question rather than the acronym.'),
+      steps: [
+        c('စသိလာသူအတွက် မေးလေ့ရှိတဲ့မေးခွန်းကို ဖြေတာ၊ သုံးနည်းပြတာ၊ မှားတတ်တဲ့အချက်ကို ရှင်းပြတာမျိုး ဖန်တီးပါ။ အသေးစိတ်သိချင်ရင် ဆက်ဖတ်နိုင်မယ့်နေရာကို ချိတ်ပေးပါ။', 'Use demonstrations and useful answers for discovery, linked to a relevant next page.'),
+        c('ဝယ်ဖို့စဉ်းစားနေသူအတွက် ဘာကွာလဲ၊ ဘယ်လိုလုပ်ပေးလဲ၊ ဝယ်ပြီးသူတွေ ဘယ်လိုပြောလဲဆိုတာ ရှင်းပြပါ။ မသေချာတာရှိရင် မေးနိုင်တဲ့နေရာနဲ့ ပစ္စည်းအသေးစိတ်ကို ချိတ်ပေးပါ။', 'Offer comparisons, process, proof and FAQs, then a helpful next step.'),
+        c('ဝယ်ဖို့နီးသူကို စုစုပေါင်းဈေး၊ ရနိုင်တဲ့ရက်၊ ပို့ခ၊ မှာယူနည်းနဲ့ လဲလှယ်ခွင့်ကို ရှင်းပါ။ ရောင်းပြီးရင် သုံးနည်းနဲ့ လိုအပ်တဲ့အကူအညီ ဆက်ပေးပါ။', 'Make price, availability, delivery and ordering clear; provide support after purchase.'),
+      ],
+      example: c('သင်တန်း — အခမဲ့နမူနာသင်ခန်းစာ → သင်ရိုးနဲ့ သင်တန်းသားလုပ်ထားတဲ့အလုပ်နမူနာ → ကြေးနဲ့ အချိန်ဇယားကြည့်ပြီး စာရင်းပေး → တက်ပြီးနောက် လေ့ကျင့်ခန်းနဲ့ အကြံပြုချက် ဆက်ရ။', 'Course example: sample lesson → syllabus and student work → fees and schedule → enrolment → practice and feedback.'),
+      task: c('အဆင့်တစ်ခုစီမှာ ဘာ Content ဖန်တီးမလဲ၊ ကြည့်ပြီးတဲ့သူကို ဘာဆက်လုပ်စေချင်လဲဆိုတာ တစ်ခုစီ ရေးပါ။', 'Draft one content item and one next action per stage.'),
+    },
+    { id: 'nurture', title: c('စိတ်ဝင်စားသူနဲ့ အဆက်အသွယ် ဘယ်လိုဆက်ထားမလဲ', 'Design useful follow-up'),
+      intro: c('အခမဲ့ဖိုင်၊ နမူနာသင်ခန်းစာ ဒါမှမဟုတ် ဈေးနှုန်းတွက်ပေးတာမျိုးကို Lead magnet လို့ ခေါ်တတ်ပါတယ်။ ဖုန်းနံပါတ်ရတာနဲ့ အရောင်းရပြီလို့ မတွက်ပါနဲ့။', 'A useful guide, sample or estimate can encourage an enquiry. A contact detail is not a sale.'),
+      steps: [
+        c('အခမဲ့ပေးမယ့်အရာကို ကိုယ့်ပစ္စည်းနဲ့ ဆက်စပ်ပြီး တကယ်အသုံးဝင်အောင် ပြင်ပါ။ ဘာပို့ပေးမလဲ၊ နောက်ထပ် ဆက်သွယ်မှာလားဆိုတာ ကြိုပြောပါ။', 'Make the resource relevant and explain delivery and future contact before collecting details.'),
+        c('တောင်းထားတာကို အရင်ပို့ပါ။ ပြီးရင် သုံးနည်း၊ ရွေးချယ်ပုံနဲ့ မေးလေ့ရှိတာကို ဖြေပေးပါ။ ခွင့်ပြုထားတဲ့လမ်းကြောင်းနဲ့ပဲ ဆက်သွယ်ပြီး မလိုချင်တော့ရင် ရပ်ပေးပါ။', 'Deliver the resource first, then useful guidance through a permitted channel, with a way to stop.'),
+        c('စုံစမ်းနေသူ၊ အသေးစိတ်ဆက်ပြောနေသူ၊ ရက်ချိန်းရသူ၊ ဝယ်ပြီးသူနဲ့ မဝယ်ဖြစ်သူကို စာရင်းခွဲထားပါ။ ဘယ်နေ့မေးထားလဲ၊ ဘာလိုချင်လဲ၊ ဘယ်သူစာပြန်ပေးမလဲဆိုတာ မှတ်ထားပါ။', 'Track enquiry status, date, need and reply responsibility.'),
+      ],
+      example: c('အဲကွန်းပြင်ဆိုင် — “ပြင်ဆရာမခေါ်ခင် စစ်နိုင်တဲ့အချက်များ” ဖိုင်တောင်းသူကို ဖိုင်ပို့မယ်။ ချိန်းချင်ရင် ဝန်ဆောင်မှုပေးနိုင်တဲ့မြို့နယ်နဲ့ အချိန်ကို မေးမယ်။ မချိန်းသေးသူကို အခွင့်ပြုထားမှ ပြန်မေးမယ်။', 'Repair shop: deliver the requested troubleshooting guide, offer a service-area and time check, and follow up only with permission.'),
+      task: c('ကိုယ့်လုပ်ငန်းအတွက် အခမဲ့ပေးနိုင်တဲ့အရာတစ်ခုနဲ့ စာပြန်နမူနာ ၃ ခု ရေးပါ။', 'Plan one useful resource and three follow-up replies.'),
+    },
+    { id: 'measure', title: c('ဘယ်အဆင့်မှာ လူတွေ ရပ်သွားလဲ ကြည့်မယ်', 'Find the stage that needs work'),
+      intro: c('အော်ဒါနည်းတာကို Audience ကြောင့်လို့ တန်းမဆုံးဖြတ်ပါနဲ့။ လူမသိလို့လား၊ ရွေးရခက်လို့လား၊ မှာရခက်လို့လားဆိုတာ ခွဲကြည့်ပါ။', 'Inspect discovery, evaluation and ordering before blaming the audience.'),
+      steps: [
+        c('ကာလတူတဲ့ ဝင်ကြည့်သူ၊ စုံစမ်းသူ၊ အတည်ပြုအော်ဒါနဲ့ ပြန်ဝယ်သူစာရင်းကို ယှဉ်ပါ။ လူအရေအတွက်နဲ့ အော်ဒါအရေအတွက်ကို မရောပါနဲ့။', 'Compare visits, enquiries, confirmed orders and repeat buyers for the same period. Keep people and order counts distinct.'),
+        c('တဆင့်ကနေ နောက်တဆင့် ဆက်သွားတဲ့အချိုးကို တွက်ပါ။ စာလာမေးသူ ၄၀ ထဲက ဝယ်သူ ၈ ယောက်ဆို ၂၀% ပါ။ တခြားလမ်းကြောင်းကဝယ်သူကို ဒီစာရင်းထဲ မထည့်ပါနဲ့။', 'Use a consistent cohort: 8 buyers from 40 enquirers is 20%. Exclude buyers from other routes.'),
+        c('အဆင်မပြေတဲ့နေရာတစ်ခုအတွက် ပြောင်းစမ်းမယ့်အချက်တစ်ခု သတ်မှတ်ပါ။ ရောင်းပြီးသူတွေကို ကူညီပေးတဲ့အပိုင်းနဲ့ ပြန်ဝယ်တာကိုပါ ဆက်ကြည့်ပါ။', 'Choose one change for the weak stage and keep tracking support and repeat business.'),
+      ],
+      example: c('စာလာမေးသူများပေမဲ့ မဝယ်ကြရင် ဈေး၊ ပို့ခ၊ လက်ကျန်နဲ့ စာပြန်ချိန်ကို စစ်မယ်။ ဝက်ဘ်ဆိုက်ဝင်သူနည်းရင်တော့ လူတွေဘယ်ကဝင်လာလဲ၊ Content ကနေ ဝက်ဘ်ဆိုက်ကို ချိတ်ထားလား အရင်ကြည့်မယ်။', 'Many enquiries but few buyers: inspect price, delivery, stock and replies. Few visits: inspect discovery routes and content.'),
+      task: c('ကိုယ့်လုပ်ငန်းအတွက် Funnel ဆွဲပြီး အဆင့်တစ်ခုစီမှာ စုံစမ်းသူ၊ အော်ဒါ ဒါမှမဟုတ် ရက်ချိန်းလို ဘယ်ရလဒ်ကို မှတ်မလဲ ရေးပါ။', 'Draw a funnel and define one record or metric at each stage.'),
+    },
+  ],
+  related: [{ path: '/planner/', name: 'Ad Objective & Funnel Planner' }, { path: '/workshop/#calculator', name: 'Results calculator' }, { path: '/marketing/content/', name: 'Content' }],
+  sources: [{ name: 'HubSpot · Buyer journey workbook', url: 'https://cdn2.hubspot.net/hubfs/281278/Docs/CMC-Content-Marketing-Workbook.pdf' }],
+};

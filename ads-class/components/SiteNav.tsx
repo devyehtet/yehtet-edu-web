@@ -1,0 +1,39 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { base, langOf, otherPath } from '@/lib/lang';
+
+const items = [
+  { id: '', my: 'ပင်မ', en: 'Home', icon: 'M3 11l9-8 9 8v10h-6v-6H9v6H3z' },
+  { id: 'course', my: 'သင်ခန်းစာ', en: 'Lessons', icon: 'M5 4h9a4 4 0 0 1 0 8H9a4 4 0 0 0 0 8h10' },
+  { id: 'platforms', my: 'လေ့လာရန်', en: 'Explore', icon: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' },
+  { id: 'planner', my: 'အစီအစဉ်', en: 'Planner', icon: 'M3 4h18l-7 8v7l-4 2v-9z' },
+  { id: 'practice', my: 'လေ့ကျင့်', en: 'Practise', icon: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5' },
+  { id: 'progress', my: 'သင်ယူမှု', en: 'Progress', icon: 'M5 20v-7M12 20V4M19 20v-11' },
+];
+
+/** In the header on a computer, along the bottom edge on a phone. */
+export function SiteNav({ platforms }: { platforms: string[] }) {
+  const path = usePathname();
+  const lang = langOf(path);
+  const first = path.split('/')[lang === 'en' ? 2 : 1] ?? '';
+  const here = platforms.includes(first) || first === 'marketing' ? 'platforms' : first;
+  return (
+    <nav aria-label={lang === 'en' ? 'Pages' : 'စာမျက်နှာများ'}>
+      {items.map((x) => (
+        <Link key={x.id} href={`${base(lang)}/${x.id}`} className={x.id ? undefined : 'go-home'} aria-current={x.id === here ? (x.id === first ? 'page' : 'true') : undefined}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={x.icon} /></svg>
+          {x[lang]}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+/** Opens the page being read in the other language. */
+export function LangSwitch() {
+  const path = usePathname();
+  const other = langOf(path) === 'en' ? 'my' : 'en';
+  return <a className="lang" href={otherPath(path)} lang={other} hrefLang={other}>{other === 'en' ? 'English' : 'မြန်မာ'}</a>;
+}
