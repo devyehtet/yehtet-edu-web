@@ -10,8 +10,8 @@
 }
 .cf *{box-sizing:border-box}
 .cf-in{padding:28px 32px}
-.cf h1{margin:0 0 4px;font-size:clamp(18px,2.1vw,23px);line-height:max(1.6,var(--reading-leading,0));font-weight:700;color:var(--head);text-wrap:balance}
-.cf h1>span:first-child{display:block}
+.cf .cf-title{margin:0 0 4px;font-size:clamp(18px,2.1vw,23px);line-height:max(1.6,var(--reading-leading,0));font-weight:700;color:var(--head);text-wrap:balance}
+.cf .cf-title>span:first-child{display:block}
 .cf-ask{margin:10px 0 12px;font-size:max(13.5px,var(--reading-size,0px));line-height:max(1.8,var(--reading-leading,0));color:var(--muted)}
 .cf-pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
 .cf .cf-pick button{padding:5px 16px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:max(13.5px,var(--reading-size,0px));line-height:max(1.9,var(--reading-leading,0));font-weight:600}
@@ -46,7 +46,7 @@
 .cf-stage .opt{font-size:11px;fill:var(--ink)}
 .cf-stage .pick{fill:var(--soft);stroke:var(--accent);stroke-width:1.2}
 .cf-stage .radio{fill:#fff;stroke:#b5b8ae;stroke-width:1.4}
-.cf-steps{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;margin-top:18px}
+.cf-steps{display:grid;grid-template-columns:repeat(var(--n,10),1fr);gap:8px;margin-top:18px}
 .cf button{all:unset;cursor:pointer}
 .cf button:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
 .cf-steps button{height:24px;background:linear-gradient(var(--accent),var(--accent)) 0 50%/calc(var(--p,0)*100%) 4px no-repeat,linear-gradient(var(--line),var(--line)) 0 50%/100% 4px no-repeat}

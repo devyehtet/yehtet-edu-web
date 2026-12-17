@@ -17,12 +17,16 @@ export interface CampaignFlowProps {
   scenario?: number;
   /** Any CSS colour. Every tint is derived from it. */
   accent?: string;
-  /** Seconds per step. One full run is ten steps. */
+  /** Seconds per step. */
   stepSeconds?: number;
   className?: string;
+  /** Use h2 when the page already has its own h1. */
+  headingLevel?: 'h1' | 'h2';
   /** Only the ring, the current card and its title. */
   compact?: boolean;
   onScenario?: (index: number) => void;
+  /** Shown under the scenario buttons. */
+  picker?: ReactNode;
   /** Shown between the animation and the table of fixes. */
   children?: ReactNode;
 }
@@ -47,7 +51,7 @@ const CARD_W = 304;
 const CARD_H = 122;
 const fmt = (n: number, d = 0) => n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 const row = (i: number) => 55 + i * 24;
-const STATUS_COLOR = { Draft: '#4b4d4b', 'In review': '#a15c00', Learning: '#6741b8', 'Learning limited': '#a15c00', Active: 'var(--good)', Setup: '#4b4d4b', Testing: '#6741b8', Ready: 'var(--good)', 'Under review': '#a15c00', Eligible: 'var(--good)' };
+const STATUS_COLOR = { Draft: '#4b4d4b', 'In review': '#a15c00', Learning: '#6741b8', 'Learning limited': '#a15c00', Active: 'var(--good)', Setup: '#4b4d4b', Testing: '#6741b8', Ready: 'var(--good)', 'Under review': '#a15c00', Eligible: 'var(--good)', Plan: '#4b4d4b', Create: '#6741b8', Check: '#a15c00', Measure: 'var(--good)' };
 const ACCENT_TEXT = { fill: 'var(--accent)', fontWeight: 700 };
 
 /** Revealed by the frame loop, `at` seconds into the step. */
@@ -151,33 +155,31 @@ const ICONS = {
   bag: 'M-4.500-2h2a2.500 3 0 0 1 5 0h2l.8 7h-10.600z',
 };
 
-const N = 10;
-const ARC = 360 / N;
-const START = 18; // step 1 sits at the upper left and the loop runs down the left side first
-const DELIVERY = N - 3;
 const SETTLED = 0.8; // frame shown when motion is off
 
-/** Wide shows every card. Narrow shows only the current one, under the ring. */
-const LAYOUT = {
-  wide: {
-    width: 1122, height: 644, cx: 561, cy: 322, r: 214,
-    cards: [[1, 1], [1, 131], [1, 261], [1, 391], [1, 521], [817, 521], [817, 391], [817, 261], [817, 131], [817, 1]],
-    wires: [[495, 118, 305], [388, 196, 305], [347, 322, 305], [388, 448, 305], [495, 526, 305], [627, 526, 817], [734, 448, 817], [775, 322, 817], [734, 196, 817], [627, 118, 817]]
-      .map(([from, y, to]) => `M${from} ${y}H${to}`),
-  },
-  narrow: {
-    width: 312, height: 428, cx: 156, cy: 142, r: 120,
-    cards: Array.from({ length: N }, () => [4, 300]),
-    wires: [] as string[],
-  },
-};
+type Mode = 'wide' | 'narrow';
+/** Wide shows every card, half on each side. Narrow shows only the current one, under the ring. */
+function layout(mode: Mode, n: number) {
+  if (mode === 'narrow') return { width: 312, height: 428, cx: 156, cy: 142, r: 120, cards: Array.from({ length: n }, () => [4, 300]), wires: [] as string[] };
+  const half = n / 2, cx = 561, cy = half > 4 ? 322 : 280, r = 214;
+  const gap = half > 4 ? 8 : 20, top = cy - (half * CARD_H + (half - 1) * gap) / 2;
+  const side = Array.from({ length: n }, (_, i) => (i < half ? { left: true, at: i } : { left: false, at: n - 1 - i }));
+  return {
+    width: 1122, height: cy * 2, cx, cy, r,
+    cards: side.map(({ left, at }) => [left ? 1 : 817, top + at * (CARD_H + gap)]),
+    wires: side.map(({ left, at }) => {
+      const a = ((at + 0.5) * 2 * Math.PI) / n, x = Math.round(r * Math.sin(a));
+      return `M${left ? cx - x : cx + x} ${Math.round(cy - r * Math.cos(a))}H${left ? 305 : 817}`;
+    }),
+  };
+}
 
 const span = (t: number, a: number, b: number) => Math.min(1, Math.max(0, (t - a) / (b - a)));
 const easeOut = (x: number) => 1 - (1 - x) ** 3;
 const easeInOut = (x: number) => x * x * (3 - 2 * x);
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-export function CampaignFlow({ campaign: content, lang = 'my', scenario: first = 0, accent = '#244f28', stepSeconds = 5, className, compact, onScenario, children }: CampaignFlowProps) {
+export function CampaignFlow({ campaign: content, lang = 'my', scenario: first = 0, accent = '#244f28', stepSeconds = 5, className, headingLevel: Heading = 'h1', compact, onScenario, picker, children }: CampaignFlowProps) {
   const t = TEXT[lang];
   const rootRef = useRef<HTMLElement>(null);
   const timeRef = useRef(0); // in steps
@@ -185,11 +187,13 @@ export function CampaignFlow({ campaign: content, lang = 'my', scenario: first =
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [visible, setVisible] = useState(true);
-  const [mode, setMode] = useState<keyof typeof LAYOUT>(compact ? 'narrow' : 'wide');
+  const [mode, setMode] = useState<Mode>(compact ? 'narrow' : 'wide');
   const [picked, setPicked] = useState(first);
   const scenario = content.scenarios[picked] ?? content.scenarios[0];
   const { steps, counter } = scenario;
-  const L = LAYOUT[mode];
+  const N = steps.length, ARC = 360 / N, START = ARC / 2; // step 1 sits at the upper left and the loop runs down the left side first
+  const DELIVERY = counter ? N - 3 : N;
+  const L = layout(mode, N);
   const point = (deg: number) => {
     const a = ((deg + START) * Math.PI) / 180; // counter-clockwise from the top
     return [+(L.cx - L.r * Math.sin(a)).toFixed(2), +(L.cy - L.r * Math.cos(a)).toFixed(2)];
@@ -253,7 +257,7 @@ export function CampaignFlow({ campaign: content, lang = 'my', scenario: first =
     all<HTMLElement>('.cf-steps button').forEach((el, i) => el.style.setProperty('--p', String(i < k ? 1 : i === k ? p : 0)));
     const likes = k === DELIVERY ? easeOut(span(s, 1.2, stepSeconds - 0.4)) : k > DELIVERY ? 1 : clearing;
     root.querySelector<SVGElement>('.cf-likes')!.style.opacity = String(Math.min(1, likes * 4));
-    root.querySelector('.cf-liken')!.textContent = (counter.prefix ?? '') + fmt(counter.to * likes);
+    root.querySelector('.cf-liken')!.textContent = (counter?.prefix ?? '') + fmt((counter?.to ?? 0) * likes);
     all('.cf-float').forEach((el, i) => {
       const f = k === DELIVERY && s > 1.2 ? (s * 0.55 + i * 0.23) % 1 : 0;
       el.style.opacity = String(f ? Math.sin(Math.PI * f) * span(stepSeconds - s, 0, 0.4) : 0);
@@ -324,11 +328,12 @@ export function CampaignFlow({ campaign: content, lang = 'my', scenario: first =
       <div className="cf-in">
         {!compact && (
           <>
-            <h1><span>{content.name}</span> <Words>{content.heading ?? t.heading}</Words></h1>
+            <Heading className="cf-title"><span>{content.name}</span> <Words>{content.heading ?? t.heading}</Words></Heading>
             <p className="cf-ask">{content.question}</p>
             <div className="cf-pick">
               {content.scenarios.map((x, i) => <button key={x.want} type="button" aria-pressed={x === scenario} onClick={() => pick(i)}>{x.want}</button>)}
             </div>
+            {picker}
           </>
         )}
 
@@ -360,7 +365,7 @@ export function CampaignFlow({ campaign: content, lang = 'my', scenario: first =
             <text className="st" x="54" y="24" style={status === 'Learning limited' ? { fontSize: 10.5 } : undefined}>{status}</text>
             <path className="sk" d="M10 40h80v5H10zM10 50h56v5H10z" />
             <svg x="0" y="63" width="108" height="65" viewBox="0 0 100 60" className="cf-pic" aria-hidden="true">
-              {PICTURES[content.picture]}
+              {PICTURES[steps[step].picture ?? content.picture]}
             </svg>
             <path className="sk" d="M10 139h40v6H10z" />
             <g className="cf-likes">
@@ -402,7 +407,7 @@ export function CampaignFlow({ campaign: content, lang = 'my', scenario: first =
           ))}
         </svg>
 
-        <div className="cf-steps">
+        <div className="cf-steps" style={{ '--n': N } as CSSProperties}>
           {steps.map((s, i) => <button key={s.name} type="button" aria-label={`${i + 1}. ${s.name}`} aria-current={i === step ? 'step' : undefined} onClick={() => seek(i)} />)}
         </div>
         <div className="cf-foot">

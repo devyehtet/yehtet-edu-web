@@ -91,3 +91,35 @@ test('walkthrough scenarios provide a complete, bilingual explanation for every 
     }
   }
 });
+
+test('every walkthrough has a complete eight-step ring in both languages', () => {
+  const { marketingFlow } = load('lib/marketing/flows.ts');
+  for (const track of marketingTracks) for (const lang of ['my', 'en']) {
+    const flow = marketingFlow(track.id, lang);
+    assert.equal(flow.scenarios.length, track.id === 'funnel' ? 13 : 3);
+    assert.ok(flow.fixes.length >= 3);
+    for (const s of flow.scenarios) {
+      assert.equal(s.steps.length, 8);
+      for (const step of s.steps) {
+        assert.equal(step.body.items.length, 3, `${track.id}/${s.want}/${step.name}`);
+        const words = [step.name, step.level, step.title, step.text, ...step.body.items.flat()];
+        assert.ok(words.every(w => w?.trim()), `${track.id}/${s.want}/${step.name}`);
+        if (lang === 'en') assert.doesNotMatch(words.join(' '), /[\u1000-\u109f]/);
+      }
+    }
+  }
+});
+
+test('a learner can see the funnel for their own business, filled in or not', () => {
+  const { marketingFlow } = load('lib/marketing/flows.ts');
+  const { outcomeNames } = load('lib/marketing/industries.ts');
+  for (const lang of ['my', 'en']) for (const [outcome] of outcomeNames[lang]) {
+    for (const own of [{ name: '', question: '', outcome }, { name: 'ပန်းဆိုင်', question: 'ဒီနေ့ပဲ ပို့ပေးလို့ရလား၊ ပို့ခ ဘယ်လောက်လဲ?', outcome }]) {
+      const s = marketingFlow('funnel', lang, own).scenarios.at(-1);
+      assert.equal(s.steps.length, 8);
+      assert.ok(s.steps.every(x => x.text.trim() && x.body.items.length === 3 && !/undefined/.test(JSON.stringify(x))));
+      if (own.name) assert.match(s.steps[0].text, /ပန်းဆိုင်/);
+      if (own.question) assert.ok(s.steps[2].text.includes(own.question));
+    }
+  }
+});

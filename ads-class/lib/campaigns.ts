@@ -30,20 +30,22 @@ export interface Step {
   title: string;
   text: string;
   body: Body;
-  status: 'Draft' | 'In review' | 'Learning' | 'Learning limited' | 'Active' | 'Setup' | 'Testing' | 'Ready' | 'Under review' | 'Eligible';
+  status: 'Draft' | 'In review' | 'Learning' | 'Learning limited' | 'Active' | 'Setup' | 'Testing' | 'Ready' | 'Under review' | 'Eligible' | 'Plan' | 'Create' | 'Check' | 'Measure';
+  /** Drawing in the middle during this step, instead of the campaign's own. */
+  picture?: Campaign['picture'];
 }
 
 export interface Scenario {
   /** Button label: what the advertiser wants. */
   want: string;
   icon: 'heart' | 'play' | 'chat' | 'bag' | 'eye' | 'click' | 'form' | 'download' | 'person' | 'check';
-  /** Counter under the ad while it is being delivered. */
-  counter: { to: number; prefix?: string };
+  /** Counter under the ad while it is being delivered. Leave out when there is nothing to count. */
+  counter?: { to: number; prefix?: string };
   /** Optimization events in the sample week. Decides whether the learning phase completes. */
   weekly: number;
   /** Extra advice when `weekly` is too low. */
   limitedTip?: string;
-  /** Eight steps here; `complete` adds the budget level and learning phase, making ten. */
+  /** Eight steps here; `complete` adds the budget level and learning phase, making ten. The ring takes eight or ten. */
   steps: Step[];
 }
 
