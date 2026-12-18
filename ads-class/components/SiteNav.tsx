@@ -4,6 +4,7 @@ import { pick, say } from '@/lib/shan';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { base, langOf, pathIn } from '@/lib/lang';
+import { isPublicPath } from '@/lib/session';
 
 const items = [
   { id: '', my: 'ပင်မ', en: 'Home', icon: 'M3 11l9-8 9 8v10h-6v-6H9v6H3z' },
@@ -18,6 +19,7 @@ const items = [
 export function SiteNav({ platforms }: { platforms: string[] }) {
   const path = usePathname();
   const lang = langOf(path);
+  if (isPublicPath(path)) return null;
   const first = path.split('/')[lang === 'my' ? 1 : 2] ?? '';
   const here = platforms.includes(first) || first === 'marketing' ? 'platforms' : first;
   return (
@@ -38,4 +40,23 @@ export function LangSwitch() {
   const lang = langOf(path);
   const others = lang === 'my' ? ['en'] as const : lang === 'en' ? ['my'] as const : ['my', 'en'] as const;
   return <>{others.map((x) => <a key={x} className="lang" href={pathIn(path, x)} lang={x} hrefLang={x}>{x === 'en' ? 'English' : 'မြန်မာ'}</a>)}</>;
+}
+
+/** Before signing in: log in and register. After: a log out button that posts to the server, which removes the cookie. */
+export function Account() {
+  const path = usePathname();
+  const lang = langOf(path);
+  if (isPublicPath(path)) {
+    return <div className="account account-out">
+      {!/\/login\/?$/.test(path) && <Link href={`${base(lang)}/login/`}>{say(lang, 'Login ဝင်မယ်', 'Log in')}</Link>}
+      {!/\/register\/?$/.test(path) && <Link className="join" href={`${base(lang)}/register/`}>{say(lang, 'စာရင်းသွင်းမယ်', 'Register')}</Link>}
+    </div>;
+  }
+  return <form className="account" method="post" action="/api/logout/">
+    <input type="hidden" name="lang" value={lang} />
+    <button type="submit" aria-label={say(lang, 'ထွက်မယ်', 'Log out')}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" /></svg>
+      <span>{say(lang, 'ထွက်မယ်', 'Log out')}</span>
+    </button>
+  </form>;
 }

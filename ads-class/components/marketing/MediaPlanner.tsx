@@ -19,7 +19,7 @@ const TEXT = {
     loss: 'အမြတ်မကျန်တဲ့ Channel', lossWhy: 'CPA က Break-even CPA ထက် များနေပါတယ်။ ကုန်ငွေ လျှော့နိုင်မလား၊ ဘတ်ဂျက် ရွှေ့မလား စဉ်းစားပါ။',
     sample: 'နမူနာ ဖြည့်ကြည့်မယ်', business: 'လုပ်ငန်း ဒါမှမဟုတ် Campaign နာမည်', days: 'ရက်အရေအတွက်', timing: 'ဘတ်ဂျက် ဘယ်လိုသုံးမလဲ', rate: 'ငွေလဲနှုန်း (MMK / $1)',
     rateHint: 'ကိုယ်သုံးမယ့် နှုန်းကို ဖြည့်ပါ။ မဖြည့်ရင် Budget MMK မပြပါဘူး။',
-    placePick: 'ပြချင်တဲ့နေရာတွေကို နှိပ်ပြီး ရွေးပါ။ တစ်ခုထက်ပိုရွေးလို့ ရပါတယ်။', placeNone: 'Channel နာမည် ရွေးလိုက်ရင် ရွေးစရာ Placement တွေ ပေါ်လာပါမယ်။', placeOther: 'တခြား Placement (ကိုယ်တိုင် ရေးရန်)',
+    placePick: 'ပြချင်တဲ့နေရာတွေကို နှိပ်ပြီး ရွေးပါ။ တစ်ခုထက်ပိုရွေးလို့ ရပါတယ်။', placeNone: 'Channel နာမည် ရွေးလိုက်ရင် ရွေးစရာ Placement တွေ ပေါ်လာပါမယ်။', placeOther: 'တခြား Placement (ကိုယ်တိုင် ရေးရန်)', namePick: 'တစ်ခု နှိပ်ရွေးပါ။ စာရင်းထဲ မပါရင် အပေါ်မှာ ကိုယ်တိုင် ရေးပါ။', objPick: 'တစ်ခုထက်ပိုရွေးလို့ ရပါတယ်။', objOther: 'တခြား Objective (ကိုယ်တိုင် ရေးရန်)',
     channels: 'Channel တွေ', channel: 'Channel', objective: 'Objective', stage: 'Funnel Stage', status: 'Status', placement: 'Placement', audience: 'Target Audience',
     creative: 'Creative', duration: 'ကြာချိန်', durationHint: 'ဥပမာ ဇန်နဝါရီ–မတ်', notes: 'မှတ်ချက်', budget: 'Budget USD',
     numbers: 'ခန့်မှန်းဂဏန်းတွေ',
@@ -46,7 +46,7 @@ const TEXT = {
     loss: 'Channels that lose money', lossWhy: 'Their CPA is above the break-even CPA. Lower the costs or move budget away.',
     sample: 'Fill in an example', business: 'Business or campaign name', days: 'Number of days', timing: 'How to spend over time', rate: 'Exchange rate (MMK per $1)',
     rateHint: 'Use the rate you will pay. Leave it empty to hide Budget MMK.',
-    placePick: 'Tap the places you want the ads to show. You can pick more than one.', placeNone: 'Pick a channel name and its placements will show here.', placeOther: 'Other placements (type your own)',
+    placePick: 'Tap the places you want the ads to show. You can pick more than one.', placeNone: 'Pick a channel name and its placements will show here.', placeOther: 'Other placements (type your own)', namePick: 'Tap one, or type your own above if it is not in the list.', objPick: 'You can pick more than one.', objOther: 'Other objectives (type your own)',
     channels: 'Channels', channel: 'Channel', objective: 'Objective', stage: 'Funnel Stage', status: 'Status', placement: 'Placement', audience: 'Target Audience',
     creative: 'Creative', duration: 'Duration', durationHint: 'For example Jan–Mar', notes: 'Notes', budget: 'Budget USD',
     numbers: 'Estimates',
@@ -100,7 +100,7 @@ const toInput = (f: Form): MediaInput => ({
 });
 
 const OBJECTIVES = ['Reach', 'Traffic', 'Engagement', 'Video views', 'Leads', 'Sales', 'Conversion', 'App installs'];
-const CHANNELS = ['Meta', 'TikTok', 'Google Search', 'Google Display', 'YouTube', 'Meta Remarketing', 'Google Remarketing', 'Programmatic'];
+const CHANNELS = ['Meta', 'TikTok', 'Google Search', 'Google Display', 'YouTube', 'Meta Remarketing', 'Google Remarketing', 'Programmatic', 'LinkedIn'];
 
 export function MediaPlanner({ lang }: { lang: Lang }) {
   const t = pick(TEXT, lang);
@@ -149,8 +149,25 @@ export function MediaPlanner({ lang }: { lang: Lang }) {
   }
   async function copy() { try { await navigator.clipboard.writeText(mediaText(input, lang)); setStatus(t.copied); } catch { setStatus(t.failed); } }
 
-  const textField = (r: Row, key: 'name' | 'objective' | 'placement' | 'audience' | 'creative' | 'duration' | 'notes', label: string, extra: { list?: string; placeholder?: string; wide?: boolean } = {}) =>
-    <label className={extra.wide ? 'mp-wide' : undefined}>{label}<input list={extra.list} maxLength={key === 'name' ? 60 : 200} placeholder={extra.placeholder} value={r[key]} onChange={e => setRow(r.id, { [key]: e.target.value })} /></label>;
+  const textField = (r: Row, key: 'name' | 'objective' | 'placement' | 'audience' | 'creative' | 'duration' | 'notes', label: string, extra: { placeholder?: string; wide?: boolean; full?: boolean } = {}) =>
+    <label className={extra.full ? 'mp-full' : extra.wide ? 'mp-wide' : undefined}>{label}<input maxLength={key === 'name' ? 60 : 200} placeholder={extra.placeholder} value={r[key]} onChange={e => setRow(r.id, { [key]: e.target.value })} /></label>;
+  const nameField = (r: Row) => <div className="mp-full mp-place">
+    <label htmlFor={`mp-name-${r.id}`}>{t.channel}</label>
+    <input id={`mp-name-${r.id}`} maxLength={60} placeholder="Meta, TikTok, YouTube" value={r.name} onChange={e => setRow(r.id, { name: e.target.value })} />
+    <div className="mp-chips" role="group" aria-label={t.channel}>{CHANNELS.map(c =>
+      <button type="button" key={c} aria-pressed={r.name.trim() === c} onClick={() => setRow(r.id, { name: r.name.trim() === c ? '' : c })}>{c}</button>)}</div>
+    <small>{t.namePick}</small>
+  </div>;
+  const objectiveField = (r: Row) => {
+    const { chosen, other } = splitPlacements(r.objective, OBJECTIVES);
+    return <div className="mp-full mp-place">
+      <span id={`mp-obj-${r.id}`}>{t.objective}</span>
+      <div className="mp-chips" role="group" aria-labelledby={`mp-obj-${r.id}`}>{OBJECTIVES.map(c =>
+        <button type="button" key={c} aria-pressed={chosen.includes(c)} onClick={() => setRow(r.id, { objective: togglePlacement(r.objective, OBJECTIVES, c) })}>{c}</button>)}</div>
+      <small>{t.objPick}</small>
+      <input aria-label={t.objOther} placeholder={t.objOther} maxLength={200} value={other} onChange={e => setRow(r.id, { objective: joinPlacements(chosen, e.target.value) })} />
+    </div>;
+  };
   const placementField = (r: Row) => {
     const group = placementGroup(r.name), choices = group ? placementGroups[group] : [];
     const { chosen, other } = splitPlacements(r.placement, choices);
@@ -188,14 +205,14 @@ export function MediaPlanner({ lang }: { lang: Lang }) {
       {form.rows.map((r, n) => <details className="mp-card" key={r.id} open={r.open} onToggle={e => { const open = (e.currentTarget as HTMLDetailsElement).open; if (open !== r.open) setForm(f => ({ ...f, rows: f.rows.map(x => (x.id === r.id ? { ...x, open } : x)) })); }}>
         <summary><b>{n + 1}. {r.name.trim() || t.empty}</b><span>{[r.objective, r.budget && `$${r.budget}`, r.status].filter(Boolean).join(' · ')}</span></summary>
         <div className="mp-grid">
-          {textField(r, 'name', t.channel, { list: 'mp-names', placeholder: 'Meta, TikTok, YouTube' })}
-          {textField(r, 'objective', t.objective, { list: 'mp-objectives', placeholder: 'Reach, Traffic' })}
+          {nameField(r)}
+          {objectiveField(r)}
           <label>{t.stage}<select value={r.stage} onChange={e => setRow(r.id, { stage: e.target.value as Stage })}>{stages.map(s => <option key={s}>{s}</option>)}</select></label>
           <label>{t.status}<select value={r.status} onChange={e => setRow(r.id, { status: e.target.value as Status })}>{statuses.map(s => <option key={s}>{s}</option>)}</select></label>
-          {placementField(r)}
           {textField(r, 'creative', t.creative, { placeholder: '15s video' })}
-          {textField(r, 'audience', t.audience, { wide: true })}
           {textField(r, 'duration', t.duration, { placeholder: t.durationHint })}
+          {placementField(r)}
+          {textField(r, 'audience', t.audience, { full: true })}
         </div>
         <p className="mp-sub">{t.numbers}</p>
         <div className="mp-grid mp-nums">
@@ -205,8 +222,6 @@ export function MediaPlanner({ lang }: { lang: Lang }) {
         <div className="mp-grid">{textField(r, 'notes', t.notes, { wide: true })}</div>
         {form.rows.length > 1 && <button type="button" className="mp-remove" onClick={() => set({ rows: form.rows.filter(x => x.id !== r.id) })}>{t.remove}</button>}
       </details>)}
-      <datalist id="mp-names">{CHANNELS.map(x => <option key={x} value={x} />)}</datalist>
-      <datalist id="mp-objectives">{OBJECTIVES.map(x => <option key={x} value={x} />)}</datalist>
       {form.rows.length < MAX_CHANNELS && <button type="button" onClick={() => set({ rows: [...form.rows.map(x => ({ ...x, open: false })), toRow(blankChannel(), true)] })}>{t.add}</button>}
     </fieldset>
 

@@ -52,7 +52,7 @@ export function sampleMedia(lang: Lang): MediaInput {
         L('6 စက္ကန့် UGC ဗီဒီယို', '6s UGC-style video'), q1, [4500, 0.5, 2, 1.5, 3.3, 4], L('Creator Hook တွေ စမ်း၊ ဖုန်းအတွက် ဒီဇိုင်းလုပ်', 'Test creator hooks, design for mobile first'), 'Track'),
       row('Google Display', 'Traffic', 'Consideration', 'GDN Responsive Display', L('Online ဈေးဝယ်၊ လျှော့ဈေး၊ Delivery ရှာသူ', 'Online shopping, discount and delivery seekers'),
         'Responsive Display Ads', q1, [3500, 0.7, 2, 1.3, 1.4, 4], L('မကောင်းတဲ့ Placement ကို အပတ်တိုင်း ဖယ်', 'Exclude poor placements every week'), 'Optimize'),
-      row('YouTube', 'Video reach', 'Awareness', 'Skippable, 6s Bumper', L('ဖျော်ဖြေရေး၊ Lifestyle၊ ဈေးဝယ် ကြည့်သူ', 'Entertainment, lifestyle and shopping viewers'),
+      row('YouTube', 'Reach, Video views', 'Awareness', 'Skippable, 6s Bumper', L('ဖျော်ဖြေရေး၊ Lifestyle၊ ဈေးဝယ် ကြည့်သူ', 'Entertainment, lifestyle and shopping viewers'),
         L('6 နဲ့ 15 စက္ကန့် ဗီဒီယို', '6s and 15s video'), q1, [2500, 0.6, 2, 1, 2.1, 2.9], L('ဗီဒီယိုကြည့်သူကို Meta နဲ့ GDN မှာ ပြန်ပြ', 'Retarget viewers on Meta and GDN'), 'Track'),
       row('Programmatic', 'Reach', 'Awareness', 'Display inventory', L('ဈေးဝယ်၊ သတင်း၊ Lifestyle ဝက်ဘ်ဆိုက်', 'Shopping, news and lifestyle sites'),
         '300x250, 728x90 Banner', q2, [1500, 0.6, 2, 1, 0.8, 3], L('စမ်းရုံသာ၊ Brand safety ကို တင်းတင်းထား', 'Test only, keep brand safety tight'), 'Watch'),

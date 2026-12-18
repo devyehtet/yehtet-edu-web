@@ -279,3 +279,24 @@ html:lang(shn) .w{white-space:normal}
 @media(min-width:700px) and (max-width:1000px){html:lang(shn) .ce .cf .cf-cap{min-height:164px}}
 @media(max-width:699px){html:lang(shn) .ce .cf .cf-cap{min-height:300px}}
 @media(max-width:680px){html:lang(shn) .lang+.lang{display:none}html:lang(shn) .top nav a{font-size:11px}}
+
+/* The header before signing in, and the log out button after. */
+.top .account{display:flex;align-items:center;gap:8px}
+.top:not(:has(nav)) .brand{margin-right:auto}
+.top .account a,.top .account button{padding:3px 12px;border-radius:9px;font:inherit;font-size:max(13px,var(--reading-size,0px));font-weight:600;line-height:1.9;text-decoration:none;white-space:nowrap;cursor:pointer}
+.top .account .join{background:var(--forest);color:#fff;border:1px solid var(--forest)}
+.top .account button{background:none;border:1px solid var(--rule);color:var(--muted)}
+.top .account button:hover{color:var(--forest);border-color:var(--forest)}
+.top .account form{margin:0}
+.top .account button{display:inline-flex;align-items:center;gap:5px}
+.top .account button svg{width:16px;height:16px}
+.top .brand{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.top .lang,.top .account{flex-shrink:0}
+@media(max-width:680px){
+  .top{gap:8px}
+  .top .account-out a:not(.join){display:none}
+  .top .account :is(a,button),.top .lang{padding:3px 9px}
+  .top .account button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .top .account button{padding:5px 8px}
+  body:has(.account-out){padding-bottom:0}
+}

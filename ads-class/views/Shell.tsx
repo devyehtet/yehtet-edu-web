@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { LangSwitch, SiteNav } from '@/components/SiteNav';
+import { Account, LangSwitch, SiteNav } from '@/components/SiteNav';
 import { fonts } from '@/lib/fonts';
 import { base } from '@/lib/lang';
 import type { Lang } from '@/lib/lang';
@@ -31,6 +31,7 @@ export function Shell({ lang, children }: { lang: Lang; children: ReactNode }) {
           <Link href={`${base(lang)}/`} className="brand">{pick(SITE, lang).name}</Link>
           <SiteNav platforms={site(lang).platforms.map((p) => p.id)} />
           <LangSwitch />
+          <Account />
         </header>
         <main id="main">{children}</main>
       </body>
