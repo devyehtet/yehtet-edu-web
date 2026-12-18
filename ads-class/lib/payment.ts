@@ -9,6 +9,6 @@ export const PAYMENT = {
   bank: 'SCB (Siam Commercial Bank)',
   account: '816-288602-3',
   name: 'Ye Htet Aung',
-  contact: '',
+  contact: 'https://m.me/yehtet.digital',
   qr: '',
 };

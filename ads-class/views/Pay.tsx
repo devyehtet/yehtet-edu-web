@@ -20,7 +20,7 @@ const TEXT = {
     stepsTitle: 'ငွေပေးချေနည်း',
     steps: [
       'အောက်က ဘဏ်အကောင့်ကို ၃၉၉ ဘတ် လွှဲပါ။',
-      'လွှဲပြီးတဲ့ ပြေစာ (Slip) နဲ့ စာရင်းသွင်းထားတဲ့ Email ကို ပို့ပေးပါ။',
+      'လွှဲပြီးတဲ့ ပြေစာ (Slip) နဲ့ စာရင်းသွင်းထားတဲ့ Email ကို Messenger ကနေ ပို့ပေးပါ။',
       'ဆရာက စစ်ပြီး ၂၄ နာရီအတွင်း ၃၀ ရက် တိုးပေးပါမယ်။ ပြီးရင် သင်ခန်းစာတွေ ပြန်ပွင့်ပါမယ်။',
     ],
     promptpay: 'PromptPay', bank: 'ဘဏ်', account: 'အကောင့်နံပါတ်', name: 'အမည်', contact: 'ပြေစာ ပို့ရန်',
@@ -39,7 +39,7 @@ const TEXT = {
     stepsTitle: 'How to pay',
     steps: [
       `Transfer ${PRICE_THB} baht to the bank account below.`,
-      'Send the transfer slip and the email you registered with.',
+      'Send the transfer slip and the email you registered with on Messenger.',
       `The teacher checks it and adds ${MONTH_DAYS} days within 24 hours. Your lessons then open again.`,
     ],
     promptpay: 'PromptPay', bank: 'Bank', account: 'Account number', name: 'Name', contact: 'Send the slip to',
@@ -59,7 +59,7 @@ export function Pay({ lang, session }: { lang: Lang; session: Session }) {
   const over = expired(until);
   const trial = session.plan !== 'paid';
   const details = ([['bank', PAYMENT.bank], ['account', PAYMENT.account], ['name', PAYMENT.name], ['promptpay', PAYMENT.promptpay], ['contact', PAYMENT.contact]] as const).filter(([, v]) => v);
-  const link = (v: string) => /^https?:\/\//.test(v) ? <a href={v} target="_blank" rel="noopener">{v.replace(/^https?:\/\//, '')}</a> : /@/.test(v) ? <a href={`mailto:${v}`}>{v}</a> : v;
+  const link = (v: string) => /^https:\/\/m\.me\//.test(v) ? <a className="pay-msg" href={v} target="_blank" rel="noopener">Messenger ({v.replace(/^https:\/\/m\.me\//, '')})</a> : /^https?:\/\//.test(v) ? <a href={v} target="_blank" rel="noopener">{v.replace(/^https?:\/\//, '')}</a> : /@/.test(v) ? <a href={`mailto:${v}`}>{v}</a> : v;
   return (
     <div className="auth pay">
       <h1>{t.title}</h1>
