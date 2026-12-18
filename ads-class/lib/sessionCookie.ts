@@ -1,4 +1,5 @@
 import type { NextResponse } from 'next/server';
+import { isAdmin } from '@/lib/access';
 import { COOKIE, SESSION_DAYS, signSession } from '@/lib/session';
 import type { Session } from '@/lib/session';
 
@@ -7,6 +8,8 @@ import type { Session } from '@/lib/session';
  * read to show how many trial days are left. The plain one opens nothing: the proxy goes by the signed one.
  */
 export const PLAN_COOKIE = 'ads_class_plan';
+/** Marks the teacher's browser so the header shows a link to /admin/. The admin page still checks the signed cookie. */
+export const ADMIN_COOKIE = 'ads_class_admin';
 const secure = process.env.NODE_ENV === 'production';
 
 export async function setSession(res: NextResponse, session: Omit<Session, 'exp'> & { exp?: number }) {
@@ -15,8 +18,10 @@ export async function setSession(res: NextResponse, session: Omit<Session, 'exp'
   res.cookies.set(COOKIE, await signSession({ ...session, exp }), { httpOnly: true, secure, sameSite: 'lax', path: '/', maxAge });
   const plan = session.until == null ? '' : `${session.plan ?? 'trial'}:${session.until}`;
   res.cookies.set(PLAN_COOKIE, plan, { httpOnly: false, secure, sameSite: 'lax', path: '/', maxAge: plan ? maxAge : 0 });
+  const admin = isAdmin(session.email);
+  res.cookies.set(ADMIN_COOKIE, admin ? '1' : '', { httpOnly: false, secure, sameSite: 'lax', path: '/', maxAge: admin ? maxAge : 0 });
 }
 
 export function clearSession(res: NextResponse) {
-  for (const name of [COOKIE, PLAN_COOKIE]) res.cookies.set(name, '', { httpOnly: name === COOKIE, secure, sameSite: 'lax', path: '/', maxAge: 0 });
+  for (const name of [COOKIE, PLAN_COOKIE, ADMIN_COOKIE]) res.cookies.set(name, '', { httpOnly: name === COOKIE, secure, sameSite: 'lax', path: '/', maxAge: 0 });
 }

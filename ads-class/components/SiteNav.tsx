@@ -2,6 +2,7 @@
 
 import { pick, say } from '@/lib/shan';
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { base, langOf, pathIn } from '@/lib/lang';
 import type { Lang } from '@/lib/lang';
@@ -58,9 +59,18 @@ export function Account() {
       {!/\/register\/?$/.test(path) && <Link className="join" href={`${base(lang)}/register/`}>{say(lang, 'စာရင်းသွင်းမယ်', 'Register')}</Link>}
     </div>;
     if (!home) return out;
-    return <>{out}{logout(lang, 'account account-in on-home')}</>;
+    return <>{out}<AdminLink className="on-home" />{logout(lang, 'account account-in on-home')}</>;
   }
-  return logout(lang, 'account');
+  return <><AdminLink />{logout(lang, 'account')}</>;
+}
+
+/** A link to the teacher's page, only in the teacher's browser (see ADMIN_COOKIE in lib/sessionCookie.ts). */
+function AdminLink({ className }: { className?: string }) {
+  const path = usePathname();
+  const [admin, setAdmin] = useState(false);
+  useEffect(() => setAdmin(/(?:^|; )ads_class_admin=1/.test(document.cookie)), [path]);
+  if (!admin) return null;
+  return <Link href="/admin/" className={['admin-link', className].filter(Boolean).join(' ')} aria-current={/^\/admin\/?$/.test(path) ? 'page' : undefined}>Admin</Link>;
 }
 
 function logout(lang: Lang, className: string) {

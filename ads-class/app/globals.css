@@ -302,3 +302,7 @@ body:has(main .welcome) .top :is(nav,.account-in),body:not(:has(main .welcome)) 
   .top .account button{padding:5px 8px}
   body:has(.account-out:not(.on-home)),body:has(main .welcome){padding-bottom:0}
 }
+.top .admin-link{flex-shrink:0;padding:3px 12px;border-radius:9px;background:var(--forest);color:#fff;font-size:max(13px,var(--reading-size,0px));font-weight:700;line-height:1.9;text-decoration:none}
+.top .admin-link[aria-current]{background:var(--lime);color:var(--forest)}
+body:has(main .welcome) .top .admin-link.on-home{display:none}
+@media(max-width:680px){.top .admin-link{padding:3px 9px}}
