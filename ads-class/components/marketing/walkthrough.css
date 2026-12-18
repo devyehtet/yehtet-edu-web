@@ -1,0 +1,26 @@
+/* The ring itself is styled in CampaignFlow.css; these undo the larger headings of the marketing pages */
+.mw{margin:32px 0;scroll-margin-top:24px}
+.marketing .cf .cf-title{margin:0 0 4px;font-size:clamp(18px,2.1vw,23px);line-height:max(1.6,var(--reading-leading,0));color:var(--head)}
+.marketing .cf .cf-ask{margin:10px 0 12px}
+.marketing .cf-cap h2{font-size:16.5px;line-height:max(1.8,var(--reading-leading,0));color:var(--ink)}
+.marketing .cf-fix h2{font-size:max(15.5px,var(--reading-size,0px));line-height:max(1.8,var(--reading-leading,0));color:var(--ink)}
+.marketing .cf-fix p{margin-bottom:10px}
+.mw .mw-end{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin-top:14px;padding:12px 20px;border-radius:16px;background:var(--soft-lime);color:var(--forest);font-weight:600}
+.mw-end a{padding:4px 18px;border-radius:10px;background:var(--forest);color:#fff;text-decoration:none}
+/* Room for the longest explanation, so the page below does not move */
+@media(min-width:780px){.mw .cf-cap{min-height:100px}}
+@media(min-width:780px) and (max-width:1000px){.mw .cf-cap{min-height:132px}}
+/* The learner's own business, last in the list */
+.mw-many .cf .cf-pick button:last-child{border-style:dashed;border-color:var(--forest);color:var(--forest)}
+.mw-own{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin:-8px 0 22px;padding:16px 18px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px var(--rule)}
+.mw-own label{display:grid;align-content:space-between;gap:4px;font-size:15px;font-weight:600;line-height:1.8}
+.mw-own :is(input,select){width:100%;min-width:0;height:46px;padding:0 12px;border:1px solid #b6c2ae;border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:16px;font-weight:400}
+.mw-own p{grid-column:1/-1;font-size:14px;color:var(--muted)}
+@media(max-width:780px){
+  .mw-own{grid-template-columns:minmax(0,1fr)}
+  /* Many businesses: three rows that slide sideways, instead of pushing the ring off the screen */
+  .mw-many .cf-pick{display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;grid-auto-columns:max-content;margin-right:-14px;padding:3px 14px 6px 3px;overflow-x:auto}
+  .mw-many .cf .cf-pick button:last-child{order:-1}
+  .mw-many .cf-cap{min-height:292px}
+}
+@media(min-width:600px) and (max-width:1000px){.mw-many .cf-cap{min-height:162px}}

@@ -1,0 +1,16 @@
+/*
+ * Shan pages only: traditional Shan backgrounds. Pictures are in public/shan:
+ * pattern (hat, long drum, gong, shoulder bag, parasol), weave (woven band) and scene (monastery, drums, bird dance).
+ */
+html:lang(shn) body{display:flex;flex-direction:column;min-height:100vh;background:#fff url(/shan/pattern.svg) center 60px/340px 310px}
+html:lang(shn) body::before{content:"";flex:none;height:14px;background:url(/shan/weave.svg) center/auto 14px repeat-x}
+html:lang(shn) main{flex:1 0 auto;align-content:start;padding-bottom:36px}
+html:lang(shn) body::after{content:"";flex:none;width:100%;height:clamp(190px,20.8vw,400px);background:url(/shan/scene.svg) center bottom -6px/auto 100% repeat-x}
+/* A woven hem under the coloured heading of each page */
+html:lang(shn) :is(.hero,.page-head,.ce-head,.mk-hero,.fp-header,.wk-hero){position:relative;overflow:hidden}
+html:lang(shn) :is(.hero,.page-head,.ce-head,.mk-hero,.fp-header,.wk-hero)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:12px;background:url(/shan/weave.svg) center/auto 12px repeat-x}
+html:lang(shn) :is(.page-head,.ce-head){padding-bottom:32px}
+@media(max-width:680px){
+  html:lang(shn) body::before{height:10px;background-size:auto 10px}
+}
+@media print{html:lang(shn) body{background:none}html:lang(shn) body::before,html:lang(shn) body::after{display:none}}

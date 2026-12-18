@@ -1,0 +1,51 @@
+import { copy as c } from './types';
+import type { MarketingTrack } from './types';
+export const contentTrack: MarketingTrack = {
+  id: 'content', name: 'Content', title: c('Content အကြံရှာပြီး ဖန်တီးဖို့ ဘယ်လိုစီစဉ်မလဲ', 'From buyer questions to a content calendar'),
+  summary: c('ဝယ်သူမေးတဲ့မေးခွန်းကနေ အကြံရှာမယ်။ ပို့စ်ရေးတာ၊ ဗီဒီယိုစီစဉ်တာ၊ Calendar ဆွဲတာနဲ့ အကြောင်းအရာတစ်ခုကို ပုံစံပြောင်းပြီး ပြန်သုံးတာတွေ လေ့လာမယ်။', 'Content pillars, copy, video briefs, calendars and repurposing.'),
+  outcome: c('လေ့လာပြီးရင် ကိုယ့်လုပ်ငန်းအတွက် Content အကြံတွေ ရေးနိုင်ပြီး တစ်ပတ်စာ Calendar မူကြမ်း ဆွဲနိုင်မယ်။', 'Leave with content angles and a usable calendar draft.'),
+  lessons: [
+    { id: 'pillars', title: c('ဝယ်သူမေးတဲ့စကားကနေ Content အကြံရှာမယ်', 'Find topics in real buyer questions'),
+      intro: c('ဘာပို့စ်ဖန်တီးရမလဲ မစဉ်းစားတတ်ရင် ဝယ်သူတွေ မေးလေ့ရှိတာကို အရင်စုပါ။ အဲဒီမေးခွန်းတွေကို အကြောင်းအရာတူရာ စုလိုက်ရင် နောက်ပို့စ်တွေမှာပါ ဆက်သုံးလို့ရပါတယ်။ ဒီအုပ်စုတွေကို Content pillar လို့ ခေါ်ပါတယ်။', 'Start with buyer questions. Content pillars are recurring topic groups that serve those needs.'),
+      steps: [
+        c('Chat၊ Comment၊ ဖုန်းမေးခွန်းနဲ့ ရှာဖွေတဲ့စကားတွေကနေ မေးခွန်း ၁၀ ခု စုပါ။ လူတွေရဲ့ ကိုယ်ရေးအချက်အလက် မကူးဘဲ မေးခွန်းကိုပဲ မှတ်ပါ။', 'Collect ten questions from enquiries, comments and searches without copying personal details.'),
+        c('သုံးနည်း၊ ရွေးချယ်နည်း၊ အလုပ်နမူနာ၊ ဈေးနှုန်းနဲ့ မှာယူနည်းဆိုပြီး အုပ်စုခွဲပါ။ ကိုယ့်လုပ်ငန်းနဲ့ မဆိုင်တာကို Trend ဖြစ်ရုံနဲ့ မထည့်ပါနဲ့။', 'Group them into how-to, comparison, evidence and buying information. Keep them relevant.'),
+        c('Content တစ်ခုစီက ဘယ်သူ့အတွက်လဲ၊ အခုမှစသိသူအတွက်လား၊ ဝယ်ဖို့စဉ်းစားနေသူအတွက်လား ရေးထားပါ။ အော်ဒါရဖို့ ရည်ရွယ်တဲ့ပို့စ်ဆို Like အပြင် စုံစမ်းသူနဲ့ အော်ဒါကိုပါ ကြည့်ပါ။', 'Name the audience and funnel stage, then a result beyond likes when the goal is business growth.'),
+      ],
+      example: c('အဲကွန်းပြင်ဆိုင်အတွက် — “မအေးရင် ဘာအရင်စစ်မလဲ”၊ “ဆေးရုံနဲ့ရလား ပြင်ရမလား”၊ “တကယ်ပြင်ခဲ့တဲ့အလုပ်နမူနာ”၊ “ဘယ်မြို့နယ်တွေ လာပေးလဲ၊ ဘယ်လိုချိန်းမလဲ” ဆိုပြီး ခွဲနိုင်ပါတယ်။', 'Repair-shop pillars: basic checks, cleaning versus repair, real work examples, and service areas and booking.'),
+      task: c('မေးခွန်း ၁၀ ခုကို Pillar ၃–၄ ခုအဖြစ် ခွဲပြီး ပို့စ်အကြံတစ်ခုစီ ရေးပါ။', 'Group ten questions into three or four pillars and draft one idea for each.'),
+    },
+    { id: 'writing', title: c('လူနားလည်ပြီး ဆက်ဖတ်ချင်အောင် ရေးမယ်', 'Write a clear, useful message'),
+      intro: c('Hook ဆိုတာ ဆက်ဖတ်ချင်အောင် စထားတဲ့စာကြောင်းပါ။ CTA ဆိုတာ ဖတ်ပြီးရင် ဘာဆက်လုပ်ရမလဲ ပြောတာပါ။ အလယ်မှာတော့ မေးခွန်းရဲ့အဖြေနဲ့ ယုံကြည်လို့ရတဲ့ အလုပ်နမူနာတွေ ပါရပါမယ်။', 'A hook earns attention; a CTA explains the next step. Put useful answers and evidence between them.'),
+      steps: [
+        c('ပထမစာကြောင်းမှာ ဝယ်သူကြုံနေရတာ ဒါမှမဟုတ် ရမယ့်အကျိုးကျေးဇူးကို တန်းပြောပါ။ အထောက်အထားမရှိတဲ့ အာမခံစကားနဲ့ မစပါနဲ့။', 'Open with a relevant problem or benefit, without unsupported guarantees.'),
+        c('ကြုံနေရတဲ့ပြဿနာကို အရင်ရေးပါ။ ပြီးရင် ဖြေရှင်းနည်း၊ လက်တွေ့နမူနာနဲ့ ဆက်လုပ်ရမယ့်အရာကို ရေးပါ။ စာရှည်တာထက် မေးခွန်းကို ပြည့်ပြည့်စုံစုံ ဖြေပေးနိုင်တာ အရေးကြီးပါတယ်။', 'Write the problem first, then the solution, an example and what to do next. Completeness matters more than arbitrary length.'),
+        c('မတင်ခင် အသံထွက်ဖတ်ပါ။ ဖတ်ရခက်တဲ့ဝါကျကို ခွဲပါ။ ဈေး၊ ရက်စွဲ၊ လင့်ခ်နဲ့ ခွင့်ပြုချက်တွေကို စစ်ပါ။ တစ်ပို့စ်မှာ လုပ်စေချင်တာတစ်ခုကို ရှင်းရှင်းပြောပါ။', 'Read it aloud, shorten awkward sentences and verify facts and links. Give one main next step.'),
+      ],
+      example: c('“အဲကွန်းမအေးလို့ Gas တန်းဖြည့်မလား? Filter ပိတ်နေတာလား အရင်စစ်ကြည့်ပါ။ ကိုယ်တိုင်မဖြုတ်တတ်တဲ့အပိုင်းကို မဖြုတ်ပါနဲ့။ မသေချာရင် စက်အမျိုးအစားနဲ့ ဖြစ်နေတဲ့လက္ခဏာကို ပို့ပြီး မေးနိုင်ပါတယ်။”', 'Example: “Aircon not cooling? Check whether the filter is blocked before assuming it needs gas. Avoid dismantling unfamiliar parts; ask a qualified technician about the symptoms.”'),
+      task: c('ပို့စ်တစ်ပုဒ်အတွက် အစစာကြောင်း ၂ မျိုး၊ အဓိကအဖြေနဲ့ CTA တစ်ခု ရေးပါ။', 'Write two openings, the main answer and one CTA for a post.'),
+    },
+    { id: 'calendar', title: c('လက်တွေ့ဖန်တီးနိုင်တဲ့ပမာဏနဲ့ Calendar ဆွဲမယ်', 'Build a realistic publishing plan'),
+      intro: c('နေ့တိုင်းတင်မှ ကောင်းမယ်လို့ မယူဆပါနဲ့။ ကိုယ်ဖန်တီးနိုင်တဲ့ပမာဏနဲ့ ပြန်ဖြေပေးနိုင်တဲ့အချိန်ကို ကြည့်ပြီး စီစဉ်ပါ။', 'Choose a cadence your team can produce and support, rather than posting daily by default.'),
+      steps: [
+        c('တစ်ပတ်မှာ ဘယ်နှပုဒ် ဖန်တီးနိုင်လဲ အရင်ဆုံးဖြတ်ပါ။ မိတ်ဆက်ပို့စ်၊ အသေးစိတ်ရှင်းပြတဲ့ပို့စ်၊ အလုပ်နမူနာနဲ့ အရောင်းပို့စ်တွေကို လိုအပ်သလို ခွဲထည့်ပါ။ ဘယ်ပို့စ် ဘယ်နှပုဒ်ပါရမယ်ဆိုတဲ့ အချိုးတစ်ခုကို လုပ်ငန်းတိုင်းအတွက် သုံးစရာမလိုပါဘူး။', 'Set capacity and cover introduction, education, evidence and purchase without a universal ratio.'),
+        c('တင်မယ့်နေ့အပြင် ရိုက်မယ့်ရက်၊ စာရေးမယ့်သူ၊ Client အတည်ပြုရမယ့်ရက်နဲ့ လိုတဲ့ပုံတွေကိုပါ မှတ်ပါ။', 'Plan production, ownership, assets and approval deadlines as well as publication.'),
+        c('ဆောင်းပါးတစ်ခုက အဓိကအချက်ကို ဗီဒီယိုတို၊ ကတ်ပုံနဲ့ FAQ အဖြစ် ပြန်လုပ်နိုင်ပါတယ်။ Platform တစ်ခုချင်းနဲ့ ကိုက်အောင် ပြန်တည်းဖြတ်ပါ။', 'Turn a substantial answer into a short video, carousel and FAQ, adapting each to its channel.'),
+      ],
+      example: c('တစ်ပတ် ၃ ပို့စ်လုပ်နိုင်တဲ့ဆိုင် — ပထမပို့စ်က ဝယ်သူမေးခွန်းတစ်ခုကို ဖြေမယ်။ ဒုတိယပို့စ်မှာ တကယ်လုပ်ပြမယ်။ တတိယပို့စ်မှာ အကျိုးကျေးဇူး၊ ဈေးနဲ့ မှာယူနည်း ပြမယ်။ ကျန်ရက်တွေမှာ စာပြန်ပြီး နောက်တစ်ပတ်အတွက် အချက်အလက်စုမယ်။', 'A three-post week can answer a question, show a demonstration and explain the offer. Other days support replies and preparation.'),
+      task: c('အောက်က Calendar မူကြမ်းမှာ ကိုယ့်လုပ်ငန်းအချက်အလက် ထည့်ပြီး တင်မယ့်နေ့နဲ့ တာဝန်ယူသူကို ပြန်ညှိပါ။', 'Create a draft below, then assign actual dates and owners.'),
+    },
+    { id: 'distribution', title: c('တင်ပြီးရင် လူတွေတွေ့အောင် ဘယ်လိုဆက်လုပ်မလဲ', 'Distribute, review and improve'),
+      intro: c('Content မျှဝေပြီးရင် မေးလာတဲ့စာတွေကို ပြန်ဖြေဖို့၊ သက်ဆိုင်တဲ့နေရာတွေမှာ ထပ်မျှဝေဖို့နဲ့ ရည်ရွယ်ထားတဲ့ရလဒ် ရမရ ပြန်ကြည့်ဖို့ လိုပါတယ်။', 'Publishing is followed by distribution, replies and review.'),
+      steps: [
+        c('ပို့စ်နဲ့ သက်ဆိုင်တဲ့ ဆောင်းပါး၊ ဝန်ဆောင်မှုစာမျက်နှာနဲ့ အော်ဒါလမ်းကြောင်းကို ချိတ်ပါ။ Community ထဲမျှဝေရင် စည်းကမ်းနဲ့ ကိုက်ပြီး မေးခွန်းကို အမှန်တကယ် အကူအညီပေးနိုင်မှ မျှဝေပါ။', 'Link to useful detail and the buying path. Share in communities only when relevant and allowed.'),
+        c('ပို့စ်ရဲ့ရည်ရွယ်ချက်နဲ့ ကိုက်တဲ့ရလဒ်ကို ကြည့်ပါ။ ဗီဒီယိုဆို ကြည့်ချိန်၊ အသုံးဝင်တဲ့လမ်းညွှန်ဆို သိမ်းထားမှု၊ အရောင်းပို့စ်ဆို စုံစမ်းမှုနဲ့ အော်ဒါကို ကြည့်နိုင်ပါတယ်။ မျှဝေထားတဲ့ရက်အရေအတွက်တူမှ ယှဉ်ပြီး ဂဏန်းတစ်ခုတည်းနဲ့ အကြောင်းရင်းမဆုံးဖြတ်ပါနဲ့။', 'Compare relevant signals and business outcomes over comparable periods; avoid diagnosing from one metric.'),
+        c('အလုပ်ဖြစ်တဲ့အကြောင်းအရာကို ထပ်ရှင်းပြပါ။ မရှင်းတဲ့အပိုင်းကို ပြန်ရေးပါ။ အဟောင်းထဲက ဈေး၊ လင့်ခ်နဲ့ အချက်အလက်တွေကိုလည်း ပြန်စစ်ပါ။', 'Develop useful topics further and update old prices, links and information.'),
+      ],
+      example: c('ဗီဒီယိုကို လူတွေ သိမ်းထားပေမဲ့ ဘယ်မှာရောင်းလဲ မေးနေကြရင် Caption နဲ့ ပရိုဖိုင်မှာ ဆက်သွယ်နည်း ရှင်းလား စစ်ပါ။ လိုအပ်ရင် သက်ဆိုင်ရာစာမျက်နှာလင့်ခ် ထည့်ပါ။', 'If viewers save a video but ask where to buy, check the caption, profile and destination link.'),
+      task: c('ပို့စ်တစ်ပုဒ်ရဲ့ရလဒ်ကို ပြန်ကြည့်တိုင်း “ရည်ရွယ်ထားတဲ့ရလဒ် ရလား / ဘာထပ်မေးကြလဲ / နောက်တစ်ပုဒ်မှာ ဘာပြင်မလဲ” ဆိုပြီး မှတ်ပါ။', 'After each post, record what happened, what people asked and what to improve.'),
+    },
+  ],
+  related: [{ path: '/marketing/funnel/', name: 'Funnel' }, { path: '/marketing/seo/', name: 'SEO' }, { path: '/workshop/#creative', name: 'Creative brief' }],
+  sources: [{ name: 'Google · People-first content', url: 'https://developers.google.com/search/docs/fundamentals/creating-helpful-content' }],
+};

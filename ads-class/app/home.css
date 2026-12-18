@@ -1,0 +1,58 @@
+/* Home: six lessons side by side, the one pointed at opens up */
+.strips{display:flex;gap:10px;height:290px;margin:16px 0 0;padding:0;list-style:none}
+.strips li{flex:1 1 0;min-width:0;transition:flex-grow .5s cubic-bezier(.2,.8,.25,1)}
+.strips a{position:relative;display:block;height:100%;overflow:hidden;border-radius:20px;background:var(--forest);color:#fff;text-decoration:none}
+.strips a>svg{position:absolute;left:50%;top:0;width:max(100%,350px);height:210px;transform:translateX(-50%)}
+.strips i{position:absolute;left:12px;top:12px;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--lime);color:var(--forest);font-style:normal;font-size:16px;line-height:1;font-weight:700}
+.strips a>div{position:absolute;inset:auto 0 0;min-height:84px;padding:12px 16px 14px;background:var(--forest)}
+.strips b{display:block;font-size:max(14.5px,var(--reading-size,0px));line-height:max(1.6,var(--reading-leading,0))}
+.strips p{display:none;width:250px;max-width:100%;font-size:max(13px,var(--reading-size,0px));line-height:max(1.7,var(--reading-leading,0))}
+.more{font-size:max(13.5px,var(--reading-size,0px))}
+.home .more{margin-top:14px}
+.more a{font-weight:600;color:var(--forest)}
+@media(min-width:1001px){
+  .strips:not(:has(li:is(:hover,:focus-within))) li:first-child,.strips li:is(:hover,:focus-within){flex-grow:2.7}
+  .strips:not(:has(li:is(:hover,:focus-within))) li:first-child p,.strips li:is(:hover,:focus-within) p{display:block}
+}
+
+/* Home: platforms as three wide rows */
+.where{margin:10px 0 0;padding:0;list-style:none}
+.where li{border-bottom:1px solid var(--rule)}
+.where a{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr) minmax(0,1.5fr) 190px;align-items:center;gap:6px 30px;padding:20px 6px;border-radius:16px;color:var(--ink);text-decoration:none;transition:background .25s,padding .35s cubic-bezier(.2,.8,.25,1)}
+.where a:hover{padding-inline:22px;background:var(--soft-lime)}
+.where b{font-size:clamp(19px,2.3vw,25px);line-height:max(1.4,var(--reading-leading,0));color:var(--forest)}
+.where p{font-size:max(13.5px,var(--reading-size,0px));line-height:max(1.8,var(--reading-leading,0))}
+.where span{font-size:max(13px,var(--reading-size,0px));font-weight:600;color:var(--forest);text-align:right}
+
+/* Home: budget sliders and fifty dots to fill */
+.budget{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:26px 64px;padding:clamp(22px,3.8vw,44px) clamp(18px,4.5vw,54px);border-radius:var(--big);background:var(--lime);color:var(--forest)}
+.home .budget h2{color:inherit}
+.budget p{font-size:max(13.5px,var(--reading-size,0px))}
+.budget label{display:grid;grid-template-columns:1fr auto;align-items:baseline;margin-top:18px;font-size:max(14px,var(--reading-size,0px));font-weight:600}
+.budget output{font-size:19px;font-weight:700}
+.budget input{grid-column:1/-1;width:100%;height:28px;margin:2px 0 0;accent-color:var(--forest);cursor:pointer}
+.budget-out>strong{display:block;font-size:clamp(44px,5.4vw,62px);line-height:1.15;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.budget-out small{margin-left:8px;font-size:18px;letter-spacing:0}
+.seats{display:grid;grid-template-columns:repeat(25,1fr);gap:5px;margin:10px 0 14px}
+.seats i{aspect-ratio:1;border:1.5px solid var(--forest);border-radius:50%;transition:background .2s}
+.seats i[data-on]{background:var(--forest)}
+.home .verdict{width:fit-content;padding:5px 14px;border-radius:10px;background:#fff;font-weight:700}
+.home .verdict[data-enough]{background:var(--forest);color:var(--lime)}
+.home .budget-note{margin-top:12px;font-size:max(13px,var(--reading-size,0px));line-height:max(1.8,var(--reading-leading,0))}
+.budget-note a{font-weight:600;color:inherit}
+
+@media(max-width:1000px){
+  .strips{height:auto;margin-inline:-10px;padding:0 10px 6px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:10px}
+  .strips li{flex:0 0 38%;scroll-snap-align:start}
+  .strips a{padding-top:150px}
+  .strips a>svg{height:160px}
+  .strips a>div{position:relative;min-height:100%}
+  .strips p{display:block;width:auto}
+  .where a{grid-template-columns:130px minmax(0,1fr) minmax(0,1fr)}.where span{grid-column:2/-1;text-align:left}}
+@media(max-width:680px){
+  .budget{grid-template-columns:minmax(0,1fr)}
+  .strips li{flex-basis:78%}
+  .where a{grid-template-columns:minmax(0,1fr);padding:16px 4px}
+  .where span{grid-column:auto}
+}
+@media(prefers-reduced-motion:reduce){.strips li,.where a{transition:none}}
