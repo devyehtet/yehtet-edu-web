@@ -49,3 +49,16 @@ test('pay and admin pages stay open after the trial; they are not public', () =>
   for (const p of ['/pay/x', '/course/', '/']) assert.equal(s.isAccountPath(p), false, p);
   assert.equal(s.isPublicPath('/pay/'), false);
 });
+
+test('a reset link works for a day, and is never a session', async () => {
+  const now = Date.now();
+  const token = await s.signReset('u1', 3, SECRET, now);
+  assert.deepEqual(await s.readReset(token, SECRET, now), { kind: 'reset', sub: 'u1', v: 3, exp: now + s.RESET_MS });
+  assert.equal(await s.readReset(token, SECRET, now + s.RESET_MS + 1), null);
+  assert.equal(await s.readReset(token, 'y'.repeat(40), now), null);
+  assert.equal(await s.readSession(token, SECRET, now), null);
+  const session = await s.signSession({ sub: 'u1', email: 'a@b.c', exp: now + 60_000 }, SECRET);
+  assert.equal(await s.readReset(session, SECRET, now), null);
+  assert.equal(s.isPublicPath('/reset/'), true);
+  assert.equal(s.isPublicPath('/en/reset/'), true);
+});

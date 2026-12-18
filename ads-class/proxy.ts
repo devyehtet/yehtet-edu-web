@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { expired, getAccount } from '@/lib/access';
 import { base, langOf } from '@/lib/lang';
-import { COOKIE, isAccountPath, isPublicPath, readSession } from '@/lib/session';
+import { COOKIE, RECHECK_MS, isAccountPath, isPublicPath, readSession } from '@/lib/session';
 import { clearSession, setSession } from '@/lib/sessionCookie';
 
 /*
@@ -11,7 +11,8 @@ import { clearSession, setSession } from '@/lib/sessionCookie';
  * again afterwards. The old /welcome/ address now goes to the home address.
  *
  * A signed-in learner whose trial or paid month has run out is sent to /pay/. Before that the proxy asks Supabase
- * once for the account's current end date, so a month the teacher has just added opens the lessons at once.
+ * for the account's current end date, so a month the teacher has just added opens the lessons at once. It also asks
+ * every RECHECK_MS, so a lifetime taken away or a deleted account stops working within hours, not at the cookie's end.
  */
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
@@ -24,7 +25,8 @@ export async function proxy(request: NextRequest) {
   if (isPublicPath(pathname)) return session && /\/login\/?$/.test(pathname) ? go(`${base(lang)}/`) : NextResponse.next();
   const home = pathname === `${base(lang)}/` || pathname === base(lang);
   if (!session) return home ? NextResponse.next() : go(`${base(lang)}/login/?next=${encodeURIComponent(pathname + search)}`);
-  if (isAccountPath(pathname) || !expired(session.until)) return NextResponse.next();
+  const stale = !session.at || Date.now() - session.at > RECHECK_MS;
+  if (!stale && (isAccountPath(pathname) || !expired(session.until))) return NextResponse.next();
 
   const account = await getAccount(session.sub);
   if (account === null) {
@@ -32,12 +34,10 @@ export async function proxy(request: NextRequest) {
     clearSession(res);
     return res;
   }
-  if (account !== 'down' && !expired(account.until)) {
-    const res = NextResponse.next();
-    await setSession(res, { ...session, until: account.until, plan: account.plan });
-    return res;
-  }
-  return go(`${base(lang)}/pay/`);
+  if (account === 'down') return expired(session.until) && !isAccountPath(pathname) ? go(`${base(lang)}/pay/`) : NextResponse.next();
+  const res = expired(account.until) && !isAccountPath(pathname) ? go(`${base(lang)}/pay/`) : NextResponse.next();
+  await setSession(res, { sub: session.sub, email: session.email, exp: session.exp, until: account.until, plan: account.plan });
+  return res;
 }
 
 export const config = {

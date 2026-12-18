@@ -19,7 +19,8 @@ const TEXT = {
     optional: 'မဖြည့်လည်း ရပါတယ်', send: 'စာရင်းသွင်းပြီး ၁၄ ရက် အခမဲ့ စမ်းမယ်', sending: 'အကောင့် ဆောက်နေပါတယ်…',
     tracks: ['အားလုံး', 'Meta Ads', 'Google Ads', 'TikTok Ads', 'Funnel နဲ့ Content', 'SEO', 'Media Plan'],
     errors: {
-      exists: 'ဒီ Email နဲ့ စာရင်းသွင်းပြီးသားပါ။ Login ဝင်ပါ။', weak: 'Password ကို အနည်းဆုံး ၈ လုံး ထားပါ။',
+      exists: 'ဒီ Email နဲ့ စာရင်းသွင်းပြီးသားပါ။ Login ဝင်ပါ။',
+      repeat: 'ဒီ Email ဒါမှမဟုတ် ဖုန်းနံပါတ်နဲ့ အခမဲ့ စမ်းသုံးပြီးသားပါ။ အရင်အကောင့်နဲ့ Login ဝင်ပါ။ Password မေ့ရင် ဆရာ့ကို Messenger ကနေ ပြောပါ။', weak: 'Password ကို အနည်းဆုံး ၈ လုံး ထားပါ။',
       invalid: 'နာမည်၊ Email နဲ့ ဖုန်းနံပါတ်ကို မှန်အောင် ဖြည့်ပါ။', setup: 'စာရင်းသွင်းတာ ခဏ ပိတ်ထားပါတယ်။ နောက်မှ ပြန်လာခဲ့ပါ။',
       down: 'ပို့လို့ မရပါဘူး။ အင်တာနက်ကို စစ်ပြီး ထပ်စမ်းကြည့်ပါ။',
     } as Record<string, string>,
@@ -31,7 +32,8 @@ const TEXT = {
     optional: 'optional', send: 'Register and start the 14-day free trial', sending: 'Making your account…',
     tracks: ['Everything', 'Meta Ads', 'Google Ads', 'TikTok Ads', 'Funnel and content', 'SEO', 'Media plan'],
     errors: {
-      exists: 'This email is already registered. Please log in.', weak: 'Use a password of at least 8 characters.',
+      exists: 'This email is already registered. Please log in.',
+      repeat: 'This email or phone number has already had a free trial. Log in with that account. If you forgot the password, tell the teacher on Messenger.', weak: 'Use a password of at least 8 characters.',
       invalid: 'Check your name, email and phone number.', setup: 'Registration is closed for now. Please come back later.',
       down: 'It could not be sent. Check your internet and try again.',
     } as Record<string, string>,

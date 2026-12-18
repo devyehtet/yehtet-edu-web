@@ -4,17 +4,17 @@
  *
  * The end date lives in the Supabase user's app_metadata (paid_until, plan). Learners cannot change app_metadata;
  * only the server can, with the service role key, which never leaves the server. An account with no paid_until
- * (one the teacher made by hand) never runs out.
+ * never runs out: a lifetime account, given on the admin page or made by hand in the Supabase dashboard.
  */
 export const TRIAL_DAYS = 14;
 export const MONTH_DAYS = 30;
 export const PRICE_THB = 399;
 const DAY = 24 * 60 * 60 * 1000;
 
-export type Plan = 'trial' | 'paid' | 'staff';
+export type Plan = 'trial' | 'paid' | 'lifetime';
 export interface Account {
   id: string; email: string; name: string; phone: string; city: string; track: string; message: string;
-  createdAt: number; until: number | null; plan: Plan;
+  createdAt: number; resetV: number; until: number | null; plan: Plan;
 }
 
 type User = { id?: string; email?: string; created_at?: string; user_metadata?: Record<string, unknown>; app_metadata?: Record<string, unknown> };
@@ -29,7 +29,8 @@ export function toAccount(user: User): Account {
   return {
     id: user.id ?? '', email: user.email ?? '', name: text(meta.name), phone: text(meta.phone), city: text(meta.city),
     track: text(meta.track), message: text(meta.message), createdAt: Date.parse(user.created_at ?? '') || 0,
-    until, plan: until === null ? 'staff' : app.plan === 'paid' ? 'paid' : 'trial',
+    resetV: typeof app.reset_v === 'number' ? app.reset_v : 0,
+    until, plan: until === null ? 'lifetime' : app.plan === 'paid' ? 'paid' : 'trial',
   };
 }
 
@@ -41,6 +42,23 @@ export const trialEnd = (now = Date.now()) => now + TRIAL_DAYS * DAY;
 
 /** One more paid month: from the old end date if it has not passed yet, so paying early loses no days. */
 export const addMonth = (until: number | null, now = Date.now()) => Math.max(until ?? 0, now) + MONTH_DAYS * DAY;
+
+/** One paid month taken back, for a month added by mistake. */
+export const takeMonth = (until: number | null) => (until ?? Date.now()) - MONTH_DAYS * DAY;
+
+/** Days left at which the trial counts as ending soon. */
+export const SOON_DAYS = 3;
+export const endingSoon = (a: { until: number | null }, now = Date.now()) => a.until !== null && !expired(a.until, now) && a.until - now <= SOON_DAYS * DAY;
+
+/* The same person registering again for another free trial: the same phone digits, or the same Gmail inbox
+   written with dots or a +tag. */
+export const phoneKey = (phone: string) => { const d = phone.replace(/\D/g, '').replace(/^(?:0066|66|0095|95)/, '').replace(/^0+/, ''); return d.length >= 7 ? d : ''; };
+export const emailKey = (email: string) => {
+  const [user = '', domain = ''] = email.toLowerCase().split('@');
+  return /^(?:gmail|googlemail)\.com$/.test(domain) ? `${user.split('+')[0].replace(/\./g, '')}@gmail.com` : `${user.split('+')[0]}@${domain}`;
+};
+export const isRepeat = (accounts: Pick<Account, 'email' | 'phone'>[], email: string, phone: string) =>
+  accounts.some((a) => emailKey(a.email) === emailKey(email) || (!!phoneKey(phone) && phoneKey(a.phone) === phoneKey(phone)));
 
 /** Whole days left until an end date, never below 0. */
 export const daysLeft = (until: number, now = Date.now()) => Math.max(0, Math.ceil((until - now) / DAY));
@@ -59,13 +77,16 @@ function server() {
   return { url: `${url}/auth/v1/admin/users`, headers };
 }
 
-export type Made = { ok: true; account: Account } | { ok: false; error: 'setup' | 'exists' | 'weak' | 'invalid' | 'down' };
+export type Made = { ok: true; account: Account } | { ok: false; error: 'setup' | 'exists' | 'repeat' | 'weak' | 'invalid' | 'down' };
 
 /** Makes a confirmed account with a trial, so the learner can log in at once. */
 export async function createAccount(input: { email: string; password: string; name: string; phone: string; city: string; track: string; message: string; lang: string }, now = Date.now()): Promise<Made> {
   const s = server();
   if (!s) return { ok: false, error: 'setup' };
   const { email, password, ...meta } = input;
+  const all = await listAccounts();
+  if (all === 'down') return { ok: false, error: 'down' };
+  if (isRepeat(all, email, meta.phone)) return { ok: false, error: all.some((a) => a.email === email) ? 'exists' : 'repeat' };
   try {
     const res = await fetch(s.url, {
       method: 'POST', cache: 'no-store', headers: s.headers,
@@ -118,16 +139,46 @@ export async function listAccounts(): Promise<Account[] | 'down'> {
   return all.sort((a, b) => b.createdAt - a.createdAt);
 }
 
-/** Adds one paid month to an account and returns it, or null when that did not work. */
-export async function extendAccount(id: string, now = Date.now()): Promise<Account | null> {
+export type Change = 'month' | 'takeMonth' | 'lifetime' | 'endLifetime';
+
+/**
+ * The teacher's changes on the admin page. month: 30 more paid days. takeMonth: 30 days back, for a mistake.
+ * lifetime: no end date. endLifetime: the end date becomes now, so the next page asks the learner to pay.
+ * Returns the changed account, or null when that did not work.
+ */
+export async function changeAccount(id: string, change: Change, now = Date.now()): Promise<Account | null> {
   const s = server();
   if (!s) return null;
   try {
     const got = await fetch(`${s.url}/${encodeURIComponent(id)}`, { cache: 'no-store', headers: s.headers });
     if (!got.ok) return null;
     const user = (await got.json()) as User;
-    const app = { ...(user.app_metadata ?? {}), plan: 'paid', paid_until: new Date(addMonth(toAccount(user).until, now)).toISOString() };
-    const res = await fetch(`${s.url}/${encodeURIComponent(id)}`, { method: 'PUT', cache: 'no-store', headers: s.headers, body: JSON.stringify({ app_metadata: app }) });
+    const { until } = toAccount(user);
+    const next =
+      change === 'month' ? { plan: 'paid', paid_until: new Date(addMonth(until, now)).toISOString() }
+      : change === 'takeMonth' ? { plan: 'paid', paid_until: new Date(takeMonth(until)).toISOString() }
+      : change === 'lifetime' ? { plan: 'lifetime', paid_until: null }
+      : { plan: 'paid', paid_until: new Date(now).toISOString() };
+    const res = await fetch(`${s.url}/${encodeURIComponent(id)}`, { method: 'PUT', cache: 'no-store', headers: s.headers, body: JSON.stringify({ app_metadata: { ...(user.app_metadata ?? {}), ...next } }) });
+    return res.ok ? toAccount(await res.json()) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Sets a new password and counts up app_metadata.reset_v, which the reset link carries, so each link works once.
+ * Returns the account, or null when that did not work.
+ */
+export async function setPassword(id: string, password: string, resetV: number): Promise<Account | null> {
+  const s = server();
+  if (!s) return null;
+  try {
+    const got = await fetch(`${s.url}/${encodeURIComponent(id)}`, { cache: 'no-store', headers: s.headers });
+    if (!got.ok) return null;
+    const user = (await got.json()) as User;
+    if (toAccount(user).resetV !== resetV) return null;
+    const res = await fetch(`${s.url}/${encodeURIComponent(id)}`, { method: 'PUT', cache: 'no-store', headers: s.headers, body: JSON.stringify({ password, app_metadata: { ...(user.app_metadata ?? {}), reset_v: resetV + 1 } }) });
     return res.ok ? toAccount(await res.json()) : null;
   } catch {
     return null;
