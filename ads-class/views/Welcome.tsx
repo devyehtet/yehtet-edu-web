@@ -11,7 +11,7 @@ import '@/app/welcome.css';
 const TEXT = {
   my: {
     kicker: 'အွန်လိုင်း သင်တန်း',
-    title: 'Digital Marketing နဲ့ ကြော်ငြာကို လက်တွေ့ လုပ်ကြည့်ပြီး သင်ယူမယ်',
+    title: 'Digital Marketing နဲ့ Digital Advertising ကို လက်တွေ့လေ့ကျင့်ရင်း သင်ယူမယ်',
     intro: 'Meta၊ Google၊ TikTok ကြော်ငြာ ဖန်တီးပုံကို တဆင့်ချင်း ကြည့်ပြီး Funnel၊ Content၊ SEO နဲ့ Media Plan ကို ကိုယ့်လုပ်ငန်းအတွက် စီစဉ်ကြည့်နိုင်ပါတယ်။',
     register: 'စာရင်းသွင်းမယ်', login: 'Login ဝင်မယ်', have: 'အကောင့် ရှိပြီးသားလား',
     learnTitle: 'ဘာတွေ လေ့လာနိုင်မလဲ?',
@@ -34,7 +34,7 @@ const TEXT = {
   },
   en: {
     kicker: 'Online class',
-    title: 'Learn digital marketing and ads by doing them',
+    title: 'Learn digital marketing and digital advertising through hands-on practice',
     intro: 'Follow Meta, Google and TikTok ad set-ups step by step, and plan funnels, content, SEO and a media plan for your own business.',
     register: 'Register', login: 'Log in', have: 'Already have an account?',
     learnTitle: 'What can you learn?',

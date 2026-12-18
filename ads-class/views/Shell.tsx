@@ -19,7 +19,7 @@ export const shellMetadata = (lang: Lang): Metadata => {
   const name = unmarked(pick(SITE, lang).name);
   const description = unmarked(pick(SITE, lang).description);
   /* The picture a link shows when shared on Facebook, Messenger, Telegram and others. Shan uses the Burmese one. */
-  const image = { url: `/og-${lang === 'en' ? 'en' : 'my'}.png`, width: 1200, height: 630, alt: name };
+  const image = { url: `/og-${lang === 'en' ? 'en' : 'my'}-2.png`, width: 1200, height: 630, alt: name };
   return {
     metadataBase: new URL('https://skillwithoutborders.com'),
     title: { default: name, template: `%s | ${name}` },
