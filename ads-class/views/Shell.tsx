@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Account, LangSwitch, SiteNav } from '@/components/SiteNav';
+import { TrialNote } from '@/components/TrialNote';
 import { fonts } from '@/lib/fonts';
 import { base } from '@/lib/lang';
 import type { Lang } from '@/lib/lang';
@@ -42,6 +43,7 @@ export function Shell({ lang, children }: { lang: Lang; children: ReactNode }) {
           <LangSwitch />
           <Account />
         </header>
+        <TrialNote />
         <main id="main">{children}</main>
       </body>
     </html>

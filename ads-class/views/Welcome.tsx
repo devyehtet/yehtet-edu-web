@@ -14,6 +14,7 @@ const TEXT = {
     title: 'Digital Marketing နဲ့ Digital Advertising ကို လက်တွေ့လေ့ကျင့်ရင်း သင်ယူမယ်',
     intro: 'Meta၊ Google၊ TikTok ကြော်ငြာ ဖန်တီးပုံကို တဆင့်ချင်း ကြည့်ပြီး Funnel၊ Content၊ SEO နဲ့ Media Plan ကို ကိုယ့်လုပ်ငန်းအတွက် စီစဉ်ကြည့်နိုင်ပါတယ်။',
     register: 'စာရင်းသွင်းမယ်', login: 'Login ဝင်မယ်', have: 'အကောင့် ရှိပြီးသားလား',
+    offer: '၁၄ ရက် အခမဲ့။ ပြီးရင် တစ်လ 399 THB။',
     learnTitle: 'ဘာတွေ လေ့လာနိုင်မလဲ?',
     learn: [
       ['Meta Ads', 'Campaign တစ်ခုကို အစအဆုံး တည်ဆောက်ပုံ၊ Campaign Objective နှင့် Performance Goal ရွေးချယ်ပုံ၊ Audience သတ်မှတ်ပုံအပြင် Meta Pixel နှင့် Business Manager အသုံးပြုပုံတို့ကို အဆင့်ဆင့် လေ့လာနိုင်ပါတယ်။'],
@@ -25,9 +26,9 @@ const TEXT = {
     ],
     stepsTitle: 'ဘယ်လို စတင်လေ့လာနိုင်မလဲ?',
     steps: [
-      ['စာရင်းသွင်းပါ', 'အမည်၊ Email နှင့် ဖုန်းနံပါတ်တို့ကို ဖြည့်သွင်းပြီး Registration ပြုလုပ်ပါ။'],
-      ['သင့်အကောင့်ကို ရယူပါ', 'စာရင်းသွင်းထားတဲ့ အချက်အလက်များကို စစ်ဆေးပြီး သင့်အတွက် Account ဖန်တီးပေးပါမယ်။ Login ဝင်ရန် လိုအပ်တဲ့ Email နှင့် Password ကို ပေးပို့ပေးပါမယ်။'],
-      ['Login ဝင်ပြီး စတင်လေ့လာပါ', 'ရရှိလာတဲ့ Email နှင့် Password ကို အသုံးပြုပြီး Platform အတွင်းရှိ သင်ခန်းစာများကို ဝင်ရောက်လေ့လာနိုင်ပါတယ်။'],
+      ['စာရင်းသွင်းပါ', 'အမည်၊ Email၊ ဖုန်းနံပါတ်နှင့် Password တို့ကို ဖြည့်သွင်းပြီး Registration ပြုလုပ်ပါ။'],
+      ['၁၄ ရက် အခမဲ့ လေ့လာပါ', 'စာရင်းသွင်းပြီးတာနဲ့ ချက်ချင်း Login ဝင်ပြီး Platform အတွင်းရှိ သင်ခန်းစာအားလုံးကို ၁၄ ရက် အခမဲ့ လေ့လာနိုင်ပါတယ်။'],
+      ['လစဉ် 399 THB နဲ့ ဆက်လေ့လာပါ', '၁၄ ရက် ပြည့်ပြီးနောက် ဆက်လေ့လာချင်ရင် တစ်လကို 399 THB ကို PromptPay ဒါမှမဟုတ် ဘဏ်ကနေ လွှဲပြီး ဆက်လေ့လာနိုင်ပါတယ်။'],
     ],
     freeLead: 'ကြော်ငြာဘတ်ဂျက် အသုံးပြုစရာမလိုဘဲ လက်တွေ့လေ့ကျင့်နိုင်ပါတယ်။',
     free: 'Campaign တစ်ခုကို တည်ဆောက်ခြင်းမှ လိုအပ်တဲ့ Settings များ ပြင်ဆင်ခြင်းအထိ အဆင့်ဆင့် လေ့ကျင့်နိုင်ပြီး ကြော်ငြာကို အမှန်တကယ် Publish မပြုလုပ်ဘဲ လေ့လာနိုင်ပါတယ်။',
@@ -37,6 +38,7 @@ const TEXT = {
     title: 'Learn digital marketing and digital advertising through hands-on practice',
     intro: 'Follow Meta, Google and TikTok ad set-ups step by step, and plan funnels, content, SEO and a media plan for your own business.',
     register: 'Register', login: 'Log in', have: 'Already have an account?',
+    offer: 'Free for 14 days, then 399 THB a month.',
     learnTitle: 'What can you learn?',
     learn: [
       ['Meta Ads', 'Build a campaign from start to finish, step by step: choose the campaign objective and performance goal, set the audience, and use the Meta Pixel and Business Manager.'],
@@ -48,9 +50,9 @@ const TEXT = {
     ],
     stepsTitle: 'How do you start?',
     steps: [
-      ['Register', 'Fill in your name, email and phone number to register.'],
-      ['Get your account', 'We check your details, make your account and send you the email and password you need to log in.'],
-      ['Log in and start learning', 'Use that email and password to open the lessons on the platform.'],
+      ['Register', 'Fill in your name, email, phone number and a password to register.'],
+      ['Learn free for 14 days', 'You are logged in as soon as you register, and every lesson on the platform is free for 14 days.'],
+      ['Keep learning for 399 THB a month', 'After 14 days, transfer 399 THB a month by PromptPay or bank to keep learning.'],
     ],
     freeLead: 'Practise for real without spending any ad budget.',
     free: 'Go step by step from building a campaign to setting it up, and learn without ever publishing a real ad.',
@@ -73,6 +75,7 @@ export function Welcome({ lang }: { lang: Lang }) {
             <Link className="start" href={`${b}/register/`}>{t.register}</Link>
             <Link className="w-ghost" href={`${b}/login/`}>{t.login}</Link>
           </div>
+          <p className="w-offer">{t.offer}</p>
         </div>
         <div className="w-logos" aria-hidden="true">
           {logos.map((name, i) => <span key={name} style={{ '--i': i } as CSSProperties}><Logo name={name} /></span>)}

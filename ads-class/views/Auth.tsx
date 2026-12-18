@@ -8,9 +8,9 @@ import '@/app/welcome.css';
 
 const TEXT = {
   my: {
-    registerTitle: 'စာရင်းသွင်းမယ်', registerIntro: 'ဖြည့်ပြီး ပို့လိုက်ရင် ဆရာဆီ Email ရောက်ပါမယ်။ အကောင့်ဆောက်ပြီးရင် Login အချက်အလက်ကို Email နဲ့ ပို့ပေးပါမယ်။',
+    registerTitle: 'စာရင်းသွင်းမယ်', registerIntro: 'စာရင်းသွင်းပြီးတာနဲ့ ချက်ချင်း Login ဝင်ပြီး သင်ခန်းစာအားလုံးကို ၁၄ ရက် အခမဲ့ လေ့လာနိုင်ပါတယ်။ ၁၄ ရက် ပြည့်ရင် တစ်လ 399 THB နဲ့ ဆက်လေ့လာနိုင်ပါတယ်။',
     haveAccount: 'အကောင့် ရှိပြီးသားလား', login: 'Login ဝင်မယ်',
-    loginTitle: 'Login ဝင်မယ်', loginIntro: 'ဆရာ ပို့ပေးထားတဲ့ Email နဲ့ Password ကို ဖြည့်ပါ။',
+    loginTitle: 'Login ဝင်မယ်', loginIntro: 'စာရင်းသွင်းတုန်းက ဖြည့်ခဲ့တဲ့ Email နဲ့ Password ကို ဖြည့်ပါ။',
     email: 'Email', password: 'Password', send: 'ဝင်မယ်', noAccount: 'အကောင့် မရှိသေးဘူးလား', register: 'စာရင်းသွင်းမယ်',
     forgot: 'Password မေ့သွားရင် ဆရာကို ဆက်သွယ်ပါ။',
     errors: {
@@ -19,9 +19,9 @@ const TEXT = {
     } as Record<string, string>,
   },
   en: {
-    registerTitle: 'Register', registerIntro: 'Send this form and the teacher gets an email. Once your account is made, your login details are emailed to you.',
+    registerTitle: 'Register', registerIntro: 'Once you register you are logged in at once and every lesson is free for 14 days. After 14 days you can keep learning for 399 THB a month.',
     haveAccount: 'Already have an account?', login: 'Log in',
-    loginTitle: 'Log in', loginIntro: 'Use the email and password the teacher sent you.',
+    loginTitle: 'Log in', loginIntro: 'Use the email and password you registered with.',
     email: 'Email', password: 'Password', send: 'Log in', noAccount: 'No account yet?', register: 'Register',
     forgot: 'If you forget your password, contact the teacher.',
     errors: {

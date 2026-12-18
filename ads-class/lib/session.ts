@@ -6,7 +6,8 @@
 export const COOKIE = 'ads_class_session';
 export const SESSION_DAYS = 7;
 
-export interface Session { sub: string; email: string; exp: number }
+/** exp: when this cookie stops working. until and plan: how long the account may open the lessons (see lib/access.ts). */
+export interface Session { sub: string; email: string; exp: number; until?: number | null; plan?: string }
 
 const enc = new TextEncoder();
 const b64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -47,6 +48,9 @@ export async function readSession(token: string | undefined, s = secret(), now =
 export function safeNext(next: unknown, fallback: string) {
   return typeof next === 'string' && /^\/(?![/\\])/.test(next) && !/[\r\n]/.test(next) ? next : fallback;
 }
+
+/** Pages a signed-in learner can open after the trial or paid month has run out: how to pay, and the teacher's page. */
+export const isAccountPath = (path: string) => /^\/(?:(?:en|shn)\/)?(?:pay|admin)\/?$/.test(path);
 
 /** Pages anyone can open: the welcome page, register and login, in each language. */
 export const isPublicPath = (path: string) => /^\/(?:(?:en|shn)\/)?(?:welcome|login|register)\/?$/.test(path);

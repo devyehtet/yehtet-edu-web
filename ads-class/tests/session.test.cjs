@@ -43,3 +43,9 @@ test('only the welcome, register and login pages are open', () => {
   for (const p of ['/welcome/', '/login/', '/register', '/en/login/', '/shn/welcome/']) assert.ok(s.isPublicPath(p), p);
   for (const p of ['/', '/en/', '/course/', '/meta/sales/', '/welcome/x/', '/en/welcomex/', '/api/login']) assert.ok(!s.isPublicPath(p), p);
 });
+
+test('pay and admin pages stay open after the trial; they are not public', () => {
+  for (const p of ['/pay/', '/en/pay/', '/shn/pay', '/admin/']) assert.equal(s.isAccountPath(p), true, p);
+  for (const p of ['/pay/x', '/course/', '/']) assert.equal(s.isAccountPath(p), false, p);
+  assert.equal(s.isPublicPath('/pay/'), false);
+});

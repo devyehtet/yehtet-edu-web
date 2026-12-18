@@ -1,11 +1,14 @@
 import { NextResponse } from 'next/server';
 import { base } from '@/lib/lang';
 import type { Lang } from '@/lib/lang';
-import { COOKIE, SESSION_DAYS, safeNext, secret, signSession } from '@/lib/session';
+import { toAccount } from '@/lib/access';
+import { safeNext, secret } from '@/lib/session';
+import { setSession } from '@/lib/sessionCookie';
 
 /*
- * The login form posts here. Supabase checks the email and password; accounts are made by the teacher
- * in the Supabase dashboard, and sign-up is turned off there, so only those accounts can get in.
+ * The login form posts here. Supabase checks the email and password. Accounts come from the register form
+ * (app/api/register) or from the teacher in the Supabase dashboard; Supabase's own sign-up is turned off.
+ * The cookie also carries the account's end date, so the proxy can send a learner whose time ran out to /pay/.
  */
 export async function POST(request: Request) {
   const form = await request.formData();
@@ -23,7 +26,7 @@ export async function POST(request: Request) {
   if (!url || !anon || !secret()) return back('setup');
   if (!email || !password) return back('empty');
 
-  let user: { id?: string; email?: string } | undefined;
+  let user: { id?: string; email?: string; app_metadata?: Record<string, unknown> } | undefined;
   try {
     const res = await fetch(`${url}/auth/v1/token?grant_type=password`, {
       method: 'POST', cache: 'no-store',
@@ -39,9 +42,8 @@ export async function POST(request: Request) {
   }
   if (!user?.id) return back('wrong');
 
-  const maxAge = SESSION_DAYS * 24 * 60 * 60;
-  const token = await signSession({ sub: user.id, email: user.email ?? email, exp: Date.now() + maxAge * 1000 });
+  const account = toAccount(user);
   const res = NextResponse.redirect(new URL(next, request.url), 303);
-  res.cookies.set(COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge });
+  await setSession(res, { sub: user.id, email: user.email ?? email, until: account.until, plan: account.plan });
   return res;
 }

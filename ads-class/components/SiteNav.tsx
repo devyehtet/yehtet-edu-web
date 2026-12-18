@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { base, langOf, pathIn } from '@/lib/lang';
 import type { Lang } from '@/lib/lang';
-import { isPublicPath } from '@/lib/session';
+import { isAccountPath, isPublicPath } from '@/lib/session';
 
 const items = [
   { id: '', my: 'ပင်မ', en: 'Home', icon: 'M3 11l9-8 9 8v10h-6v-6H9v6H3z' },
@@ -20,7 +20,7 @@ const items = [
 export function SiteNav({ platforms }: { platforms: string[] }) {
   const path = usePathname();
   const lang = langOf(path);
-  if (isPublicPath(path)) return null;
+  if (isPublicPath(path) || isAccountPath(path)) return null;
   const first = path.split('/')[lang === 'my' ? 1 : 2] ?? '';
   const here = platforms.includes(first) || first === 'marketing' ? 'platforms' : first;
   return (

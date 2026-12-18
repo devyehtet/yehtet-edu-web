@@ -1,0 +1,30 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { base, digits, langOf } from '@/lib/lang';
+import { say } from '@/lib/shan';
+import { isAccountPath, isPublicPath } from '@/lib/session';
+
+/*
+ * A thin line under the header during the free trial: days left and a link to the pay page. It reads the plain
+ * ads_class_plan cookie (see lib/sessionCookie.ts), only after the page has loaded, so the saved page stays the same
+ * for everyone. Paid learners and the teacher see nothing.
+ */
+export function TrialNote() {
+  const path = usePathname();
+  const lang = langOf(path);
+  const [left, setLeft] = useState<number | null>(null);
+  useEffect(() => {
+    const m = /(?:^|; )ads_class_plan=trial(?::|%3A)(\d+)/.exec(document.cookie);
+    setLeft(m ? Math.max(0, Math.ceil((Number(m[1]) - Date.now()) / 86_400_000)) : null);
+  }, [path]);
+  if (left === null || isPublicPath(path) || isAccountPath(path) || document.querySelector('main .welcome')) return null;
+  return (
+    <p className="trial-note">
+      {say(lang, 'အခမဲ့ စမ်းသုံးချိန် ကျန်ရက်', 'Free trial days left')}: <b>{digits(left, lang)}</b>{' '}
+      <Link href={`${base(lang)}/pay/`}>{say(lang, 'ဆက်လေ့လာဖို့ ငွေပေးချေနည်း', 'How to pay and keep learning')}</Link>
+    </p>
+  );
+}
