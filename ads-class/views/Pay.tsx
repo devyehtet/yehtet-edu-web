@@ -19,11 +19,11 @@ const TEXT = {
     price: 'တစ်လ', per: '၃၀ ရက်စာ သင်ခန်းစာ အားလုံး',
     stepsTitle: 'ငွေပေးချေနည်း',
     steps: [
-      'PromptPay ဒါမှမဟုတ် ဘဏ်ကနေ ၃၉၉ ဘတ် လွှဲပါ။',
+      'အောက်က ဘဏ်အကောင့်ကို ၃၉၉ ဘတ် လွှဲပါ။',
       'လွှဲပြီးတဲ့ ပြေစာ (Slip) နဲ့ စာရင်းသွင်းထားတဲ့ Email ကို ပို့ပေးပါ။',
       'ဆရာက စစ်ပြီး ၂၄ နာရီအတွင်း ၃၀ ရက် တိုးပေးပါမယ်။ ပြီးရင် သင်ခန်းစာတွေ ပြန်ပွင့်ပါမယ်။',
     ],
-    promptpay: 'PromptPay', bank: 'ဘဏ်', name: 'အမည်', contact: 'ပြေစာ ပို့ရန်',
+    promptpay: 'PromptPay', bank: 'ဘဏ်', account: 'အကောင့်နံပါတ်', name: 'အမည်', contact: 'ပြေစာ ပို့ရန်',
     soon: 'ငွေလွှဲရမယ့် အချက်အလက်ကို မကြာခင် ထည့်ပေးပါမယ်။ အခုလောလောဆယ် ဆရာကို တိုက်ရိုက် ဆက်သွယ်ပါ။',
     check: 'ငွေလွှဲပြီးပြီ၊ ပြန်စစ်မယ်', checkNote: 'ဆရာ တိုးပေးပြီးရင် ဒီခလုတ်ကို နှိပ်တာနဲ့ သင်ခန်းစာတွေ ပြန်ပွင့်ပါမယ်။',
     back: 'သင်ခန်းစာတွေဆီ ပြန်သွားမယ်',
@@ -38,11 +38,11 @@ const TEXT = {
     price: 'a month', per: `${MONTH_DAYS} days of every lesson`,
     stepsTitle: 'How to pay',
     steps: [
-      `Transfer ${PRICE_THB} baht by PromptPay or bank transfer.`,
+      `Transfer ${PRICE_THB} baht to the bank account below.`,
       'Send the transfer slip and the email you registered with.',
       `The teacher checks it and adds ${MONTH_DAYS} days within 24 hours. Your lessons then open again.`,
     ],
-    promptpay: 'PromptPay', bank: 'Bank', name: 'Name', contact: 'Send the slip to',
+    promptpay: 'PromptPay', bank: 'Bank', account: 'Account number', name: 'Name', contact: 'Send the slip to',
     soon: 'The payment details will be added here soon. For now, please contact the teacher directly.',
     check: 'I have paid, check again', checkNote: 'Once the teacher has added your month, this button opens your lessons again.',
     back: 'Back to the lessons',
@@ -58,7 +58,7 @@ export function Pay({ lang, session }: { lang: Lang; session: Session }) {
   const until = session.until ?? null;
   const over = expired(until);
   const trial = session.plan !== 'paid';
-  const details = ([['promptpay', PAYMENT.promptpay], ['bank', PAYMENT.bank], ['name', PAYMENT.name], ['contact', PAYMENT.contact]] as const).filter(([, v]) => v);
+  const details = ([['bank', PAYMENT.bank], ['account', PAYMENT.account], ['name', PAYMENT.name], ['promptpay', PAYMENT.promptpay], ['contact', PAYMENT.contact]] as const).filter(([, v]) => v);
   const link = (v: string) => /^https?:\/\//.test(v) ? <a href={v} target="_blank" rel="noopener">{v.replace(/^https?:\/\//, '')}</a> : /@/.test(v) ? <a href={`mailto:${v}`}>{v}</a> : v;
   return (
     <div className="auth pay">
