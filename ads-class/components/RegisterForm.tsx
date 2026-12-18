@@ -52,7 +52,7 @@ export function RegisterForm({ lang }: { lang: Lang }) {
     }
   }
 
-  if (state === 'done') return <div className="auth-done" role="status"><h2>{t.done}</h2><p>{t.doneText}</p><Link href={`${base(lang)}/welcome/`}>{t.back}</Link></div>;
+  if (state === 'done') return <div className="auth-done" role="status"><h2>{t.done}</h2><p>{t.doneText}</p><Link href={`${base(lang)}/`}>{t.back}</Link></div>;
   if (!FORM_ID) return <p className="mk-error">{t.closed}</p>;
 
   return (

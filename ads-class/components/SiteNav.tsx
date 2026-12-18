@@ -4,6 +4,7 @@ import { pick, say } from '@/lib/shan';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { base, langOf, pathIn } from '@/lib/lang';
+import type { Lang } from '@/lib/lang';
 import { isPublicPath } from '@/lib/session';
 
 const items = [
@@ -42,17 +43,28 @@ export function LangSwitch() {
   return <>{others.map((x) => <a key={x} className="lang" href={pathIn(path, x)} lang={x} hrefLang={x}>{x === 'en' ? 'English' : 'မြန်မာ'}</a>)}</>;
 }
 
-/** Before signing in: log in and register. After: a log out button that posts to the server, which removes the cookie. */
+/**
+ * Before signing in: log in and register. After: a log out button that posts to the server, which removes the cookie.
+ * The home address is the welcome page or the lessons home depending on the cookie, which this code cannot read, so it
+ * carries both and the stylesheet shows the one that fits the page (see .on-home in globals.css).
+ */
 export function Account() {
   const path = usePathname();
   const lang = langOf(path);
-  if (isPublicPath(path)) {
-    return <div className="account account-out">
+  const home = path === `${base(lang)}/`;
+  if (isPublicPath(path) || home) {
+    const out = <div className={home ? 'account account-out on-home' : 'account account-out'}>
       {!/\/login\/?$/.test(path) && <Link href={`${base(lang)}/login/`}>{say(lang, 'Login ဝင်မယ်', 'Log in')}</Link>}
       {!/\/register\/?$/.test(path) && <Link className="join" href={`${base(lang)}/register/`}>{say(lang, 'စာရင်းသွင်းမယ်', 'Register')}</Link>}
     </div>;
+    if (!home) return out;
+    return <>{out}{logout(lang, 'account account-in on-home')}</>;
   }
-  return <form className="account" method="post" action="/api/logout/">
+  return logout(lang, 'account');
+}
+
+function logout(lang: Lang, className: string) {
+  return <form className={className} method="post" action="/api/logout/">
     <input type="hidden" name="lang" value={lang} />
     <button type="submit" aria-label={say(lang, 'ထွက်မယ်', 'Log out')}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" /></svg>

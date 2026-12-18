@@ -15,10 +15,19 @@ const TEXT = {
   en: { skip: 'Skip to content' },
 };
 
-export const shellMetadata = (lang: Lang): Metadata => ({
-  title: { default: unmarked(pick(SITE, lang).name), template: `%s | ${unmarked(pick(SITE, lang).name)}` },
-  description: unmarked(pick(SITE, lang).description),
-});
+export const shellMetadata = (lang: Lang): Metadata => {
+  const name = unmarked(pick(SITE, lang).name);
+  const description = unmarked(pick(SITE, lang).description);
+  /* The picture a link shows when shared on Facebook, Messenger, Telegram and others. Shan uses the Burmese one. */
+  const image = { url: `/og-${lang === 'en' ? 'en' : 'my'}.png`, width: 1200, height: 630, alt: name };
+  return {
+    metadataBase: new URL('https://skillwithoutborders.com'),
+    title: { default: name, template: `%s | ${name}` },
+    description,
+    openGraph: { type: 'website', siteName: name, title: name, description, url: `${base(lang)}/`, images: [image] },
+    twitter: { card: 'summary_large_image', title: name, description, images: [image.url] },
+  };
+};
 
 /** The whole document around every page of one language. */
 export function Shell({ lang, children }: { lang: Lang; children: ReactNode }) {

@@ -1,5 +1,8 @@
+import { signedIn } from '@/lib/signedIn';
 import { Home } from '@/views/Home';
+import { Welcome } from '@/views/Welcome';
 
-export default function Page() {
-  return <Home lang="my" />;
+/** The home address shows the welcome page until the visitor signs in, and the lessons home after. */
+export default async function Page() {
+  return (await signedIn()) ? <Home lang="my" /> : <Welcome lang="my" />;
 }
