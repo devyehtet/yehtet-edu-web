@@ -25,7 +25,7 @@ export function MarketingWalkthrough({ track, lang }: { track: TrackId; lang: La
         <label>{say(lang, 'ဝယ်သူ အများဆုံးမေးတာ', 'What do they ask most?')}<input value={own.question} maxLength={80} placeholder={say(lang, 'ဥပမာ — ဒီနေ့ပဲ ပို့လို့ရလား?', 'For example, can you deliver today?')} onChange={e => change({ question: e.target.value })} /></label>
         <p>{say(lang, 'ရေးလိုက်တာနဲ့ အောက်က အဆင့်တွေ ပြောင်းသွားပါမယ်။ ရေးထားတာကို ဘယ်ကိုမှ မပို့ပါဘူး။', 'The steps below change as you type. Nothing you type is sent anywhere.')}</p>
       </div>}>
-      <p className="mw-end">{say(lang, 'နားလည်ပြီဆိုရင် ကိုယ့်လုပ်ငန်းအတွက် စမ်းကြည့်ပါ။', 'Ready? Try it for your own business.')} <a href="#tool">{say(lang, 'Template ဖြည့်မယ်', 'Fill in the template')} ↓</a></p>
+      <p className="mw-end">{say(lang, 'နားလည်ပြီဆိုရင် ကိုယ့်လုပ်ငန်းအတွက် စမ်းကြည့်ပါ။', 'Ready? Try it for your own business.')} <a href="#tool">{say(lang, 'Template ဖြည့်မယ်', 'Fill in the template')}</a></p>
     </CampaignFlow>
   </div>;
 }

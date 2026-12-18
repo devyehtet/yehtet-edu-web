@@ -167,4 +167,4 @@ function shanStory({ tip, ...facts }: Facts) {
   return s;
 }
 export const industryStory = (industry: Industry, lang: Lang) => lang === 'shn' ? shanStory(inShan(industry.my)) : story(industry[lang], lang);
-export const ownStory = (own: OwnBusiness, lang: Lang) => ({ ...(lang === 'shn' ? shanStory(ownFacts(own, lang)) : story(ownFacts(own, lang), lang)), want: say(lang, '+ ကိုယ့်လုပ်ငန်း ထည့်မယ်', '+ My own business') });
+export const ownStory = (own: OwnBusiness, lang: Lang) => ({ ...(lang === 'shn' ? shanStory(ownFacts(own, lang)) : story(ownFacts(own, lang), lang)), want: say(lang, 'ကိုယ့်လုပ်ငန်း ထည့်မယ်', 'My own business') });

@@ -10,7 +10,7 @@ export const funnelTrack: MarketingTrack = {
       intro: c('ကိုယ့်လုပ်ငန်းကို အခုမှစသိသူနဲ့ ဝယ်ဖို့စဉ်းစားနေသူက သိချင်တဲ့အချက် မတူပါဘူး။ Funnel ဆွဲတယ်ဆိုတာ ဘယ်သူ့ကို ဘာရှင်းပြမလဲ၊ စိတ်ဝင်စားလာရင် ဘယ်ကမေးနိုင်မလဲ၊ ဝယ်ချင်ရင် ဘယ်လိုမှာနိုင်မလဲဆိုတာ ကြိုစီစဉ်ထားတာပါ။', 'People need different information before they know you, while comparing and when ready to buy. A funnel plans that support and the next action.'),
       steps: [
         c('ဘာရောင်းမလဲ၊ ဘယ်သူ့အတွက်လဲ၊ ဘာကြောင့်ဝယ်ကြလဲ အရင်ရေးပါ။ “အမျိုးသမီး ၂၀–၄၀” လို့ပဲ မရေးဘဲ အဲဒီလူက ဘာအခက်အခဲရှိလဲ ရေးပါ။', 'Define the offer, buyer and buying reason. Describe the need beyond demographics.'),
-        c('လူသိလာဖို့ → ယုံကြည်လာဖို့ → ဝယ်ဖြစ်ဖို့ → ပြန်ဝယ်ဖို့ ဆိုပြီး ခွဲကြည့်ပါ။ လူတိုင်း အစဉ်လိုက်သွားတာ မဟုတ်လို့ ရှာပြီး တန်းဝယ်မယ့်သူအတွက်လည်း လမ်းတိုရှိရပါမယ်။', 'Map discovery, evaluation, purchase and retention. Allow direct routes for buyers who are already ready.'),
+        c('လူသိလာဖို့၊ ယုံကြည်လာဖို့၊ ဝယ်ဖြစ်ဖို့၊ ပြန်ဝယ်ဖို့ ဆိုပြီး အဆင့်လေးဆင့် ခွဲကြည့်ပါ။ လူတိုင်း အစဉ်လိုက်သွားတာ မဟုတ်လို့ ရှာပြီး တန်းဝယ်မယ့်သူအတွက်လည်း လမ်းတိုရှိရပါမယ်။', 'Map discovery, evaluation, purchase and retention. Allow direct routes for buyers who are already ready.'),
         c('အဆင့်တစ်ခုစီအတွက် ဘယ်ကရောက်လာမလဲ၊ ဘာအကြောင်းအရာပြမလဲ၊ ဘာဆက်လုပ်စေချင်လဲ ရေးပါ။ အလုပ်ဖြစ်မဖြစ်သိဖို့ ဘယ်ရလဒ်ကို မှတ်မလဲဆိုတာပါ သတ်မှတ်ပါ။', 'For each stage, name the channel, content, next step and measurement.'),
       ],
       example: c('အဲကွန်းပြင်ဆိုင် — အဲကွန်းမအေးရတဲ့အကြောင်း ဗီဒီယိုကနေ လူသိလာနိုင်တယ်။ ဈေးနှုန်းနဲ့ ဝန်ဆောင်မှုဧရိယာကြည့်ပြီး ဖုန်းဆက်နိုင်တယ်။ “အဲကွန်းပြင် ရန်ကုန်” လို့ ရှာနေသူကတော့ ဝန်ဆောင်မှုစာမျက်နှာကို တန်းဝင်ပြီး ချိန်းနိုင်တယ်။', 'An aircon repair shop can introduce itself through troubleshooting videos. Others search for a Yangon repair service and go directly to a service page and booking.'),
@@ -23,7 +23,7 @@ export const funnelTrack: MarketingTrack = {
         c('ဝယ်ဖို့စဉ်းစားနေသူအတွက် ဘာကွာလဲ၊ ဘယ်လိုလုပ်ပေးလဲ၊ ဝယ်ပြီးသူတွေ ဘယ်လိုပြောလဲဆိုတာ ရှင်းပြပါ။ မသေချာတာရှိရင် မေးနိုင်တဲ့နေရာနဲ့ ပစ္စည်းအသေးစိတ်ကို ချိတ်ပေးပါ။', 'Offer comparisons, process, proof and FAQs, then a helpful next step.'),
         c('ဝယ်ဖို့နီးသူကို စုစုပေါင်းဈေး၊ ရနိုင်တဲ့ရက်၊ ပို့ခ၊ မှာယူနည်းနဲ့ လဲလှယ်ခွင့်ကို ရှင်းပါ။ ရောင်းပြီးရင် သုံးနည်းနဲ့ လိုအပ်တဲ့အကူအညီ ဆက်ပေးပါ။', 'Make price, availability, delivery and ordering clear; provide support after purchase.'),
       ],
-      example: c('သင်တန်း — အခမဲ့နမူနာသင်ခန်းစာ → သင်ရိုးနဲ့ သင်တန်းသားလုပ်ထားတဲ့အလုပ်နမူနာ → ကြေးနဲ့ အချိန်ဇယားကြည့်ပြီး စာရင်းပေး → တက်ပြီးနောက် လေ့ကျင့်ခန်းနဲ့ အကြံပြုချက် ဆက်ရ။', 'Course example: sample lesson → syllabus and student work → fees and schedule → enrolment → practice and feedback.'),
+      example: c('သင်တန်းဆိုရင် အခမဲ့နမူနာသင်ခန်းစာကို အရင်ပြပါ။ ပြီးရင် သင်ရိုးနဲ့ သင်တန်းသားတွေ လုပ်ထားတဲ့အလုပ်ကို ပြပါ။ ကြေးနဲ့ အချိန်ဇယားကြည့်ပြီး စာရင်းပေးလို့ရအောင် လုပ်ပါ။ တက်ပြီးနောက် လေ့ကျင့်ခန်းနဲ့ အကြံပြုချက် ဆက်ပေးပါ။', 'For a course, show a free sample lesson first. Then show the syllabus and student work. Let people see the fees and schedule and enrol. After they join, keep giving practice and feedback.'),
       task: c('အဆင့်တစ်ခုစီမှာ ဘာ Content ဖန်တီးမလဲ၊ ကြည့်ပြီးတဲ့သူကို ဘာဆက်လုပ်စေချင်လဲဆိုတာ တစ်ခုစီ ရေးပါ။', 'Draft one content item and one next action per stage.'),
     },
     { id: 'nurture', title: c('စိတ်ဝင်စားသူနဲ့ အဆက်အသွယ် ဘယ်လိုဆက်ထားမလဲ', 'Design useful follow-up'),

@@ -29,7 +29,6 @@
 .sg-answers button,.sg-path a{padding:7px 16px;border:1px solid var(--line);border-radius:9px;border-color:#fff;background:#fff;font-size:max(13.5px,var(--reading-size,0px));line-height:max(1.8,var(--reading-leading,0));font-weight:600;text-align:left}
 .sg-answers button:hover{border-color:var(--accent)}
 .sg-path li{display:flex;align-items:center;gap:10px}
-.sg-path li+li::before{content:"→";color:var(--accent);font-weight:700}
 .sg-path a{display:flex;align-items:center;gap:10px;background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
 .sg-path a:hover{filter:brightness(.92)}
 .sg-path i{flex:none;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--accent);font-size:max(13px,var(--reading-size,0px));line-height:22px;font-style:normal;text-align:center}
@@ -76,7 +75,7 @@
 @container (max-width:700px){
   .ce-list{padding:20px 14px}.ce-head{margin:-20px -14px 18px;padding:16px 16px}.ce-head{grid-template-columns:minmax(0,1fr)}.fan{display:none}
   
-  .sg{padding:14px}.sg-answers,.sg-path{flex-direction:column;gap:8px}.sg-path li{flex-direction:column;align-items:stretch;gap:4px}.sg-path li+li::before{content:"↓";text-align:center}
+  .sg{padding:14px}.sg-answers,.sg-path{flex-direction:column;gap:8px}.sg-path li{flex-direction:column;align-items:stretch;gap:4px}
   .ce-item svg{width:76px;height:60px}
-  .ce-bar a{padding:5px 10px;font-size:max(13px,var(--reading-size,0px))}.ce-bar span{display:none}
+  .ce-bar a{padding:5px 10px;font-size:max(13px,var(--reading-size,0px))}.ce-bar{flex-wrap:wrap}
 }

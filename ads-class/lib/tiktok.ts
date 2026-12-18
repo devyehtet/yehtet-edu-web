@@ -56,12 +56,12 @@ const promoteScenario = (g: {
   want: g.want, icon: g.outcome.icon, counter: { to: g.outcome.count }, weekly: 0,
   steps: [
     step('ဗီဒီယို ရွေးမယ်', 'TikTok app', 'တင်ထားပြီးသား ဗီဒီယိုတစ်ပုဒ်ကို ရွေးမယ်', g.postText, rows(...g.post)),
-    step('Promote ဖွင့်မယ်', 'TikTok app', 'ဗီဒီယိုပေါ်ကနေ Promote နှိပ်မယ်', 'ကိုယ့်ဗီဒီယိုမှာ အစက်သုံးစက် (…) ကို နှိပ်ပြီး Promote ကို ရွေးပါ။ Profile → ☰ → TikTok Studio ဒါမှမဟုတ် Business suite ကနေလည်း ဝင်လို့ ရပါတယ်။', rows(['နည်း 1', 'ဗီဒီယို → ... → Promote'], ['နည်း 2', '☰ → TikTok Studio'], ['အသက်', '18 နှစ် ပြည့်ပြီး'])),
+    step('Promote ဖွင့်မယ်', 'TikTok app', 'ဗီဒီယိုပေါ်ကနေ Promote နှိပ်မယ်', 'ကိုယ့်ဗီဒီယိုမှာ အစက်သုံးစက် (…) ကို နှိပ်ပြီး Promote ကို ရွေးပါ။ Profile မှာ ☰ ကို နှိပ်ပြီး TikTok Studio ဒါမှမဟုတ် Business suite ကနေလည်း ဝင်လို့ ရပါတယ်။', rows(['နည်း 1', '(…) နှိပ်ပြီး Promote'], ['နည်း 2', '☰ နှိပ်ပြီး TikTok Studio'], ['အသက်', '18 နှစ် ပြည့်ပြီး'])),
     g.tab,
     step('Goal', 'Promote', "ဘာရချင်လဲ Goal ရွေးမယ်", g.goalText, options(g.goal, ...g.goals)),
     g.setup,
     step('Audience', 'Promote', 'ဘယ်သူ့ကို ပြမလဲ ရွေးမယ်', g.audienceText, rows(...g.audience)),
-    step("ဘတ်ဂျက်နဲ့ ပြမယ့်ရက်", 'Promote', "ဘတ်ဂျက်နဲ့ ပြမယ့်ရက် ရွေးပြီး Pay နှိပ်မယ်", `ပြပေးထားတဲ့ Package အစား Custom ကို ရွေးပြီး တစ်ရက် $${PROMOTE_DAILY} နဲ့ ${PROMOTE_DAYS} ရက် သတ်မှတ်ထားပါတယ်။ Coins၊ Apple Pay၊ Google Pay နဲ့ ပေးရင် ၃၀% လောက် အပိုကြေး ပါနိုင်လို့ Pay မနှိပ်ခင် စုစုပေါင်းကို ကြည့်ပါ။`, rows(['တစ်ရက်စာ', `$${PROMOTE_DAILY}`], ['ရက်', `${PROMOTE_DAYS} ရက်`], ['စုစုပေါင်း', `$${PROMOTE_SPEND} + အပိုကြေး`])),
+    step("ဘတ်ဂျက်နဲ့ ပြမယ့်ရက်", 'Promote', "ဘတ်ဂျက်နဲ့ ပြမယ့်ရက် ရွေးပြီး Pay နှိပ်မယ်", `ပြပေးထားတဲ့ Package အစား Custom ကို ရွေးပြီး တစ်ရက် $${PROMOTE_DAILY} နဲ့ ${PROMOTE_DAYS} ရက် သတ်မှတ်ထားပါတယ်။ Coins၊ Apple Pay၊ Google Pay နဲ့ ပေးရင် ၃၀% လောက် အပိုကြေး ပါနိုင်လို့ Pay မနှိပ်ခင် စုစုပေါင်းကို ကြည့်ပါ။`, rows(['တစ်ရက်စာ', `$${PROMOTE_DAILY}`], ['ရက်', `${PROMOTE_DAYS} ရက်`], ['စုစုပေါင်း', `$${PROMOTE_SPEND} နဲ့ အပိုကြေး`])),
     step('စစ်ပြီး ပြမယ်', 'TikTok စနစ်', 'စစ်ဆေးပြီးရင် စပြမယ်', g.deliveryText, { kind: 'people', items: g.people }, 'In review'),
     step('Dashboard', 'Promote', 'Promote dashboard မှာ ကြည့်မယ်', g.watchText, rows(...g.watch), 'Active'),
     resultStep(PROMOTE_SPEND, g.outcome),
@@ -87,7 +87,7 @@ const promoteViews: Campaign = {
       setup: step('ဗီဒီယို စစ်မယ်', 'TikTok app', 'ဗီဒီယိုအစ ၃ စက္ကန့်ကို ပြန်စစ်မယ်', "ငွေမသုံးခင် ဗီဒီယိုကို ပြန်ကြည့်ပါ။ ဆိုင်အမည် မြင်ရလား၊ အစ ၃ စက္ကန့်ကြည့်တာနဲ့ ဘာအကြောင်းလဲ သိလား စစ်ပါ။", checks('ပထမ 3 စက္ကန့် ဆွဲဆောင်', 'ဆိုင်အမည် မြင်ရ', 'စာတန်း ဖတ်လို့ရ')),
       audience: [['ရွေးချယ်မှု', 'Create your own'], ['အသက်', '18–34'], ['စိတ်ဝင်စားမှု', 'အဝတ်အထည်']], audienceText: "မသေချာရင် Default audience နဲ့ စနိုင်ပါတယ်။ ကိုယ်တိုင်ရွေးမယ်ဆိုရင် အချက်တွေအများကြီး ထပ်မရွေးဘဲ Audience အရမ်းကျဉ်းမသွားအောင် ထားပါ။",
       people: [['ဖက်ရှင် ကြည့်တတ်သူ', 88], ['အမြဲ ကြည့်သူ', 62], ['ချက်ချင်း ကျော်သူ', 12]], deliveryText: "TikTok က မူဝါဒနဲ့ ကိုက်မကိုက် စစ်ပြီးမှ ကြော်ငြာပြပါမယ်။ ဒီ Goal ဆိုရင် ဗီဒီယိုကြည့်နိုင်တဲ့သူတွေကို ပိုရှာပေးပါတယ်။",
-      watch: [['ကြည့်ရမှာ', 'Video views'], ['တွဲကြည့်', 'Like၊ comment'], ['ဝင်ရန်', 'Promote → Dashboard']], watchText: "၁ ရက်၊ ၂ ရက် ကြည့်ရုံနဲ့ မဆုံးဖြတ်ပါနဲ့။ အဆင်မပြေရင် ရပ်ထားနိုင်ပါတယ်။ မသုံးရသေးတဲ့ငွေကို Promote လက်ကျန်ထဲ ပြန်ထည့်ပေးပါတယ်။",
+      watch: [['ကြည့်ရမှာ', 'Video views'], ['တွဲကြည့်', 'Like၊ comment'], ['ဝင်ရန်', 'Promote ထဲက Dashboard']], watchText: "၁ ရက်၊ ၂ ရက် ကြည့်ရုံနဲ့ မဆုံးဖြတ်ပါနဲ့။ အဆင်မပြေရင် ရပ်ထားနိုင်ပါတယ်။ မသုံးရသေးတဲ့ငွေကို Promote လက်ကျန်ထဲ ပြန်ထည့်ပေးပါတယ်။",
       outcome: { icon: 'play', label: 'Video views', count: 12500, per: 'Cost / 1,000 views', thousand: true, what: 'ကြည့်မှု', next: 'Follower နဲ့ comment ပါ တိုးလား တွဲကြည့်ပါ။' },
     }),
     promoteScenario({
@@ -97,7 +97,7 @@ const promoteViews: Campaign = {
       setup: step('ပရိုဖိုင် ပြင်ဆင်မယ်', 'TikTok app', "ပရိုဖိုင်ကို ပြည့်ပြည့်စုံစုံ ဖြည့်ထားမယ်", "Follow မလုပ်ခင် ပရိုဖိုင်ထဲ ဝင်ကြည့်တတ်လို့ ဘာရောင်းလဲဆိုတာ ရှင်းရှင်းရေးထားပါ။ အကောင်းဆုံး ဗီဒီယို ၃ ခုကို အပေါ်ဆုံးမှာ Pin လုပ်ထားပါ။", checks('ပုံနဲ့ bio ရှင်း', 'ဗီဒီယို 3 ခု pin', 'အကြောင်းအရာ တူ')),
       audience: [['ရွေးချယ်မှု', 'Default audience'], ['ဘယ်သူ ရွေးလဲ', 'TikTok'], ['သင့်တော်ချိန်', 'အခုမှ စတုန်း']], audienceText: 'အခုမှ စရင် Default audience ထားပါ။ TikTok က ဗီဒီယိုနဲ့ ကိုက်မယ့်သူကို ရှာပေးပါတယ်။',
       people: [['ဆိုင် follow တတ်သူ', 86], ['ဖက်ရှင် ကြည့်သူ', 58], ['Follow မလုပ်တတ်သူ', 10]], deliveryText: "စစ်ပြီးရင် Follow လုပ်နိုင်တဲ့သူတွေကို ကြော်ငြာပြပါတယ်။ Follower အရေအတွက် ဝယ်လိုက်တာမျိုး မဟုတ်လို့ တကယ် Follow လုပ်မှ တိုးမှာပါ။",
-      watch: [['ကြည့်ရမှာ', 'New followers'], ['တွဲကြည့်', 'Profile views'], ['ဝင်ရန်', 'Promote → Dashboard']], watchText: "ပရိုဖိုင်ကို လူဝင်ကြည့်ပေမဲ့ Follow မလုပ်ရင် Bio နဲ့ တင်ထားတဲ့ဗီဒီယိုတွေက ဆက်ကြည့်ချင်စရာ ဖြစ်လား ပြန်ကြည့်ပါ။",
+      watch: [['ကြည့်ရမှာ', 'New followers'], ['တွဲကြည့်', 'Profile views'], ['ဝင်ရန်', 'Promote ထဲက Dashboard']], watchText: "ပရိုဖိုင်ကို လူဝင်ကြည့်ပေမဲ့ Follow မလုပ်ရင် Bio နဲ့ တင်ထားတဲ့ဗီဒီယိုတွေက ဆက်ကြည့်ချင်စရာ ဖြစ်လား ပြန်ကြည့်ပါ။",
       outcome: { icon: 'person', label: 'New followers', count: 125, per: 'Cost / follower', what: 'follower', next: 'အသစ် ဝင်လာသူတွေ ဆက်ကြည့်အောင် ဗီဒီယို ပုံမှန် တင်ပါ။' },
     }),
     promoteScenario({
@@ -107,7 +107,7 @@ const promoteViews: Campaign = {
       setup: step('ပရိုဖိုင် ပြင်ဆင်မယ်', 'TikTok app', "ဘယ်ကနေ ဆက်သွယ်ရမလဲ ရှင်းရှင်းရေးမယ်", "ပရိုဖိုင်ဝင်ကြည့်ပြီး တန်းဆက်သွယ်လို့ရအောင် Bio မှာ ဖုန်းနံပါတ်၊ ဘယ်နေရာပို့ပေးလဲနဲ့ ဆိုင်ဖွင့်ချိန်ကို ရေးထားပါ။", checks('ဖုန်းနံပါတ် ပါ', 'ပို့ခ ရေးထား', 'ဈေးနှုန်း ဗီဒီယို pin')),
       audience: [['ရွေးချယ်မှု', 'Create your own'], ['ကျား/မ', 'အမျိုးသမီး'], ['အသက်', '18–44']], audienceText: 'ဥပမာက အမျိုးသမီး အင်္ကျီဆိုင်မို့ ဝယ်သူနဲ့ ကိုက်အောင် ရွေးပါတယ်။',
       people: [['Profile ဝင်တတ်သူ', 85], ['ဈေးဝယ် ကြည့်သူ', 64], ['ဗီဒီယိုပဲ ကြည့်သူ', 20]], deliveryText: 'စစ်ပြီးရင် ပရိုဖိုင်ထဲ ဝင်ကြည့်တတ်သူဆီ ပြပါတယ်။',
-      watch: [['ကြည့်ရမှာ', 'Profile views'], ['တွဲကြည့်', 'စာ၊ ဖုန်း ဝင်လာတာ'], ['ဝင်ရန်', 'Promote → Dashboard']], watchText: "ပရိုဖိုင်ဝင်ကြည့်သူတွေထဲက စာလာမေးသူ ဘယ်နှယောက်ရလဲ မှတ်ထားပါ။",
+      watch: [['ကြည့်ရမှာ', 'Profile views'], ['တွဲကြည့်', 'စာ၊ ဖုန်း ဝင်လာတာ'], ['ဝင်ရန်', 'Promote ထဲက Dashboard']], watchText: "ပရိုဖိုင်ဝင်ကြည့်သူတွေထဲက စာလာမေးသူ ဘယ်နှယောက်ရလဲ မှတ်ထားပါ။",
       outcome: { icon: 'eye', label: 'Profile views', count: 500, per: 'Cost / profile view', what: 'ပရိုဖိုင် ဝင်ကြည့်သူ', next: "နောက်တစ်ခါ စာလာမေးသူ ရှာချင်ရင် Get leads ကို ရွေးစမ်းနိုင်ပါတယ်။" },
     }),
   ],
@@ -132,7 +132,7 @@ const promoteLeads: Campaign = {
     promoteScenario({
       want: 'ဖုန်းဆက်စုံစမ်းစေချင်တယ်', post: [['ဗီဒီယို', 'ဝန်ဆောင်မှု ပြ'], ['ပြောရမှာ', '"အခု ဖုန်းဆက်ပါ"'], ['အသံ', 'Commercial sound']], postText: `အဲကွန်းပြင်တာလို အမြန်ဖုန်းဆက်မေးချင်တဲ့ ဝန်ဆောင်မှုတွေအတွက် သုံးနိုင်ပါတယ်။ ${SOUND}`,
       tab: tabStep(1, "ဖုန်းဆက်မေးသူ လိုချင်လို့ Get leads ကို ရွေးပါ။ ဒါကိုသုံးဖို့ Business Account ဖြစ်ရပါမယ်။"), goals: LEAD_GOALS, goal: 1, goalText: `ကြော်ငြာကနေ တိုက်ရိုက်ဖုန်းခေါ်နိုင်အောင် More phone calls ကို ရွေးပါတယ်။ ${GOAL_NOTE}`,
-      setup: step('ဖုန်းနံပါတ်', 'Promote', 'နိုင်ငံနဲ့ ဖုန်းနံပါတ် ထည့်မယ်', "နိုင်ငံကုဒ်ရွေးပြီး တကယ်ဖုန်းကိုင်ပေးမယ့် နံပါတ်ကို ထည့်ပါ။ တခြားဖုန်းနဲ့ ခေါ်စမ်းပြီး နံပါတ်မှန်လား စစ်ပါ။", rows(['နိုင်ငံ', 'Myanmar +95'], ['နံပါတ်', 'ဆိုင် ဖုန်း'], ['စမ်းပြီးပြီလား', 'တစ်ခါ ခေါ်ကြည့်'])),
+      setup: step('ဖုန်းနံပါတ်', 'Promote', 'နိုင်ငံနဲ့ ဖုန်းနံပါတ် ထည့်မယ်', "နိုင်ငံကုဒ်ရွေးပြီး တကယ်ဖုန်းကိုင်ပေးမယ့် နံပါတ်ကို ထည့်ပါ။ တခြားဖုန်းနဲ့ ခေါ်စမ်းပြီး နံပါတ်မှန်လား စစ်ပါ။", rows(['နိုင်ငံ', 'Myanmar (95)'], ['နံပါတ်', 'ဆိုင် ဖုန်း'], ['စမ်းပြီးပြီလား', 'တစ်ခါ ခေါ်ကြည့်'])),
       audience: [['အသက်', '25–54'], ['နေရာ', 'ရွေးလို့ရရင် ရန်ကုန်'], ['စိတ်ဝင်စားမှု', 'အိမ်သုံး ပစ္စည်း']], audienceText: 'ဝန်ဆောင်မှု ပေးနိုင်တဲ့ နေရာကို ရွေးပါ။ မြို့အလိုက် ရွေးခွင့် မပေါ်ရင် ဗီဒီယိုမှာ "ရန်ကုန်ပဲ" လို့ ရေးပါ။',
       people: [['ဝန်ဆောင်မှု ရှာသူ', 87], ['အိမ်ပြင် ကြည့်သူ', 52], ['ဖျော်ဖြေရေး ကြည့်သူ', 15]], deliveryText: "စစ်ပြီးရင် ဆက်သွယ်လာနိုင်တဲ့သူတွေကို ပြပါတယ်။",
       watch: [['ကြည့်ရမှာ', 'ဖုန်း ခလုတ် နှိပ်သူ'], ['တွဲကြည့်', 'တကယ် ဝင်တဲ့ ဖုန်း'], ['လွတ်သွားရင်', 'ပြန်ခေါ်ပါ']], watchText: "ဖုန်းခေါ်ခလုတ်ကို နှိပ်တိုင်း ဖုန်းတကယ်ဝင်လာတာ မဟုတ်ပါဘူး။ တကယ်ဖုန်းဆက်လာသူ ဘယ်လောက်ရှိလဲ ကိုယ်တိုင်စာရင်းမှတ်ပါ။",
@@ -269,7 +269,7 @@ const videoviews: Campaign = {
     adsScenario({
       want: 'ကြာကြာ ကြည့်စေချင်', objective: objective(['Reach', 'Video views', 'Traffic'], 1, `${THAI} ပစ္စည်း အသုံးပြုနည်း ရှင်းပြတဲ့ ဗီဒီယိုမို့ Video views ကို ရွေးပါတယ်။`), goal: goalStep(VIEW_GOALS, 1, 'အဓိကအချက်ကို သိရတဲ့အထိ ဆက်ကြည့်စေချင်လို့ 15-second views ကို ရွေးပါတယ်။ ဈေးတော့ ပိုကြီးပါတယ်။'),
       audience: [['နေရာ', 'Thailand'], ['အသက်', '25–44'], ['စိတ်ဝင်စားမှု', 'Beauty']], audienceText: 'ရှင်းပြတာကို နားထောင်မယ့်သူနဲ့ ကိုက်အောင် ရွေးပါတယ်။', bid: 1, bidText: 'Video views မှာ Target cost per result က မူလ ရွေးထားပြီးသားပါ။ အကြံပြုတဲ့ ဈေးနဲ့ စပါ။',
-      ad: [['ဗီဒီယို', '20–30 စက္ကန့်'], ['ပုံစံ', 'ပြဿနာ → ဖြေရှင်း'], ['ဘာသာ', 'ထိုင်း၊ English']], adText: 'မေးခွန်း တစ်ခုနဲ့ စပြီး အဖြေကို နောက်မှ ပေးပါ။', people: [['လုပ်နည်း ကြည့်တတ်သူ', 87], ['အလှအပ ကြည့်သူ', 59], ['အမြဲ ကျော်သူ', 7]], deliveryText: 'ကြာကြာ ကြည့်တတ်သူကို ဦးစားပေးပါတယ်။',
+      ad: [['ဗီဒီယို', '20–30 စက္ကန့်'], ['ပုံစံ', 'ပြဿနာနဲ့ ဖြေရှင်းနည်း'], ['ဘာသာ', 'ထိုင်း၊ English']], adText: 'မေးခွန်း တစ်ခုနဲ့ စပြီး အဖြေကို နောက်မှ ပေးပါ။', people: [['လုပ်နည်း ကြည့်တတ်သူ', 87], ['အလှအပ ကြည့်သူ', 59], ['အမြဲ ကျော်သူ', 7]], deliveryText: 'ကြာကြာ ကြည့်တတ်သူကို ဦးစားပေးပါတယ်။',
       outcome: { icon: 'play', label: '15-second views', count: 14000, per: 'Cost / view', what: 'ကြည့်မှု', next: "ဗီဒီယိုရဲ့ ဘယ်အပိုင်းရောက်ရင် လူတွေ ထွက်သွားလဲ ကြည့်ပြီး အဲဒီအပိုင်းကို ပြန်တည်းဖြတ်ပါ။" },
     }),
     adsScenario({
@@ -452,7 +452,7 @@ const guide = (want: string, icon: Scenario['icon'], to: number, steps: [name: s
 });
 
 const COMMON_ACCOUNT: [string, string, string, string, Body][] = [
-  ['လုံခြုံရေး', 'Settings → Security', 'Account ကို ကာကွယ်မယ်', 'ငွေပေးနည်း ချိတ်မှာမို့ 2-step verification ဖွင့်ပါ။ TikTok ဝန်ထမ်းဆိုပြီး ကုဒ် တောင်းရင် မပေးပါနဲ့။', checks('2-step verification', 'ဖုန်းနဲ့ အီးမေးလ် ချိတ်', 'Code မမျှဝေ')],
+  ['လုံခြုံရေး', 'Settings ထဲက Security', 'Account ကို ကာကွယ်မယ်', 'ငွေပေးနည်း ချိတ်မှာမို့ 2-step verification ဖွင့်ပါ။ TikTok ဝန်ထမ်းဆိုပြီး ကုဒ် တောင်းရင် မပေးပါနဲ့။', checks('2-step verification', 'ဖုန်းနဲ့ အီးမေးလ် ချိတ်', 'Code မမျှဝေ')],
 ];
 const account: Campaign = {
   name: 'TikTok account', heading: 'ပြင်ဆင်နည်း တဆင့်ချင်း', summary: "ကိုယ်သုံးမယ့်ပုံစံနဲ့ ကိုက်တဲ့အကောင့် ရွေးဖို့", picture: 'office', firstChoice: 2,
@@ -461,22 +461,22 @@ const account: Campaign = {
     guide('Business Account (ဆိုင်)', 'chat', 12, [
       ['ပြင်ဆင်မယ်', 'မစခင်', 'လိုအပ်တဲ့အချက်တွေကို အရင်ပြင်ဆင်မယ်', 'Promote သုံးဖို့ အသက် ၁၈ နှစ် ပြည့်ပြီးသား ဖြစ်ရပါမယ်။', checks('အသက် 18 ပြည့်ပြီး', 'ဆိုင်သုံး ဖုန်းနံပါတ်', 'ဆိုင် logo နဲ့ အမည်')],
       ['Account ဖွင့်မယ်', 'TikTok app', 'ဆိုင်သုံး အကောင့် သီးသန့် ဖွင့်မယ်', 'ကိုယ်ပိုင် အကောင့်နဲ့ မရောပါနဲ့။ ဆိုင်ဖုန်းနံပါတ်နဲ့ ဖွင့်မှ ဝန်ထမ်း ပြောင်းလည်း ပြဿနာ မရှိပါဘူး။', rows(['Username', 'ဆိုင်အမည်'], ['ဖုန်း', 'ဆိုင်သုံး နံပါတ်'], ['Bio', 'ဘာရောင်းလဲ၊ ပို့ခ'])],
-      ['အမျိုးအစား', 'Settings → Account', 'Business Account ကို ပြောင်းမယ်', 'Get leads (စာ၊ ဖုန်း၊ form) goal တွေအတွက် Business Account လိုပါတယ်။ နောက်မှ Personal ကို ပြန်ပြောင်းလို့လည်း ရပါတယ်။', options(1, 'Personal Account', 'Business Account')],
+      ['အမျိုးအစား', 'Settings ထဲက Account', 'Business Account ကို ပြောင်းမယ်', 'Get leads (စာ၊ ဖုန်း၊ form) goal တွေအတွက် Business Account လိုပါတယ်။ နောက်မှ Personal ကို ပြန်ပြောင်းလို့လည်း ရပါတယ်။', options(1, 'Personal Account', 'Business Account')],
       ...COMMON_ACCOUNT,
       ['အသံ', 'TikTok app', 'သီချင်း ကန့်သတ်ချက် သိထားမယ်', 'Business Account မှာ လူသိများတဲ့ သီချင်းအများစုကို အသုံးပြုခွင့် မရှိပါဘူး။ Commercial Music Library ထဲက အသံနဲ့ ကိုယ့်အသံကို သုံးပါ။', rows(['သုံးလို့ရ', 'Commercial sounds'], ['သုံးလို့ရ', 'ကိုယ့်အသံ'], ['မရ', 'နာမည်ကြီး သီချင်း'])],
-      ['စာလက်ခံမယ်', 'Settings → Privacy', 'လူတိုင်း စာပို့လို့ ရအောင် ဖွင့်မယ်', 'Direct messages ကို Everyone ထားမှ ဝယ်သူအသစ်က စာပို့လို့ ရပါတယ်။', rows(['Direct messages', 'Everyone'], ['ဖြေမယ့်သူ', 'တာဝန်ခွဲထား'], ['ဖြေချိန်', '9–21 နာရီ'])],
+      ['စာလက်ခံမယ်', 'Settings ထဲက Privacy', 'လူတိုင်း စာပို့လို့ ရအောင် ဖွင့်မယ်', 'Direct messages ကို Everyone ထားမှ ဝယ်သူအသစ်က စာပို့လို့ ရပါတယ်။', rows(['Direct messages', 'Everyone'], ['ဖြေမယ့်သူ', 'တာဝန်ခွဲထား'], ['ဖြေချိန်', '9–21 နာရီ'])],
       ['ငွေပေးနည်း', 'Promote', 'ဘာနဲ့ ပေးလို့ရလဲ ကြည့်မယ်', 'ပေါ်လာတဲ့ ငွေပေးနည်းက နိုင်ငံနဲ့ ဖုန်းအလိုက် ကွာပါတယ်။ Coins၊ Apple Pay၊ Google Pay က ၃၀% လောက် အပိုကြေး ပါနိုင်ပါတယ်။', rows(['ကတ်', 'ပေါ်ရင် ဒါသုံး'], ['Coins', 'အပိုကြေး ~30%'], ['Google Pay', 'အပိုကြေး ~30%'])],
       ['ဗီဒီယို တင်မယ်', 'TikTok app', 'ငွေမပေးခင် ဗီဒီယို ၁၀ ပုဒ်လောက် တင်မယ်', "ဘယ်လိုဗီဒီယိုမျိုးကို လူတွေကြိုက်လဲ သိပြီးမှ ငွေသုံးပါ။ ဗီဒီယိုမရှိသလောက်ဖြစ်နေတဲ့ အကောင့်ဆိုရင် လူတွေ ယုံဖို့ခက်နိုင်ပါတယ်။", checks('ပစ္စည်း ပြ 5 ပုဒ်', 'အသုံးပြုနည်း 3 ပုဒ်', 'ဝယ်သူ ပြော 2 ပုဒ်')],
-      ['Promote စစ်မယ်', 'ဗီဒီယို → ...', 'Promote ခလုတ် ရလား စမ်းမယ်', "ကိုယ့်ဗီဒီယိုမှာ ... → Promote ကို နှိပ်စမ်းပါ။ Pay မနှိပ်မချင်း ငွေမဖြတ်ပါဘူး။ ခလုတ်သုံးမရရင် နှိပ်ကြည့်ပြီး ဘာကြောင့်လဲ ဖတ်ပါ။", rows(['နှိပ်ရမှာ', '... → Promote'], ['ကြည့်ရမှာ', 'ရတဲ့ goal တွေ'], ['ငွေ', 'Pay မနှိပ်ရင် မဖြတ်'])],
+      ['Promote စစ်မယ်', 'ဗီဒီယိုရဲ့ (…) ခလုတ်', 'Promote ခလုတ် ရလား စမ်းမယ်', "ကိုယ့်ဗီဒီယိုမှာ (…) ကို နှိပ်ပြီး Promote ကို ရွေးကြည့်ပါ။ Pay မနှိပ်မချင်း ငွေမဖြတ်ပါဘူး။ ခလုတ်သုံးမရရင် နှိပ်ကြည့်ပြီး ဘာကြောင့်လဲ ဖတ်ပါ။", rows(['နှိပ်ရမှာ', '(…) နှိပ်ပြီး Promote'], ['ကြည့်ရမှာ', 'ရတဲ့ goal တွေ'], ['ငွေ', 'Pay မနှိပ်ရင် မဖြတ်'])],
       ['အသင့်ဖြစ်ပြီ', 'သင် စစ်ရမှာ', 'Promote စလို့ ရပြီ', "အကောင်းဆုံး ဗီဒီယို ၁ ပုဒ်ကို ဘတ်ဂျက် နည်းနည်းနဲ့ စမ်းပါ။ စာလာမေးသူ ရချင်ရင် Promote Leads ကို ဆက်ကြည့်ပါ။", checks('Business Account', 'ဗီဒီယို 10 ပုဒ်', 'Promote ပေါ်ပြီ')],
     ]),
     guide('Personal (creator)', 'person', 25, [
       ['ပြင်ဆင်မယ်', 'မစခင်', 'ဘာအကြောင်း တင်မလဲ ရွေးမယ်', 'ဆိုင်မရှိဘဲ follower နဲ့ ကြည့်သူ တိုးချင်သူအတွက်ပါ။ အကြောင်းအရာ တစ်ခုတည်းကို စွဲစွဲမြဲမြဲ တင်ပါ။', checks('အသက် 18 ပြည့်ပြီး', 'အကြောင်းအရာ 1 ခု', 'ဖုန်း ကင်မရာ')],
       ['Profile', 'TikTok app', 'Profile ကို ရှင်းအောင် လုပ်မယ်', '၃ စက္ကန့်အတွင်း ဘာ အကောင့် လဲ သိရပါစေ။', rows(['ပုံ', 'မျက်နှာ ရှင်းရှင်း'], ['Bio', 'စာကြောင်း 1 ကြောင်း'], ['Pin', 'အကောင်းဆုံး 3 ပုဒ်'])],
-      ['အမျိုးအစား', 'Settings → Account', 'Personal Account ထားမယ်', 'Creator ဆိုရင် Personal နဲ့ ထားလို့ ရပါတယ်။ ကြည့်သူ၊ follower၊ profile goal တွေ သုံးလို့ ရပေမဲ့ Get leads မရပါဘူး။', options(0, 'Personal Account', 'Business Account')],
+      ['အမျိုးအစား', 'Settings ထဲက Account', 'Personal Account ထားမယ်', 'Creator ဆိုရင် Personal နဲ့ ထားလို့ ရပါတယ်။ ကြည့်သူ၊ follower၊ profile goal တွေ သုံးလို့ ရပေမဲ့ Get leads မရပါဘူး။', options(0, 'Personal Account', 'Business Account')],
       ...COMMON_ACCOUNT,
       ['အသံ', 'TikTok app', 'Promote လုပ်မယ့် ဗီဒီယိုမှာ အသံ ဂရုစိုက်မယ်', 'သီချင်း များများ သုံးလို့ ရပေမဲ့ Promote လုပ်ချင်တဲ့ ဗီဒီယိုမှာ commercial sound ဒါမှမဟုတ် ကိုယ့်အသံ ဖြစ်ရပါမယ်။', rows(['ပုံမှန် post', 'သီချင်း သုံးလို့ရ'], ['Promote မယ့် post', 'Commercial sound'], ['အလုံခြုံဆုံး', 'ကိုယ့်အသံ'])],
-      ['Privacy', 'Settings → Privacy', 'Account ကို Public ထားမယ်', 'Private ဗီဒီယိုကို Promote လုပ်လို့ မရပါဘူး။', rows(['Account', 'Public'], ['ဗီဒီယို', 'Everyone'], ['Comment', 'ဖွင့်ထား'])],
+      ['Privacy', 'Settings ထဲက Privacy', 'Account ကို Public ထားမယ်', 'Private ဗီဒီယိုကို Promote လုပ်လို့ မရပါဘူး။', rows(['Account', 'Public'], ['ဗီဒီယို', 'Everyone'], ['Comment', 'ဖွင့်ထား'])],
       ['ငွေပေးနည်း', 'Promote', 'ဘာနဲ့ ပေးလို့ရလဲ ကြည့်မယ်', 'ပေါ်လာတဲ့ ငွေပေးနည်းက နိုင်ငံနဲ့ ဖုန်းအလိုက် ကွာပါတယ်။ Pay မနှိပ်ခင် အပိုကြေးကို ကြည့်ပါ။', rows(['ကတ်', 'ပေါ်ရင် ဒါသုံး'], ['Coins', 'အပိုကြေး ~30%'], ['Google Pay', 'အပိုကြေး ~30%'])],
       ['ဗီဒီယို တင်မယ်', 'TikTok app', 'ပုံစံ ၃ မျိုး စမ်းတင်မယ်', 'တစ်ပတ်မှာ ၃ ပုဒ်လောက် တင်ပြီး ဘယ်ပုံစံ ကြည့်သူ များလဲ မှတ်ပါ။', checks('ပုံစံ 3 မျိုး', 'တစ်ပတ် 3 ပုဒ်', '2 ပတ် ဆက်တိုက်')],
       ['ရလဒ် ယှဉ်မယ်', 'TikTok Studio', 'အကောင်းဆုံး ဗီဒီယို ရှာမယ်', 'TikTok Studio မှာ ကြည့်ချိန်၊ follow လုပ်သူကို ယှဉ်ပါ။ ရလဒ်အကောင်းဆုံး ဗီဒီယို ၁ ပုဒ်ကို ရွေးပြီး Promote လုပ်ပါ။', rows(['ကြည့်ရမှာ', 'Average watch time'], ['တွဲကြည့်', 'New followers'], ['ရွေးရမှာ', 'အကောင်းဆုံး 1 ပုဒ်'])],
@@ -550,12 +550,12 @@ const spark: Campaign = {
       ['Account ချိတ်မယ်', 'Business Center', 'TikTok account ချိတ်မယ်', 'ကိုယ့် TikTok account ကို Business Center မှာ ချိတ်ရင် ပို့စ် တိုင်းကို ကုဒ် မလိုဘဲ သုံးလို့ ရပါတယ်။', rows(['Account', 'ဆိုင် TikTok'], ['ခွင့်', 'ကြော်ငြာ ပြခွင့်'], ['Code', 'မလို'])],
       ['Post ယူပုံ', 'Ads Manager', 'Post ကို ဘယ်ကနေ ယူမလဲ', 'ချိတ်ပြီးသား အကောင့်ထဲက ရွေးပါတယ်။', options(0, 'ချိတ်ထားတဲ့ account', 'Creator ရဲ့ video code', 'Creative library ကနေ တင်')],
       ['Campaign လုပ်မယ်', 'Ads Manager', 'Objective နဲ့ ad group လုပ်မယ်', 'ပုံမှန် campaign လိုပဲ objective၊ targeting၊ ဘတ်ဂျက် ထည့်ပါတယ်။', rows(['Objective', 'Sales'], ['Campaign type', 'Manual'], ['Budget', '$30 / ရက်'])],
-      ['Post ထည့်မယ်', 'Ad', 'TikTok posts ထဲက ရွေးမယ်', '+ Add videos or images နှိပ်ပြီး TikTok posts tab ထဲက ပို့စ်ကို ရွေးပါ။ ပြီးရင် Confirm နှိပ်ပါ။', rows(['1', '+ Add videos or images'], ['2', 'TikTok posts tab'], ['3', 'Confirm'])],
+      ['Post ထည့်မယ်', 'Ad', 'TikTok posts ထဲက ရွေးမယ်', 'Add videos or images နှိပ်ပြီး TikTok posts tab ထဲက ပို့စ်ကို ရွေးပါ။ ပြီးရင် Confirm နှိပ်ပါ။', rows(['1', 'Add videos or images'], ['2', 'TikTok posts tab'], ['3', 'Confirm'])],
       ...SPARK_TAIL(['Post က Public', 'Link မှန်', 'Caption မှန်'], [['Like၊ comment', 'Post မှာ ကျန်'], ['Follow', 'လုပ်လို့ ရ'], ['Profile', 'ဝင်ကြည့်လို့ ရ']]),
     ]),
     guide('Creator ရဲ့ post', 'heart', 920, [
       ['သဘောတူမယ်', 'မစခင်', 'Creator နဲ့ စာနဲ့ သဘောတူမယ်', 'ဘယ်နှရက် သုံးမလဲ၊ ဘယ်လောက် ပေးမလဲ၊ ဘယ်နိုင်ငံမှာ ပြမလဲ ကြိုပြောပါ။', rows(['ကာလ', '30 ရက်'], ['ကြေး', 'သဘောတူထား'], ['နိုင်ငံ', 'Thailand'])],
-      ['Code ထုတ်မယ်', 'Creator ရဲ့ app', 'Creator က video code ထုတ်ပေးမယ်', 'Creator က ဗီဒီယို → ... → Ad settings → Generate ကို နှိပ်ပါတယ်။ ခွင့်ပြုရက် ရွေးပြီး ကုဒ်ကို ပို့ပေးပါတယ်။ Password မလိုပါဘူး။', rows(['1', '... → Ad settings'], ['2', 'ခွင့်ပြုရက် ရွေး'], ['3', 'Generate → Copy'])],
+      ['Code ထုတ်မယ်', 'Creator ရဲ့ app', 'Creator က video code ထုတ်ပေးမယ်', 'Creator က ဗီဒီယိုမှာ (…) ကို နှိပ်ပြီး Ad settings ကို ဖွင့်ပါတယ်။ ပြီးရင် Generate ကို နှိပ်ပါတယ်။ ခွင့်ပြုရက် ရွေးပြီး ကုဒ်ကို ပို့ပေးပါတယ်။ Password မလိုပါဘူး။', rows(['1', '(…) နှိပ်ပြီး Ad settings'], ['2', 'ခွင့်ပြုရက် ရွေး'], ['3', 'Generate ပြီး Copy'])],
       ['Post ယူပုံ', 'Ads Manager', 'Post ကို ဘယ်ကနေ ယူမလဲ', 'Creator ပေးတဲ့ ကုဒ်နဲ့ ယူပါတယ်။', options(1, 'ချိတ်ထားတဲ့ account', 'Creator ရဲ့ video code', 'Creative library ကနေ တင်')],
       ['Campaign လုပ်မယ်', 'Ads Manager', 'Objective နဲ့ ad group လုပ်မယ်', 'Creator ရဲ့ ပရိသတ်နဲ့ ကိုက်တဲ့ နေရာနဲ့ အသက်ကို ရွေးပါ။', rows(['Objective', 'Sales'], ['Campaign type', 'Manual'], ['Budget', '$30 / ရက်'])],
       ['Code ထည့်မယ်', 'Ad', 'Add post မှာ ကုဒ် ထည့်မယ်', 'TikTok posts tab ထဲက Add post ကို နှိပ်ပြီး ကုဒ် ထည့်ပါ။ တစ်ခါမှာ ကုဒ် ၂၀ အထိ ရပါတယ်။', rows(['1', 'TikTok posts tab'], ['2', 'Add post'], ['3', 'Video code ထည့်'])],
@@ -596,7 +596,7 @@ const pixel: Campaign = {
   scenarios: [
     pixelGuide('Shopify လို platform', { prep: ['Ads Manager account', 'Shopify admin', 'Website link'], prepText: 'Platform သုံးရင် ကုဒ် မရေးဘဲ ချိတ်လို့ ရပါတယ်။', method: 0, methodText: 'Shopify၊ Google Tag Manager လို platform တွေအတွက် Partner setup ကို ရွေးပါတယ်။', install: rows(['Platform', 'Shopify'], ['ထည့်ရမှာ', 'TikTok app'], ['Code', 'မလို']), installText: 'Shopify မှာ TikTok app ထည့်ပြီး ကိုယ့် ကြော်ငြာအကောင့်နဲ့ pixel ကို ရွေးပါ။ Code ထပ်မထည့်ပါနဲ့၊ ၂ ခါ ရေတွက်သွားပါမယ်။', events: checks('ပစ္စည်း ကြည့်တာ', 'Cart ထည့်တာ', 'ဝယ်တာ'), eventsText: 'Platform က အဓိက event တွေကို အလိုအလျောက် ပို့ပေးတတ်ပါတယ်။ ၃ ခုလုံး ပါလား စစ်ပါ။', settings: rows(['Value', 'Order အတိုင်း'], ['Currency', 'ဆိုင် ငွေကြေး'], ['Privacy policy', 'ရေးထား']), settingsText: 'Order တန်ဖိုး ပါမှ ROAS တွက်လို့ ရပါတယ်။ ကြည့်သူရဲ့ အချက်အလက် စုတာကို privacy policy မှာ ရေးပါ။' }),
     pixelGuide('Code ကိုယ်တိုင် ထည့်မယ်', { prep: ['Ads Manager account', 'Website code ပြင်ခွင့်', 'Website link'], prepText: 'ကိုယ်တိုင် ရေးထားတဲ့ ဝက်ဘ်ဆိုက် အတွက်ပါ။ Code ပြင်နိုင်သူ လိုပါတယ်။', method: 1, methodText: 'ကိုယ်တိုင် ရေးထားတဲ့ ဝက်ဘ်ဆိုက် မို့ Manual setup ကို ရွေးပါတယ်။', install: rows(['ထည့်ရမှာ', 'Base code'], ['နေရာ', '<head> ထဲ'], ['စာမျက်နှာ', 'အကုန်လုံး']), installText: 'Base code ကို copy လုပ်ပြီး စာမျက်နှာတိုင်းရဲ့ <head> ထဲ ထည့်ပါ။ တစ်ခါပဲ ထည့်ပါ။', events: rows(['နည်း', 'Event Builder'], ['Code', 'မရေးလည်း ရ'], ['အရေးကြီးဆုံး', 'ဝယ်ပြီးတဲ့ event']), eventsText: 'Event Builder နဲ့ ဝက်ဘ်ဆိုက် ပေါ်က ခလုတ်ကို နှိပ်ပြပြီး event သတ်မှတ်လို့ ရပါတယ်။ တန်ဖိုး ပြောင်းလဲရင် ကုဒ်နဲ့ ရေးပါ။', settings: rows(['Value', 'Order ပမာဏ'], ['Currency', 'THB'], ['Privacy policy', 'ရေးထား']), settingsText: 'Order ပမာဏကို အတိအကျ ပို့ပါ။ ပုံသေ ဂဏန်း မထည့်ပါနဲ့။ ခွင့်ပြုချက် လိုတဲ့ နိုင်ငံမှာ ခွင့်ပြုပြီးမှ pixel ဖွင့်ပါ။' }),
-    pixelGuide('Pixel + Events API', { prep: ['Ads Manager account', 'Developer', 'Server ဝင်ခွင့်'], prepText: 'Browser က pixel ကို ပိတ်ထားရင် အော်ဒါ တချို့ ပျောက်ပါတယ်။ Server ကနေပါ ပို့ရင် ပိုပြည့်စုံလို့ TikTok က ၂ ခုလုံး တွဲသုံးဖို့ အကြံပြုပါတယ်။', method: 1, methodText: 'Developer နဲ့ လုပ်မှာမို့ Manual setup ကို ရွေးပါတယ်။ Platform တချို့မှာ Partner setup ကလည်း ၂ ခုလုံး လုပ်ပေးပါတယ်။', install: rows(['Website', 'Pixel base code'], ['Server', 'Events API'], ['Access token', 'လျှို့ဝှက် ထား']), installText: 'Access token ကို server မှာပဲ သိမ်းပါ။ Website code ထဲ ဒါမှမဟုတ် chat ထဲ မထည့်ပါနဲ့။', events: rows(['event', '၂ ဖက် တူ'], ['event_id', '၂ ဖက် တူ'], ['ရေတွက်ပုံ', 'Order 1 ခု = 1 ခါ']), eventsText: 'Order တစ်ခုကို pixel နဲ့ server ၂ နေရာက ပို့လို့ event_id တူအောင် ထားပါ။ ဒါမှ TikTok က တစ်ခါပဲ ရေတွက်ပါတယ်။', settings: rows(['Value', 'Order ပမာဏ'], ['ဖုန်း၊ email', 'Hash လုပ်ပြီးမှ'], ['ခွင့်ပြုချက်', 'အရင် ယူ']), settingsText: 'ဖုန်းနံပါတ်၊ အီးမေးလ်ကို hash လုပ်ပြီးမှ ပို့ပါ။ ဝယ်သူရဲ့ ခွင့်ပြုချက်ကို အရင် ယူပါ။' }),
+    pixelGuide('Pixel နဲ့ Events API', { prep: ['Ads Manager account', 'Developer', 'Server ဝင်ခွင့်'], prepText: 'Browser က pixel ကို ပိတ်ထားရင် အော်ဒါ တချို့ ပျောက်ပါတယ်။ Server ကနေပါ ပို့ရင် ပိုပြည့်စုံလို့ TikTok က ၂ ခုလုံး တွဲသုံးဖို့ အကြံပြုပါတယ်။', method: 1, methodText: 'Developer နဲ့ လုပ်မှာမို့ Manual setup ကို ရွေးပါတယ်။ Platform တချို့မှာ Partner setup ကလည်း ၂ ခုလုံး လုပ်ပေးပါတယ်။', install: rows(['Website', 'Pixel base code'], ['Server', 'Events API'], ['Access token', 'လျှို့ဝှက် ထား']), installText: 'Access token ကို server မှာပဲ သိမ်းပါ။ Website code ထဲ ဒါမှမဟုတ် chat ထဲ မထည့်ပါနဲ့။', events: rows(['event', '၂ ဖက် တူ'], ['event_id', '၂ ဖက် တူ'], ['ရေတွက်ပုံ', 'Order 1 ခုကို 1 ခါ']), eventsText: 'Order တစ်ခုကို pixel နဲ့ server ၂ နေရာက ပို့လို့ event_id တူအောင် ထားပါ။ ဒါမှ TikTok က တစ်ခါပဲ ရေတွက်ပါတယ်။', settings: rows(['Value', 'Order ပမာဏ'], ['ဖုန်း၊ email', 'Hash လုပ်ပြီးမှ'], ['ခွင့်ပြုချက်', 'အရင် ယူ']), settingsText: 'ဖုန်းနံပါတ်၊ အီးမေးလ်ကို hash လုပ်ပြီးမှ ပို့ပါ။ ဝယ်သူရဲ့ ခွင့်ပြုချက်ကို အရင် ယူပါ။' }),
   ],
   fixTitle: 'အခက်အခဲ ကြုံရင်', fixNote: 'မြန်မာမှာ Ads Manager မရသေးလို့ ဒါက တခြားနိုင်ငံမှာ ရောင်းသူအတွက်ပါ။',
   fixes: [

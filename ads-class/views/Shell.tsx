@@ -8,6 +8,7 @@ import type { Lang } from '@/lib/lang';
 import { pick, unmarked } from '@/lib/shan';
 import { SITE, site } from '@/lib/site';
 import '@/app/globals.css';
+import '@/app/shan.css';
 
 const TEXT = {
   my: { skip: 'အကြောင်းအရာဆီ သွားမယ်' },
@@ -31,7 +32,6 @@ export function Shell({ lang, children }: { lang: Lang; children: ReactNode }) {
           <SiteNav platforms={site(lang).platforms.map((p) => p.id)} />
           <LangSwitch />
         </header>
-        {lang === 'shn' && <p className="shn-draft" lang="my">စမ်းသပ်မူကြမ်း — ဒီစာမျက်နှာရဲ့ Shan ဘာသာပြန်ကို ဘာသာတတ်သူ မစစ်ရသေးပါ။</p>}
         <main id="main">{children}</main>
       </body>
     </html>

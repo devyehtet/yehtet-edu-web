@@ -7,6 +7,7 @@ import { MarketingCards } from '@/components/marketing/MarketingCards';
 import { CampaignFlow } from '@/components/CampaignFlow';
 import { GoalChat } from '@/components/GoalChat';
 import { Phone } from '@/components/Phone';
+import { Cover, Logo } from '@/components/covers';
 import { Picture } from '@/components/pictures';
 import { PlatformCount, StartButton, TopicBadge } from '@/components/Progress';
 import { Words } from '@/components/Words';
@@ -19,7 +20,7 @@ import '@/app/home.css';
 import '@/components/FunnelPlanner.css';
 
 /** Drawings circling the phone. */
-const orbit = ['shirt', 'travel', 'bakery', 'cart', 'class', 'phone', 'bid'] as const;
+const orbit = ['facebook', 'google', 'tiktok', 'instagram', 'google-ads', 'youtube', 'messenger'] as const;
 const at = (i: number) => ({ '--i': i }) as CSSProperties;
 
 /** What a student wants, and the lesson (with its example) that teaches it. Wording is in TEXT, in the same order. */
@@ -86,7 +87,7 @@ export function Home({ lang }: { lang: Lang }) {
     const picks = campaign.scenarios[example - 1].steps.flatMap(({ name, body }): [string, string][] =>
       body.kind === 'options' && !body.items[body.picked].endsWith('budget') ? [[name, body.items[body.picked]]] : []);
     const replies = picks.map(([step, value], n) => <Fragment key={step}>{t.reply(n, step, <mark>{value}</mark>)}</Fragment>);
-    return { want: t.goals[i], name: lessonNames[lessonKey(platform, topic, example)], href: lessonPath(platform, topic, example), picture: <Picture name={campaign.picture} />, replies };
+    return { want: t.goals[i], name: lessonNames[lessonKey(platform, topic, example)], href: lessonPath(platform, topic, example), picture: <Cover platform={platform} topic={topic} />, replies };
   });
   return (
     <div className="home">
@@ -98,7 +99,7 @@ export function Home({ lang }: { lang: Lang }) {
         </div>
         <div className="hero-show">
           <div className="orbit" aria-hidden="true">
-            {orbit.map((name, i) => <span key={name} style={at(i)}><i><Picture name={name} /></i></span>)}
+            {orbit.map((name, i) => <span key={name} style={at(i)}><i><Logo name={name} /></i></span>)}
           </div>
           <Tilt>
             <Phone>
@@ -116,14 +117,14 @@ export function Home({ lang }: { lang: Lang }) {
         <div>{[0, 1].map((n) => <p key={n}>{meta.guide.topics.sales.scenarios[0].steps.map((x) => <span key={x.name}>{x.name}</span>)}</p>)}</div>
       </div>
 
-      <GoalChat goals={wants} teacher={<Picture name="class" />} title={t.want} text={t.wantText} open={t.open} all={<Link href={`${base(lang)}/platforms`}>{t.all} →</Link>} />
+      <GoalChat goals={wants} teacher={<Picture name="class" />} title={t.want} text={t.wantText} open={t.open} all={<Link href={`${base(lang)}/platforms`}>{t.all}</Link>} />
 
       <section className="planner-entry" aria-labelledby="planner-title">
         <div>
           <h2 id="planner-title">{say(lang, 'Client က လိုချင်တာပဲ ပြောထားလား', 'A client gave you a goal, but no plan?')}</h2>
-          <p>{say(lang, 'Client လိုချင်တာကို ရေးထည့်ပြီး ဘယ် Objective သုံးသင့်လဲ၊ ဘယ်သူတွေကို ဘာကြော်ငြာပြမလဲ၊ ရလာတဲ့ရလဒ်ကို ဘယ်လိုကြည့်မလဲဆိုတာ အကြံပြုချက် ယူနိုင်ပါတယ်။', 'Choose an objective from the brief, then plan the TOFU → MOFU → BOFU journey, creative and success metrics.')}</p>
+          <p>{say(lang, 'Client လိုချင်တာကို ရေးထည့်ပြီး ဘယ် Objective သုံးသင့်လဲ၊ ဘယ်သူတွေကို ဘာကြော်ငြာပြမလဲ၊ ရလာတဲ့ရလဒ်ကို ဘယ်လိုကြည့်မလဲဆိုတာ အကြံပြုချက် ယူနိုင်ပါတယ်။', 'Choose an objective from the brief, then plan the TOFU, MOFU and BOFU journey, creative and success metrics.')}</p>
         </div>
-        <Link href={`${base(lang)}/planner/`}>{say(lang, 'Client အတွက် အစီအစဉ်ဆွဲမယ်', 'Plan a client funnel')} →</Link>
+        <Link href={`${base(lang)}/planner/`}>{say(lang, 'Client အတွက် အစီအစဉ်ဆွဲမယ်', 'Plan a client funnel')}</Link>
       </section>
 
       <WorkshopEntry lang={lang} />
@@ -136,7 +137,7 @@ export function Home({ lang }: { lang: Lang }) {
             return (
               <li key={topic}>
                 <Link href={lessonPath(platform, topic, example)}>
-                  <Picture name={p.guide.topics[topic].picture} />
+                  <Cover platform={platform} topic={topic} />
                   <i>{digits(i + 1, lang)}</i>
                   <div><b>{shortName(p, topic)} <TopicBadge platform={platform} topic={topic} /></b><p>{why}</p></div>
                 </Link>
@@ -144,7 +145,7 @@ export function Home({ lang }: { lang: Lang }) {
             );
           })}
         </ol>
-        <p className="more"><Link href={`${base(lang)}/course`}>{t.courseAll} →</Link></p>
+        <p className="more"><Link href={`${base(lang)}/course`}>{t.courseAll}</Link></p>
       </section>
 
       <section aria-labelledby="where">
@@ -156,14 +157,14 @@ export function Home({ lang }: { lang: Lang }) {
                 <b>{p.name}</b>
                 <p>{p.suits}</p>
                 <p><strong>{t.myanmar}</strong> {p.myanmar}</p>
-                <span><PlatformCount platform={p.id} topics={topicOrder(p)} /> →</span>
+                <span><PlatformCount platform={p.id} topics={topicOrder(p)} /></span>
               </Link>
             </li>
           ))}
         </ul>
       </section>
 
-      <Budget more={<Link href={lessonPath('meta', 'bidding')}>{t.bidding} →</Link>} />
+      <Budget more={<Link href={lessonPath('meta', 'bidding')}>{t.bidding}</Link>} />
 
       <section className="ready" aria-labelledby="ready">
         <h2 id="ready">{t.ready}</h2>
@@ -171,7 +172,7 @@ export function Home({ lang }: { lang: Lang }) {
           {t.needs.map(([q, a], i) => (
             <div key={q}>
               <dt className="me"><Words>{q}</Words></dt>
-              <dd className="you">{a}{i === 2 && <Link href={`${base(lang)}/practice`}>{t.how} →</Link>}</dd>
+              <dd className="you">{a}{i === 2 && <Link href={`${base(lang)}/practice`}>{t.how}</Link>}</dd>
             </div>
           ))}
         </dl>

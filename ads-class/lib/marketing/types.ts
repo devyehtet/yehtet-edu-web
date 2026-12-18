@@ -1,7 +1,7 @@
 import type { Written } from '../lang';
 export type LocalText = Record<Written, string>;
 export const copy = (my: string, en: string): LocalText => ({ my, en });
-export type TrackId = 'funnel' | 'content' | 'seo';
+export type TrackId = 'funnel' | 'content' | 'seo' | 'media';
 export interface MarketingLesson {
   id: string; title: LocalText; intro: LocalText; steps: LocalText[]; example: LocalText; task: LocalText;
 }

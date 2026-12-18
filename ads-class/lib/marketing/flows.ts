@@ -78,8 +78,8 @@ const FLOWS: Record<TrackId, Flow> = {
       ],
     },
     fixes: [
-      fix(['လူသိများပေမဲ့ စာမမေးဘူး', 'TOFU → MOFU', 'အလုပ်နမူနာ၊ ဈေးတွက်ပုံနဲ့ မေးလေ့ရှိတဲ့အဖြေတွေ ထည့်ပါ။'], ['People see it but nobody asks', 'TOFU → MOFU', 'Add examples, pricing details and answers to common questions.']),
-      fix(['စာမေးပေမဲ့ မဝယ်ဘူး', 'MOFU → BOFU', 'ဈေး၊ ပို့ခ၊ အချိန်ထဲက ဘာကြောင့်လဲ စုမှတ်ပြီး အများဆုံးတစ်ခုကို အရင်ပြင်ပါ။'], ['People ask but do not buy', 'MOFU → BOFU', 'Record the reasons, such as price, delivery or time, and fix the most common one first.']),
+      fix(['လူသိများပေမဲ့ စာမမေးဘူး', 'TOFU ကနေ MOFU', 'အလုပ်နမူနာ၊ ဈေးတွက်ပုံနဲ့ မေးလေ့ရှိတဲ့အဖြေတွေ ထည့်ပါ။'], ['People see it but nobody asks', 'TOFU to MOFU', 'Add examples, pricing details and answers to common questions.']),
+      fix(['စာမေးပေမဲ့ မဝယ်ဘူး', 'MOFU ကနေ BOFU', 'ဈေး၊ ပို့ခ၊ အချိန်ထဲက ဘာကြောင့်လဲ စုမှတ်ပြီး အများဆုံးတစ်ခုကို အရင်ပြင်ပါ။'], ['People ask but do not buy', 'MOFU to BOFU', 'Record the reasons, such as price, delivery or time, and fix the most common one first.']),
       fix(['ဝယ်ပြီး ပြန်မလာဘူး', 'ဝယ်ပြီးနောက် ကူညီမှု', 'သုံးနည်း၊ လဲလှယ်နည်း ရှင်းပြပြီး ခွင့်ပြုထားသူကိုပဲ ဆက်ဆက်သွယ်ပါ။'], ['Buyers do not come back', 'Support after the sale', 'Explain care and exchanges, and follow up only with people who agreed to it.']),
     ],
   },
@@ -183,6 +183,56 @@ const FLOWS: Record<TrackId, Flow> = {
       fix(['ဝင်ပေမဲ့ မဆက်သွယ်ဘူး', 'အဓိကအဖြေနဲ့ CTA', 'ဈေးတွက်ပုံ၊ မြို့နယ်နဲ့ ဖုန်းခလုတ်ကို အပေါ်ပိုင်းမှာ ထားပါ။'], ['Visits but no enquiries', 'Main answer and CTA', 'Move pricing, area and the call button near the top.']),
     ],
   },
+  media: {
+    name: 'Media Plan', picture: 'channels', icon: 'check',
+    steps: [
+      s('ရည်မှန်းချက်', 'Goal', ['မစခင်', 'Before you start'], 'Plan', 'cart'),
+      s('Audience', 'Audience', ['ဝယ်မယ့်သူ', 'The buyer'], 'Plan', 'message'),
+      s('KPI', 'KPI', ['တိုင်းမယ့်ဂဏန်း', 'What to measure'], 'Plan', 'pixel', ['KPI ဆိုတာ အစီအစဉ် အောင်မြင်လား သိဖို့ ကြည့်မယ့် အဓိကဂဏန်းပါ။', 'A KPI is the main number that shows whether the plan worked.']),
+      s('Channel', 'Channels', ['ပြမယ့်နေရာ', 'Where ads run'], 'Plan', 'channels'),
+      s('ဘတ်ဂျက်', 'Budget', ['Channel အလိုက်', 'By channel'], 'Plan', 'bid'),
+      s('အချိန်ဇယား', 'Timing', ['Flighting', 'Flighting'], 'Plan', 'promote', ['Flighting ဆိုတာ ဘယ်အချိန်မှာ ဘတ်ဂျက် ပိုသုံးမလဲ၊ လျှော့သုံးမလဲ စီစဉ်တာပါ။', 'Flighting is planning when to spend more and when to spend less.']),
+      s('Tracking', 'Tracking', ['မစခင်', 'Before launch'], 'Check', 'office', ['UTM ဆိုတာ ဘယ်ကြော်ငြာကနေ ဝင်လာလဲ သိအောင် လင့်ခ်နောက်မှာ ထည့်တဲ့ စာသားပါ။', 'UTM tags are words added to a link so you can tell which ad brought the visit.']),
+      s('ရလဒ်ကြည့်မယ်', 'Review', ['အပတ်တိုင်း', 'Every week'], 'Measure', 'versus'),
+    ],
+    cards: {
+      opening: [
+        O(0, 'ဆိုင်ကို လာဖို့;Online ရောင်းဖို့;Follower တိုးဖို့', 'Visit the shop;Sell online;Get followers'),
+        R('နေရာ=ဆိုင်နား 3 km;အသက်=18–35;စိတ်ဝင်စားမှု=ကော်ဖီ၊ မုန့်', 'Area=3 km around;Age=18–35;Interests=Coffee, snacks'),
+        R('အဓိက=ဆိုင်လာသူ;ကြော်ငြာ=Reach;စစ်နည်း=ကူပွန်ပြသူ', 'Main=Shop visits;In the ads=Reach;Check by=Coupons shown'),
+        C('Facebook / Instagram;TikTok;Google Maps', 'Facebook / Instagram;TikTok;Google Maps'),
+        R('စုစုပေါင်း=$300 / 30 ရက်;Meta=$180 (60%);TikTok=$120 (40%)', 'Total=$300 / 30 days;Meta=$180 (60%);TikTok=$120 (40%)'),
+        R('ဖွင့်ပွဲမတိုင်ခင်=ပိုသုံး;ဖွင့်ပွဲပတ်=အများဆုံး;ကျန်တဲ့ရက်=ပုံမှန်', 'Before opening=Spend more;Opening week=Spend most;After=Steady'),
+        C('ကူပွန်ကုဒ် ခွဲထား;Maps လမ်းညွှန် စစ်;ဆိုင်မှာ မေးမှတ်', 'Separate coupon codes;Check Maps directions;Ask in the shop'),
+        R('Reach=24,000;ကူပွန်သုံးသူ=180;တစ်ယောက်=$1.67', 'Reach=24,000;Coupons used=180;Cost each=$1.67'),
+      ],
+      course: [
+        O(1, 'Follower တိုးဖို့;စာရင်းပေးသူ ရဖို့;ဗီဒီယို ကြည့်ဖို့', 'Get followers;Get sign-ups;Get video views'),
+        R('နေရာ=မြန်မာနိုင်ငံ;အသက်=20–40;လိုအပ်ချက်=အလုပ်အတွက် Skill', 'Location=Myanmar;Age=20–40;Need=Skills for work'),
+        R('အဓိက=စာရင်းပေးသူ;ပစ်မှတ်=Lead 100;Lead တစ်ခု=$5 အောက်', 'Main=Sign-ups;Target=100 leads;Cost per lead=Under $5'),
+        C('Meta Lead form;Google Search;YouTube', 'Meta lead form;Google Search;YouTube'),
+        R('Meta=$300 (60%);Google=$150 (30%);စမ်းသပ်=$50 (10%)', 'Meta=$300 (60%);Google=$150 (30%);Test=$50 (10%)'),
+        R('ပတ် 1 ကနေ 3=ပုံမှန်;ပတ် 4=ပိတ်ရက် ပြော;တစ်ရက်=$18 ခန့်', 'Weeks 1 to 3=Steady;Week 4=Closing date;Per day=About $18'),
+        C('လင့်ခ်တိုင်း UTM;Lead form ချိတ်ပြီး;စမ်းဖြည့်ကြည့်', 'UTM on every link;Lead form connected;Test the form'),
+        R('Lead=112;Lead တစ်ခု=$4.46;စာရင်းသွင်းသူ=21', 'Leads=112;Cost per lead=$4.46;Enrolled=21'),
+      ],
+      sale: [
+        O(2, 'Like ရဖို့;Page ကြည့်ဖို့;အော်ဒါ ရဖို့', 'Get likes;Get page visits;Get orders'),
+        R('ဝယ်ဖူးသူ=Retargeting;လူအသစ်=Lookalike;အသက်=18–30', 'Past buyers=Retargeting;New people=Lookalike;Age=18–30'),
+        R('အဓိက=အော်ဒါ;အော်ဒါ တစ်ခု=$6 အောက်;ROAS=3 ဆ', 'Main=Orders;Cost per order=Under $6;ROAS=3x'),
+        C('Meta Sales;TikTok ဗီဒီယို;ဝယ်ဖူးသူကို Message', 'Meta sales;TikTok video;Message past buyers'),
+        R('Meta=$360 (60%);TikTok=$180 (30%);Retargeting=$60 (10%)', 'Meta=$360 (60%);TikTok=$180 (30%);Retargeting=$60 (10%)'),
+        R('ပတ် 1=ပစ္စည်း မိတ်ဆက်;ပတ် 2=အများဆုံး သုံး;ပတ် 3=နောက်ဆုံးရက် ပြော', 'Week 1=Show the range;Week 2=Spend the most;Week 3=Last order date'),
+        C('Pixel Purchase မှတ်;Stock နဲ့ ဈေး မှန်;အော်ဒါ မှတ်တမ်း', 'Pixel records purchases;Stock and prices right;Order log ready'),
+        R('အော်ဒါ=118;အော်ဒါ တစ်ခု=$5.08;ROAS=3.9 ဆ', 'Orders=118;Cost per order=$5.08;ROAS=3.9x'),
+      ],
+    },
+    fixes: [
+      fix(['ဘတ်ဂျက် စောစောကုန်သွားတယ်', 'Pacing', 'တစ်ရက်ဘတ်ဂျက် ထားပြီး ဘယ်လောက်သုံးပြီးလဲ အပတ်တိုင်း စစ်ပါ။'], ['The budget ran out early', 'Pacing', 'Use a daily budget and check spend against the plan every week.']),
+      fix(['လူမြင်ပေမဲ့ မဝယ်ဘူး', 'Funnel အဆင့်', 'မသိသေးတဲ့သူကိုပဲ ရောင်းမနေဘဲ ကြည့်ဖူးသူကို ပြန်ပြတဲ့ Retargeting ထည့်ပါ။'], ['Many see it, few buy', 'Funnel stage', 'Add retargeting for people who already watched, instead of selling to strangers only.']),
+      fix(['Channel တစ်ခုက ဈေးကြီးနေတယ်', 'ရလဒ်တစ်ခုရဲ့ ကုန်ကျငွေ', 'ဘတ်ဂျက် 10–20% ကို ရလဒ်ကောင်းတဲ့ Channel ဆီ ရွှေ့ပါ။ တစ်ခါတည်း အကုန်မရွှေ့ပါနဲ့။'], ['One channel costs too much', 'Cost per result', 'Move 10–20% of its budget to the better channel. Do not move it all at once.']),
+    ],
+  },
 };
 
 /**
@@ -196,7 +246,7 @@ export function marketingFlow(track: TrackId, lang: Lang, own?: OwnBusiness): Ca
     return { name: pick(st.name, lang), level: pick(st.level, lang), status: st.status, picture: st.picture, title: pick(data.steps[i].title, lang), body, text: [(st.term && pick(st.term, lang)), text].filter(Boolean).join(' ') };
   };
   const more = track !== 'funnel' ? [] : [...industries.map(x => industryStory(x, lang)), ...(own ? [ownStory(own, lang)] : [])];
-  const question = track !== 'funnel' ? pick(data.intro, lang) : say(lang, 'ကိုယ့်လုပ်ငန်းနဲ့ တူတာကို ရွေးပါ။ စာရင်းထဲမပါရင် “+ ကိုယ့်လုပ်ငန်း ထည့်မယ်” ကို နှိပ်ပါ။', 'Choose the business closest to yours. If it is not listed, press “+ My own business”.');
+  const question = track !== 'funnel' ? pick(data.intro, lang) : say(lang, 'ကိုယ့်လုပ်ငန်းနဲ့ တူတာကို ရွေးပါ။ စာရင်းထဲမပါရင် “ကိုယ့်လုပ်ငန်း ထည့်မယ်” ကို နှိပ်ပါ။', 'Choose the business closest to yours. If it is not listed, press “My own business”.');
   return {
     name: flow.name, summary: pick(data.intro, lang), question, picture: flow.picture, firstChoice: 0,
     fixes: flow.fixes.map(f => pick(f, lang)),

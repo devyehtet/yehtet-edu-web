@@ -338,7 +338,7 @@ export function CampaignFlow({ campaign: content, lang = 'my', scenario: first =
           </>
         )}
 
-        <svg className="cf-stage" viewBox={`0 0 ${L.width} ${L.height}`} role="img" aria-label={steps.map((x) => x.name).join(' → ')}>
+        <svg className="cf-stage" viewBox={`0 0 ${L.width} ${L.height}`} role="img" aria-label={steps.map((x) => x.name).join(', ')}>
           <circle className="cf-ring" cx={L.cx} cy={L.cy} r={L.r} />
           {steps.map((s, i) => {
             const deg = (i + 0.5) * ARC;

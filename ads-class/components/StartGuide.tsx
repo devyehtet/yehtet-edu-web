@@ -46,7 +46,7 @@ export function StartGuide({ platform, questions, names }: StartGuideProps) {
 
   return (
     <section className="sg" aria-label={t.label}>
-      <p className="sg-top"><b>{t.top}</b>{given.length > 0 && <span>{given.join(' → ')}</span>}</p>
+      <p className="sg-top"><b>{t.top}</b>{given.length > 0 && <span>{given.join(' · ')}</span>}</p>
       <div className="sg-body" key={answers.join('-')}>
         {typeof at === 'string' ? (
           <>
@@ -69,7 +69,7 @@ export function StartGuide({ platform, questions, names }: StartGuideProps) {
       </div>
       {answers.length > 0 && (
         <div className="sg-back">
-          <button type="button" onClick={() => answer(answers.slice(0, -1))}>← {t.back}</button>
+          <button type="button" onClick={() => answer(answers.slice(0, -1))}>{t.back}</button>
           {answers.length > 1 && <button type="button" onClick={() => answer([])}>{t.restart}</button>}
         </div>
       )}

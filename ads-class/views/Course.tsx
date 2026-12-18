@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { PageHead } from '@/components/PageHead';
 import { WorkshopEntry } from '@/components/WorkshopEntry';
 import { MarketingCards } from '@/components/marketing/MarketingCards';
-import { Picture } from '@/components/pictures';
+import { Cover } from '@/components/covers';
 import { CourseButton, TopicBadge } from '@/components/Progress';
 import { base, digits } from '@/lib/lang';
 import type { Lang } from '@/lib/lang';
@@ -33,7 +33,7 @@ export function Course({ lang }: { lang: Lang }) {
   const count = digits(course.length, lang);
   const lessons = course.map(({ platform, topic, why, example }) => {
     const p = findPlatform(platform)!;
-    return { platform, topic, why, href: lessonPath(platform, topic, example), name: shortName(p, topic), picture: p.guide.topics[topic].picture };
+    return { platform, topic, why, href: lessonPath(platform, topic, example), name: shortName(p, topic) };
   });
   return (
     <div className="home">
@@ -47,7 +47,7 @@ export function Course({ lang }: { lang: Lang }) {
             <li key={x.href}>
               <Link href={x.href}>
                 <i>{digits(i + 1, lang)}</i>
-                <Picture name={x.picture} />
+                <Cover platform={x.platform} topic={x.topic} />
                 <b>{x.name} <TopicBadge platform={x.platform} topic={x.topic} /></b>
                 <span>{x.why}</span>
               </Link>

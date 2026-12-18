@@ -7,6 +7,7 @@ import { pick, say, unmarked } from '@/lib/shan';
 import type { TrackId } from '@/lib/marketing';
 import { buildMarketingFunnel, createCalendar, emptySeoBrief, planText, seoBriefText, seoChecks, seoFields, validBrief } from '@/lib/marketing/tools';
 import type { BriefInput, PlanCard, SeoBrief } from '@/lib/marketing/tools';
+import { MediaPlanner } from './MediaPlanner';
 
 const TEXT = {
   my: {
@@ -66,6 +67,7 @@ export function MarketingTools({ track, lang }: { track: TrackId; lang: Lang }) 
   const [startDate, setStartDate] = useState(''); const [posts, setPosts] = useState<3 | 5>(3); const [format, setFormat] = useState<'mixed' | 'video' | 'article'>('mixed');
   const [plan, setPlan] = useState<PlanCard[] | null>(null); const [error, setError] = useState(''); const result = useRef<HTMLElement>(null);
   if (track === 'seo') return <SeoWorksheet lang={lang} />;
+  if (track === 'media') return <MediaPlanner lang={lang} />;
   const fields = ['business', 'audience', 'offer', 'action'] as const;
   const changed = () => { setPlan(null); setError(''); };
   function fill() { const sample = sampleBrief(lang); setBrief(v => { const next = { ...v }; for (const f of fields) if (!next[f].trim()) next[f] = unmarked(sample[f]); return next; }); if (!startDate) setStartDate(today()); changed(); }
@@ -88,7 +90,7 @@ export function MarketingTools({ track, lang }: { track: TrackId; lang: Lang }) 
           <label htmlFor="mk-format">{t.format}<select id="mk-format" value={format} onChange={e => { setFormat(e.target.value as typeof format); changed(); }}><option value="mixed">{t.mixed}</option><option value="video">{t.video}</option><option value="article">{t.article}</option></select></label>
         </>}
       </div>
-      {error && <p className="mk-error" role="alert">{error}</p>}<button className="mk-build" type="submit">{t.build} →</button>
+      {error && <p className="mk-error" role="alert">{error}</p>}<button className="mk-build" type="submit">{t.build}</button>
     </form>
     {plan && <section className="mk-result" ref={result} tabIndex={-1} aria-label={t.draft}>
       <h3>{t.draft}</h3><p>{track === 'content' ? t.calendarHint : t.planHint}</p>

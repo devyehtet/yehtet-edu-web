@@ -33,17 +33,17 @@ const TIKTOK_APP = { name: 'TikTok app' };
 const metaCampaign = (...extra: Practice['needs']): Practice => ({
   tool: ADS_MANAGER, needs: [['business'], ...extra], safe: draftSafe('Publish'),
   stop: "လေ့ကျင့်ရုံဆိုရင် Publish မနှိပ်ဘဲ Close ကို နှိပ်ပါ။ ဖြည့်ထားတာတွေကို Draft အဖြစ် သိမ်းထားပေးပါတယ်။ ကြော်ငြာမပြသေးလို့ ငွေမကုန်ပါဘူး။",
-  open: { Campaign: 'Ads Manager → + Create ကို နှိပ်ပါ။ Objective ရွေးပြီးရင် Continue နှိပ်ပါ။', 'Ad set': 'Next ကို နှိပ်ရင် Ad set စာမျက်နှာ ရောက်ပါတယ်။', Ad: 'Next ကို နှိပ်ရင် Ad စာမျက်နှာ ရောက်ပါတယ်။' },
+  open: { Campaign: 'Ads Manager ကို ဖွင့်ပြီး Create ကို နှိပ်ပါ။ Objective ရွေးပြီးရင် Continue နှိပ်ပါ။', 'Ad set': 'Next ကို နှိပ်ရင် Ad set စာမျက်နှာ ရောက်ပါတယ်။', Ad: 'Next ကို နှိပ်ရင် Ad စာမျက်နှာ ရောက်ပါတယ်။' },
 });
 const googleCampaign = (...extra: Practice['needs']): Practice => ({
   tool: GOOGLE_ADS, needs: [['account'], ...extra], safe: draftSafe('Publish'),
   stop: "လေ့ကျင့်ရုံဆိုရင် Publish မနှိပ်ဘဲ ထွက်ပါ။ Draft အလိုအလျောက် သိမ်းထားပေးပါတယ်။ Campaigns စာရင်းအပေါ်က Resume နဲ့ ပြန်ဝင်ပြီး ဆက်လုပ်နိုင်ပါတယ်။",
-  open: { Campaign: 'Campaigns → + → New campaign ကို နှိပ်ပါ။ Objective နဲ့ အမျိုးအစား ရွေးပြီးရင် Continue နှိပ်ပါ။' },
+  open: { Campaign: 'Campaigns ကို ဖွင့်ပြီး ကို နှိပ်ပါ။ New campaign ကို ရွေးပါ။ Objective နဲ့ အမျိုးအစား ရွေးပြီးရင် Continue နှိပ်ပါ။' },
 });
 const tiktokCampaign = (...extra: Practice['needs']): Practice => ({
   tool: TIKTOK_ADS, needs: [['account', 3], ...extra], safe: draftSafe('Publish'),
   stop: "လေ့ကျင့်ရုံဆိုရင် Publish မနှိပ်ဘဲ ထွက်ပါ။ Draft အလိုအလျောက် သိမ်းထားပေးပါတယ်။ Campaign စာရင်းထဲက Edit draft နဲ့ ပြန်ဝင်ပြီး ဆက်လုပ်နိုင်ပါတယ်။",
-  open: { Campaign: 'Campaign → + Create ကို နှိပ်ပါ။ Objective ရွေးပြီးရင် Continue နှိပ်ပါ။', 'Ad group': 'Continue ကို နှိပ်ရင် Ad group အပိုင်း ရောက်ပါတယ်။', Ad: 'Ad group ပြီးရင် Ad အပိုင်းကို ဆက်သွားပါ။' },
+  open: { Campaign: 'Campaign ကို ဖွင့်ပြီး Create ကို နှိပ်ပါ။ Objective ရွေးပြီးရင် Continue နှိပ်ပါ။', 'Ad group': 'Continue ကို နှိပ်ရင် Ad group အပိုင်း ရောက်ပါတယ်။', Ad: 'Ad group ပြီးရင် Ad အပိုင်းကို ဆက်သွားပါ။' },
 });
 const promote: Practice = {
   tool: TIKTOK_APP, needs: [['account'], ['video']], safe: draftSafe('Pay'),

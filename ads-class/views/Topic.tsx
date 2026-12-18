@@ -40,8 +40,8 @@ export async function Topic({ lang, params }: TopicParams & { lang: Lang }) {
   return (
     <div className="ce" style={{ '--accent': p.guide.accent } as CSSProperties}>
       <nav className="ce-bar" aria-label={t.nav}>
-        <Link href={`${base(lang)}/${p.id}`}>← {t.list(p.name)}</Link>
-        <Link href={next.href}>{!next.last && <span>{t.next}</span>}{next.name} →</Link>
+        <Link href={`${base(lang)}/${p.id}`}>{t.list(p.name)}</Link>
+        <Link href={next.href}>{!next.last && <span>{t.next}</span>}{next.name}</Link>
       </nav>
       <Lesson key={`${topic}/${scenario}`} platform={p.id} topic={topic} campaign={campaign} scenario={scenario} accent={p.guide.accent} practice={guide} needs={needs} next={next} />
     </div>

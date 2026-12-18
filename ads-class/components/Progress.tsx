@@ -43,7 +43,7 @@ export function StartButton({ first, names }: { first: string; names: Record<str
   const name = last && names[last];
   return (
     <Link className="start" href={linkTo(lang, name ? last! : first)}>
-      {name ? pick(TEXT, lang).go(name) : pick(TEXT, lang).first}{' →'}
+      {name ? pick(TEXT, lang).go(name) : pick(TEXT, lang).first}
     </Link>
   );
 }
@@ -66,6 +66,6 @@ export function CourseButton({ lessons }: { lessons: { platform: string; topic: 
   const lang = useLang();
   const progress = useProgress();
   const next = lessons.find((x) => topicSteps(progress, x.platform, x.topic) < STEPS);
-  if (!next) return <Link className="start" href={`${base(lang)}/platforms`}>{pick(TEXT, lang).all(digits(lessons.length, lang))}{' →'}</Link>;
-  return <Link className="start" href={next.href}>{pick(TEXT, lang).open(digits(lessons.indexOf(next) + 1, lang), next.name)}{' →'}</Link>;
+  if (!next) return <Link className="start" href={`${base(lang)}/platforms`}>{pick(TEXT, lang).all(digits(lessons.length, lang))}</Link>;
+  return <Link className="start" href={next.href}>{pick(TEXT, lang).open(digits(lessons.indexOf(next) + 1, lang), next.name)}</Link>;
 }

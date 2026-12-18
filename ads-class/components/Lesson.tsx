@@ -106,7 +106,7 @@ export function Lesson({ platform, topic, campaign, scenario: first, accent, pra
 
   return (
     <>
-      <a className="todo-jump" href="#todo"><b>{t.watch}</b><span>{t.follow(mm(steps.length))} ↓</span></a>
+      <a className="todo-jump" href="#todo"><b>{t.watch}</b><span>{t.follow(mm(steps.length))}</span></a>
       <CampaignFlow lang={lang} campaign={campaign} scenario={first} accent={accent} onScenario={show}>
         <section className="todo" id="todo" aria-labelledby="todo-title">
           <header>
@@ -136,7 +136,7 @@ export function Lesson({ platform, topic, campaign, scenario: first, accent, pra
           <footer data-finished={finished || undefined}>
             {finished && <div className="burst" aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ '--i': i } as CSSProperties} />)}</div>}
             <p>{finished ? t.finished : next.at >= 0 ? t.course(mm(next.at + 1)) : t.go}</p>
-            <Link href={next.href} data-finished={finished || undefined}>{next.last ? '' : t.next}{next.name} →</Link>
+            <Link href={next.href} data-finished={finished || undefined}>{next.last ? '' : t.next}{next.name}</Link>
             {done.length > 0 && <button type="button" className="todo-clear" onClick={() => clearSteps(key)}>{t.clear}</button>}
           </footer>
         </section>

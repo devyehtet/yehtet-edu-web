@@ -40,6 +40,18 @@ const SCENES: Record<TrackId, ReactNode> = {
       <g className="xp-ours"><rect x="50" y="126" width="220" height="28" rx="8" fill="#d3ff5b" /><path d="M64 135h92M64 144h140" stroke="#244f28" strokeWidth="4" strokeLinecap="round" /><path d="m242 144 7-8 7 8" fill="none" stroke="#244f28" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></g>
     </>
   ),
+  media: (
+    <>
+      <circle cx="104" cy="86" r="56" fill="#fff" />
+      {([[0, 0.6, '#244f28'], [0.6, 0.9, '#9fce45'], [0.9, 1, '#d3ff5b']] as const).map(([a, b, color], i) => {
+        const p = (t: number) => `${104 + 56 * Math.sin(t * 2 * Math.PI)} ${86 - 56 * Math.cos(t * 2 * Math.PI)}`;
+        return <path key={i} className="xp-slice" style={at(i)} fill={color} d={`M104 86L${p(a)}A56 56 0 ${b - a > 0.5 ? 1 : 0} 1 ${p(b)}z`} />;
+      })}
+      <circle cx="104" cy="86" r="24" fill="#f1eeea" />
+      {[0, 1, 2, 3].map((w) => <rect key={w} className="xp-bar" style={at(w)} x={188 + w * 26} y={150 - [44, 60, 96, 70][w]} width="18" height={[44, 60, 96, 70][w]} rx="5" fill={w === 2 ? '#244f28' : '#d3ff5b'} />)}
+      <path d="M182 152h112" stroke="#244f28" strokeWidth="3" strokeLinecap="round" />
+    </>
+  ),
 };
 
 export function TrackScene({ id }: { id: TrackId }) {

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { CSSProperties } from 'react';
-import { Picture } from '@/components/pictures';
+import { Cover } from '@/components/covers';
 import { TopicBadge } from '@/components/Progress';
 import { StartGuide } from '@/components/StartGuide';
 import { Words } from '@/components/Words';
@@ -41,7 +41,7 @@ export async function Platform({ lang, params }: PlatformParams & { lang: Lang }
             <h1><span>{title[0]}</span> <Words>{title[1]}</Words></h1>
             <p>{pick(ASK, lang)}</p>
           </div>
-          <div className="fan" aria-hidden="true">{order.slice(2, 7).map((t) => <Picture key={t} name={topics[t].picture} />)}</div>
+          <div className="fan" aria-hidden="true">{order.slice(2, 7).map((t) => <Cover key={t} platform={p.id} topic={t} />)}</div>
         </header>
         {notice && <aside className="ce-notice"><b>{notice.title}</b>{notice.text}</aside>}
         <StartGuide platform={p.id} questions={questions} names={Object.fromEntries(order.map((t) => [t, shortName(p, t)]))} />
@@ -51,7 +51,7 @@ export async function Platform({ lang, params }: PlatformParams & { lang: Lang }
             <div className={stage.ids.length > 3 ? 'ce-items ce-pairs' : 'ce-items'}>
               {stage.ids.map((id) => (
                 <Link key={id} href={lessonPath(p.id, id)} className="ce-item">
-                  <Picture name={topics[id].picture} />
+                  <Cover platform={p.id} topic={id} />
                   <span><b>{shortName(p, id)} <TopicBadge platform={p.id} topic={id} /></b>{topics[id].summary}</span>
                 </Link>
               ))}

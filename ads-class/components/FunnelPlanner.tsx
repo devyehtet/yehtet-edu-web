@@ -13,7 +13,7 @@ import { WorkshopEntry } from './WorkshopEntry';
 
 const TEXT = {
   my: {
-    tag: 'CLIENT BRIEF → OBJECTIVE → FUNNEL', title: 'Client လိုချင်တာနဲ့ ကိုက်တဲ့ ကြော်ငြာအစီအစဉ် ဆွဲမယ်',
+    tag: 'CLIENT BRIEF · OBJECTIVE · FUNNEL', title: 'Client လိုချင်တာနဲ့ ကိုက်တဲ့ ကြော်ငြာအစီအစဉ် ဆွဲမယ်',
     intro: 'Client က ဘာလိုချင်တယ်လို့ ပြောထားလဲ ရေးထည့်ပါ။ ပြီးရင် လုပ်ငန်းနဲ့ ကိုက်တဲ့အချက်တွေကို ရွေးပါ။ ဘယ် Objective သုံးသင့်လဲ၊ ဘယ်သူတွေကို ကြော်ငြာပြမလဲ၊ ဘာအကြောင်းအရာတွေ ဖန်တီးသင့်လဲဆိုတာ တဆင့်ချင်း ကြည့်နိုင်ပါတယ်။',
     examples: 'Client တွေ ပြောလေ့ရှိတဲ့ စကားတွေ', brief: 'Client က ဘာလိုချင်တာလဲ', placeholder: 'ဥပမာ — ဆိုင်အသစ်ဖွင့်ထားတာ လူသိစေချင်တယ်။ အော်ဒါတွေလည်း ပိုရချင်တယ်။',
     privacy: 'Client ပြောထားတဲ့ ရည်ရွယ်ချက်ကိုပဲ ရေးပါ။ နာမည်နဲ့ ဖုန်းနံပါတ် ထည့်ဖို့ မလိုပါဘူး။',
@@ -37,7 +37,7 @@ const TEXT = {
     before: 'Client က ဘာလိုချင်တာလဲ ရေးထည့်ပြီး အပေါ်ကအချက်တွေကို ရွေးပါ။ ပြီးရင် အကြံပြုချက် ကြည့်နိုင်ပါပြီ။',
   },
   en: {
-    tag: 'CLIENT BRIEF → OBJECTIVE → FUNNEL', title: 'Turn a client’s goal into an ad plan',
+    tag: 'CLIENT BRIEF · OBJECTIVE · FUNNEL', title: 'Turn a client’s goal into an ad plan',
     intro: 'Enter what the client said and select the business context. Plan the objective, funnel stages and creative to make at each stage.',
     examples: 'Common client briefs', brief: 'What does the client want to achieve?', placeholder: 'For example: We opened a shop and want more awareness and orders…',
     privacy: 'No client names, phone numbers or personal details are needed.',
@@ -136,20 +136,20 @@ export function FunnelPlanner({ lang }: { lang: Lang }) {
           <label className="fp-check"><input type="checkbox" checked={focused} onChange={(e) => { changed(); setFocused(e.target.checked); }} />{t.focused}</label>
         </div>
         {error && <p className="fp-error" role="alert">{error}</p>}
-        <button className="fp-submit" type="submit">{t.submit} <span aria-hidden="true">→</span></button>
+        <button className="fp-submit" type="submit">{t.submit}</button>
       </form>
       {plan ? <section className="fp-result" aria-label={t.draft} tabIndex={-1} ref={result}>
         <div className="fp-result-top"><div><p className="fp-eyebrow">{t.draft}</p><h2>{pick(GOALS.find((g) => g.id === plan.input.goal)!.label, lang)}</h2><blockquote>{plan.input.brief}</blockquote><p className="fp-hint">{plan.input.platform.toUpperCase()} · {t.destinations[plan.input.destination]} · {plan.input.tracking ? t.trackingReady : t.noTracking} · {plan.input.warmAudience ? t.warmReady : t.noWarm}</p></div><div className="fp-actions"><button type="button" onClick={copyPlan}>{t.copy}</button><button type="button" onClick={downloadPlan}>{t.download}</button></div></div>
         <p role="status" className="fp-status">{status}</p>
         {plan.blocked && <p className="fp-blocked" role="status">{t.unavailable}</p>}
         {plan.input.goal === 'retarget' && !plan.input.warmAudience && <p className="fp-blocked">{t.pendingAudience}</p>}
-        <div className="fp-recommendation"><div><span>{t.primary}</span><h3>{plan.primary.objective}</h3><p>{t.settings}: <b>{plan.primary.settings}</b></p></div><div><h3>{t.why}</h3><p>{pick(plan.primary.reason, lang)}</p><h3>{t.metric}</h3><p>{pick(plan.primary.metric, lang)}</p><Link href={lessonHref(plan.primary)}>{t.lesson} →</Link></div></div>
+        <div className="fp-recommendation"><div><span>{t.primary}</span><h3>{plan.primary.objective}</h3><p>{t.settings}: <b>{plan.primary.settings}</b></p></div><div><h3>{t.why}</h3><p>{pick(plan.primary.reason, lang)}</p><h3>{t.metric}</h3><p>{pick(plan.primary.metric, lang)}</p><Link href={lessonHref(plan.primary)}>{t.lesson}</Link></div></div>
         <aside className="fp-prep"><h3>{t.start}</h3><p><strong>{pick(plan.start, lang)}</strong></p><h3>{t.prep}</h3><ul>{plan.preparation.map((p) => <li key={p.en}>{pick(p, lang)}</li>)}</ul></aside>
         <h2>{t.funnel}</h2><ol className="fp-stages">{plan.stages.map((s) => <li className="fp-stage" data-primary={s.primary || undefined} key={s.id}>
           <div className="fp-stage-top"><span>{s.id}</span><small>{s.primary ? t.primaryStage : s.paid ? t.paid : t.organic}</small></div><h3>{pick(s.title, lang)}</h3>
           <dl><dt>{t.audience}</dt><dd>{pick(s.audience, lang)}</dd><dt>{t.content}</dt><dd>{pick(s.content, lang)}</dd><dt>{t.action}</dt><dd>{pick(s.action, lang)}</dd></dl>
           {s.paid && <div className="fp-stage-objective"><b>{s.recommendation.objective}</b><p>{s.recommendation.settings}</p><p><strong>KPI:</strong> {pick(s.recommendation.metric, lang)}</p></div>}
-          <Link href={lessonHref(s.recommendation)}>{t.lesson} →</Link>
+          <Link href={lessonHref(s.recommendation)}>{t.lesson}</Link>
         </li>)}</ol>
         <div className="fp-followup"><section><h2>{t.questions}</h2><ul>{plan.questions.map((p) => <li key={p.en}>{pick(p, lang)}</li>)}</ul></section><section><h2>{t.notes}</h2><ul>{plan.notes.map((p) => <li key={p.en}>{pick(p, lang)}</li>)}</ul></section></div>
       </section> : <p className="fp-empty">{t.before}</p>}

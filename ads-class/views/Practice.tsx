@@ -64,7 +64,7 @@ export function Practice({ lang }: { lang: Lang }) {
         <h2 id="secret">{t.secret}</h2>
         <p>{practice.meta.business.safe}</p>
       </section>
-      <p className="after"><Link href={`${base(lang)}/course`}>{t.start} →</Link></p>
+      <p className="after"><Link href={`${base(lang)}/course`}>{t.start}</Link></p>
     </div>
   );
 }

@@ -73,9 +73,9 @@ export function Workshop({ lang }: { lang: Lang }) {
   return (
     <div className="workshop">
       <header className="wk-hero">
-        <p className="wk-tag">BRIEF → CREATE → CHECK → REPORT</p>
+        <p className="wk-tag">BRIEF · CREATE · CHECK · REPORT</p>
         <h1>{t.title}</h1><p>{t.intro}</p>
-        <Link href={`${base(lang)}/planner/`}>{t.planner} →</Link>
+        <Link href={`${base(lang)}/planner/`}>{t.planner}</Link>
       </header>
       <nav className="wk-toc" aria-label={t.nav}>
         {workshopLessons.map((lesson, i) => <a key={lesson.id} href={`#${lesson.id}`}>{digits(i + 1, lang)}. {pick(lesson.title, lang)}</a>)}
@@ -88,7 +88,7 @@ export function Workshop({ lang }: { lang: Lang }) {
           <h3>{t.steps}</h3><ol>{lesson.steps.map((step, n) => <li key={n}>{pick(step, lang)}</li>)}</ol>
           <div className="wk-example"><h3>{t.example}</h3><p>{pick(lesson.example, lang)}</p></div>
           <div className="wk-task"><h3>{t.task}</h3><p>{pick(lesson.task, lang)}</p></div>
-          <div className="wk-links"><b>{t.related}</b>{lesson.related.map(link => <Link key={link.path} href={linkTo(lang, link.path)}>{link.label} →</Link>)}</div>
+          <div className="wk-links"><b>{t.related}</b>{lesson.related.map(link => <Link key={link.path} href={linkTo(lang, link.path)}>{link.label}</Link>)}</div>
         </article>)}
       </div>
       <section className="wk-quiz" aria-labelledby="quiz-title">
@@ -121,7 +121,7 @@ export function Workshop({ lang }: { lang: Lang }) {
           </>}
         </section>
       </section>
-      <p style={{ marginTop: 28 }}><Link href={`${base(lang)}/marketing/`}>{say(lang, 'Funnel၊ Content နဲ့ SEO ကို ဆက်လေ့လာမယ်', 'Continue with funnels, content and SEO')} →</Link></p>
+      <p style={{ marginTop: 28 }}><Link href={`${base(lang)}/marketing/`}>{say(lang, 'Funnel၊ Content နဲ့ SEO ကို ဆက်လေ့လာမယ်', 'Continue with funnels, content and SEO')}</Link></p>
       <footer className="wk-sources"><h2>{t.sources}</h2>{workshopSources.map(s => <a key={s.url} href={s.url} target="_blank" rel="noreferrer">{s.label} ↗</a>)}</footer>
     </div>
   );

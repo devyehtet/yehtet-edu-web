@@ -612,7 +612,7 @@ const app: Campaign = {
 /** Ad sets usually leave the learning phase after about this many results in a week. */
 
 const budgetLevelStep: Step = {
-  name: "ဘတ်ဂျက်ကို ဘယ်အဆင့်မှာ ထားမလဲ", level: 'Campaign', status: 'Draft', title: "Campaign မှာ ဘတ်ဂျက်ထားမလား၊ Ad set တစ်ခုချင်းစီမှာ ထားမလား ရွေးမယ်",
+  name: "ဘတ်ဂျက် ဘယ်မှာ ထားမလဲ", level: 'Campaign', status: 'Draft', title: "Campaign မှာ ဘတ်ဂျက်ထားမလား၊ Ad set တစ်ခုချင်းစီမှာ ထားမလား ရွေးမယ်",
   text: "ဒီနမူနာမှာ Ad set တစ်ခုပဲ ရှိလို့ Ad set budget ကို ရွေးပါ။ Ad set ၂ ခုနဲ့အထက်ရှိပြီး အဆင်ပြေတဲ့အုပ်စုမှာ ဘတ်ဂျက်ပိုသုံးစေချင်ရင် Campaign budget ကို သုံးနိုင်ပါတယ်။",
   body: { kind: 'options', items: ['Campaign budget (Advantage+)', 'Ad set budget'], picked: 1 },
 };
@@ -845,7 +845,7 @@ const bidScenario = (g: {
         name: 'Bid strategy', level: 'Ad set', status: 'Draft', title: 'Bid strategy ရွေးမယ်', text: g.strategyText,
         body: { kind: 'options', items: g.strategies, picked: g.picked },
       },
-      { name: 'ရည်မှန်းကုန်ကျစရိတ် သို့မဟုတ် အချိုးအစား', level: 'Ad set', status: 'Draft', title: g.amountTitle, text: g.amountText, body: { kind: 'rows', items: g.amount } },
+      { name: 'ရည်မှန်းစရိတ် ဒါမှမဟုတ် အချိုး', level: 'Ad set', status: 'Draft', title: g.amountTitle, text: g.amountText, body: { kind: 'rows', items: g.amount } },
       budgetStep(BID_DAILY, ' တစ်ပတ်ကို ရလဒ် 50 ကနေ 100 လောက် ရနိုင်တဲ့ ဘတ်ဂျက်ဆိုရင် goal ထားတာ ပိုအလုပ်ဖြစ်ပါတယ်။'),
       adStep('ပစ္စည်းပုံနဲ့ ဈေးနှုန်း', 'Shop now', 'Bid ဘယ်လောက်ကောင်းကောင်း ကြော်ငြာ မကောင်းရင် ဈေးကြီးတတ်ပါတယ်။'),
       {
@@ -1056,7 +1056,7 @@ const special: Campaign = {
       categoryText: 'Special Ad Categories မှာ Employment ကို ရွေးပါတယ်။ မရွေးဘဲ ကြော်ငြာဖန်တီးရင် ငြင်းပယ်ခံရနိုင်ပါတယ်။',
       country: [['Category', 'Employment'], ['Countries', 'Canada'], ['Audience', 'ကန့်သတ်ခံရ']],
       countryText: "Category အောက်က Countries မှာ ကြော်ငြာပြမယ့်နိုင်ငံကို ရွေးပါ။ နိုင်ငံအလိုက် Audience ရွေးလို့ရတာတွေ ကွာနိုင်ပါတယ်။",
-      audience: [['အသက်', '18–65+ ပုံသေ'], ['ကျား / မ', 'ရွေးမရ'], ['Lookalike၊ Exclude', 'မရ']],
+      audience: [['အသက်', '18 ကနေ 65 ကျော်ထိ ပုံသေ'], ['ကျား / မ', 'ရွေးမရ'], ['Lookalike၊ Exclude', 'မရ']],
       audienceText: 'အသက်၊ ကျားမ၊ စာတိုက်ကုဒ်နဲ့ ခွဲပြလို့ မရတော့ပါဘူး။ လူကို မတရား ခွဲခြားတာ မဖြစ်အောင် ကာကွယ်ထားတာပါ။',
       ad: [['Format', 'အလုပ်ခွင် ပုံ'], ['စာသား', 'လိုတဲ့ ကျွမ်းကျင်မှု'], ['ခလုတ်', 'Apply now']],
       adText: "Audience ကို အရမ်းကျဉ်းအောင် ရွေးလို့မရတဲ့အတွက် လိုအပ်တဲ့ကျွမ်းကျင်မှုကို ကြော်ငြာထဲမှာ ရှင်းရှင်းရေးပါ။ “အသက် ၃၀ အောက်သာ” လို ခွဲခြားတဲ့စာသား မရေးပါနဲ့။",
@@ -1094,7 +1094,7 @@ const special: Campaign = {
       categoryText: 'Social issues, elections or politics ကို ရွေးပါတယ်။ မရွေးဘဲ ကြော်ငြာဖန်တီးပြီး Meta က စစ်တွေ့ရင် campaign ငြင်းပယ်ခံရပါမယ်။',
       country: [['Countries', 'Myanmar'], ['ဖန်တီးသူ ရှိရမယ့်နေရာ', 'မြန်မာထဲမှာ'], ['Audience', 'ပုံမှန်']],
       countryText: 'ခွင့်ပြုချက် ရထားတဲ့ နိုင်ငံမှာပဲ ပြနိုင်ပါတယ်။ ကြော်ငြာဖန်တီးသူက ပြသမယ့်နိုင်ငံ ပြင်ပမှာ ရှိတယ်လို့ Meta က ယူဆရင် ကြော်ငြာ ပယ်ခံရပါတယ်။',
-      audience: [['အသက်', '18–65+'], ['ကျား / မ', 'အားလုံး'], ['နေရာ', 'မြန်မာ']],
+      audience: [['အသက်', '18 ကနေ 65 ကျော်ထိ'], ['ကျား / မ', 'အားလုံး'], ['နေရာ', 'မြန်မာ']],
       audienceText: "ဒီ category က Audience ရွေးစရာကို မလျှော့ပါဘူး။ ကန့်သတ်ချက်က ဘယ်သူ ကြော်ငြာဖန်တီးခွင့်ရှိလဲ ဆိုတာမှာပါ။",
       ad: [['Format', 'ပုံ ဒါမှမဟုတ် ဗီဒီယို'], ['အပေါ်မှာ', 'Paid for by …'], ['ခလုတ်', 'Learn more']],
       adText: 'ကြော်ငြာအပေါ်မှာ “Paid for by” နဲ့ ငွေပေးသူ အမည် ပေါ်ပါတယ်။ Publish နှိပ်ပြီးရင် Meta က စစ်ပါတယ်။',
@@ -1124,8 +1124,8 @@ const businessScenario = (g: {
     todo('Portfolio ဖန်တီးမယ်', 'Business Suite', 'Business portfolio ဖန်တီးမယ်', 'business.facebook.com ကို ဝင်ပြီး ဘယ်ဘက်အပေါ် Home အောက်က menu ကို ဖွင့်ပါ။ Create a business portfolio ကို နှိပ်ပါ။ Business Manager ကို အခု ဒီအမည်နဲ့ ခေါ်ပါတယ်။', rows(['Website', 'business.facebook.com'], ['နှိပ်ရမှာ', 'Create a business portfolio'], ['ကိုယ်တိုင် ဖန်တီးခွင့်', 'အများဆုံး 2 ခု'])),
     todo('အမည် ဖြည့်မယ်', 'Business Suite', 'အမည်နဲ့ အီးမေးလ် ဖြည့်မယ်', 'ဖောက်သည်တွေ သိထားတဲ့ လုပ်ငန်းအမည်အတိုင်း ဖြည့်ပါ။ အထူးသင်္ကေတတွေ ထည့်လို့ မရပါဘူး။ ပြီးရင် Create ကို နှိပ်ပါ။', rows(['Portfolio အမည်', g.businessName], ['ကိုယ့်အမည်', 'အမည်ရင်း'], ['Email', 'လုပ်ငန်းသုံး email'])),
     todo('လုံခြုံရေး', 'Settings', "အကောင့်ကို လုံခြုံအောင် အရင်လုပ်မယ်", "အီးမေးလ်ထဲ ရောက်လာတဲ့လင့်ခ်ကို နှိပ်ပြီး အတည်ပြုပါ။ Two-factor authentication ဖွင့်ထားရင် စကားဝှက်သိသွားရင်တောင် တခြားသူ ဝင်ဖို့ ပိုခက်ပါတယ်။ Code ကို ဘယ်သူ့ကိုမှ မပေးပါနဲ့။", checks('Email အတည်ပြု', 'Two-factor authentication ဖွင့်', 'Recovery code သိမ်း')),
-    todo('Page ထည့်မယ်', 'Settings → Pages', 'Facebook Page ထည့်မယ်', g.pageText, options(g.page, 'Add an existing Facebook Page', 'Create a new Facebook Page', 'Request shared access')),
-    todo('Ad account', 'Settings → Ad accounts', 'Ad account ထည့်မယ်', g.accountText, options(g.account, 'Create a new ad account', 'Claim an existing ad account', 'Request to share an ad account')),
+    todo('Page ထည့်မယ်', 'Settings ထဲက Pages', 'Facebook Page ထည့်မယ်', g.pageText, options(g.page, 'Add an existing Facebook Page', 'Create a new Facebook Page', 'Request shared access')),
+    todo('Ad account', 'Settings ထဲက Ad accounts', 'Ad account ထည့်မယ်', g.accountText, options(g.account, 'Create a new ad account', 'Claim an existing ad account', 'Request to share an ad account')),
     todo('ငွေပေးချေမှု', 'Billing', 'ငွေပေးချေနည်း သတ်မှတ်မယ်', g.payText, g.pay),
     todo('လူ ထည့်မယ်', 'Settings', g.inviteTitle, g.inviteText, g.invite),
     todo('ခွင့်ပြုချက်', 'Settings', 'တာဝန်အလိုက် အသုံးပြုခွင့်ပေးမယ်', g.accessText, g.access),
@@ -1143,14 +1143,14 @@ const business: Campaign = {
   fixTitle: 'အခက်အခဲ ကြုံရင်',
   fixNote: 'Menu အမည်တွေက အကောင့် အလိုက် နည်းနည်း ကွာနိုင်ပါတယ်။',
   fixes: [
-    { sign: 'လူ ထည့်လို့ မရ', look: 'Settings → Business info', fix: 'Email အတည်ပြုပြီးလား စစ်ပါ။ Full access ရှိသူပဲ လူထည့်နိုင်ပါတယ်။' },
+    { sign: 'လူ ထည့်လို့ မရ', look: 'Settings ထဲက Business info', fix: 'Email အတည်ပြုပြီးလား စစ်ပါ။ Full access ရှိသူပဲ လူထည့်နိုင်ပါတယ်။' },
     { sign: 'Page ထည့်လို့ မရ', look: 'Page ပိုင်ရှင်', fix: 'တခြား portfolio ထဲ ရောက်နေနိုင်ပါတယ်။ ပိုင်ရှင်ကို ဆက်သွယ်ပြီး လက်ရှိချိတ်ဆက်မှု ဖြုတ်ခိုင်းပါ၊ ဒါမှမဟုတ် အသုံးပြုခွင့် တောင်းပါ။' },
-    { sign: 'ဝန်ထမ်းထွက်ပြီး ဝင်မရတော့', look: 'Settings → People', fix: 'ယုံရသူ ၂ ယောက်ကို Full access အမြဲ ပေးထားပါ။ ထွက်သွားသူကို ချက်ချင်း ဖယ်ပါ။' },
+    { sign: 'ဝန်ထမ်းထွက်ပြီး ဝင်မရတော့', look: 'Settings ထဲက People', fix: 'ယုံရသူ ၂ ယောက်ကို Full access အမြဲ ပေးထားပါ။ ထွက်သွားသူကို ချက်ချင်း ဖယ်ပါ။' },
   ],
   scenarios: [
     businessScenario({
       want: 'ကိုယ်တိုင် လုပ်မယ်', people: 2, businessName: 'ဆိုင်အမည်', page: 0,
-      pageText: 'Settings ထဲက Pages မှာ + Add ကို နှိပ်ပြီး ရှိပြီးသား Page ကို ထည့်ပါ။ Page အမည် ဒါမှမဟုတ် လင့်ခ်ကို ဖြည့်ရပါတယ်။ Page မရှိသေးရင် အသစ် ဖန်တီးပါ။',
+      pageText: 'Settings ထဲက Pages မှာ Add ကို နှိပ်ပြီး ရှိပြီးသား Page ကို ထည့်ပါ။ Page အမည် ဒါမှမဟုတ် လင့်ခ်ကို ဖြည့်ရပါတယ်။ Page မရှိသေးရင် အသစ် ဖန်တီးပါ။',
       account: 0, accountText: `အခုမှ စမှာမို့ အသစ် ဖန်တီးပါတယ်။ ${CURRENCY_TEXT}`,
       pay: rows(['Payment method', 'ကိုယ်ပိုင် ကတ်'], ['Currency', 'USD'], ['Time zone', 'Asia/Yangon']),
       payText: 'ကြော်ငြာဖိုး ဖြတ်မယ့် ကတ်ကို ကိုယ်တိုင် ဖြည့်ပါ။ ကတ်နံပါတ်ကို chat ကနေ ဘယ်သူ့ကိုမှ မပို့ပါနဲ့။',
@@ -1180,7 +1180,7 @@ const business: Campaign = {
       account: 2, accountText: "Request to share ကို ရွေးပါ။ Ad account က Client ရဲ့ Portfolio ထဲမှာပဲ ရှိနေပြီး ကိုယ့်ဘက်က သုံးခွင့်ပဲ ရပါမယ်။ အလုပ်ပြီးရင် ပိုင်ရှင်ပြောင်းစရာမလိုဘဲ Access ဖြုတ်လိုက်လို့ရပါတယ်။",
       pay: rows(['Payment method', 'Client ရဲ့ ကတ်'], ['ထည့်ရမယ့်သူ', 'Client ကိုယ်တိုင်'], ['Agency ခ', 'သီးသန့် တောင်း']),
       payText: 'ကြော်ငြာဖိုးကို client က သူ့ အကောင့်မှာ ကိုယ်တိုင် ထည့်တာ အရှင်းဆုံးပါ။ Client ရဲ့ ကတ်အချက်အလက်ကို မတောင်းပါနဲ့။',
-      invite: rows(['Client ကို ပေးရမှာ', 'Portfolio ID'], ['Client နှိပ်ရမှာ', 'Partners → Add'], ['ဝန်ထမ်း', 'People မှာ ထည့်']),
+      invite: rows(['Client ကို ပေးရမှာ', 'Portfolio ID'], ['Client နှိပ်ရမှာ', 'Partners မှာ Add'], ['ဝန်ထမ်း', 'People မှာ ထည့်']),
       inviteTitle: 'Partner အဖြစ် ချိတ်မယ်', inviteText: 'ကိုယ့် portfolio ID ကို client ဆီ ပို့ပါ။ Client က Partners မှာ ID ထည့်ပြီး Page နဲ့ ကြော်ငြာအကောင့်ကို ရွေးပေးရပါတယ်။',
       access: rows(['Page', 'Partial access'], ['Ad account', 'ကြော်ငြာ စီမံခွင့်'], ['ပိုင်ဆိုင်မှု', 'Client ဆီမှာပဲ']),
       accessText: 'Client က partial access ပဲ ပေးရင် လုံလောက်ပါတယ်။ ပိုင်ရှင်ကပဲ အခြား Business portfolio ဆီ အသုံးပြုခွင့် ထပ်ပေးနိုင်ပါတယ်။',
@@ -1212,7 +1212,7 @@ const pixelScenario = (g: {
   ],
 });
 
-const dedupeStep = todo('နှစ်ကြိမ်ထပ် မရေတွက်မိအောင်', 'Events Manager', 'Order တစ်ခုကို တစ်ခါပဲ ရေတွက်စေမယ်', 'Pixel နဲ့ Conversions API က အော်ဒါ တစ်ခုတည်းကို နှစ်နေရာက ပို့ပါတယ်။ Event အမည်နဲ့ event ID တူရင် Meta က တစ်ခုပဲ ရေတွက်ပါတယ်။ Test events မှာ ပြန်စစ်ပါ။', rows(['Event အမည်', '၂ ဖက် တူရမယ်'], ['Event ID', '၂ ဖက် တူရမယ်'], ['ရေတွက်ပုံ', 'Order 1 ခု = 1 ခါ']), 'Testing');
+const dedupeStep = todo('နှစ်ခါ မရေတွက်မိအောင်', 'Events Manager', 'Order တစ်ခုကို တစ်ခါပဲ ရေတွက်စေမယ်', 'Pixel နဲ့ Conversions API က အော်ဒါ တစ်ခုတည်းကို နှစ်နေရာက ပို့ပါတယ်။ Event အမည်နဲ့ event ID တူရင် Meta က တစ်ခုပဲ ရေတွက်ပါတယ်။ Test events မှာ ပြန်စစ်ပါ။', rows(['Event အမည်', '၂ ဖက် တူရမယ်'], ['Event ID', '၂ ဖက် တူရမယ်'], ['ရေတွက်ပုံ', 'Order 1 ခုကို 1 ခါ']), 'Testing');
 
 const pixel: Campaign = {
   name: 'Meta Pixel', heading: 'တပ်ဆင်ချိတ်ဆက်နည်း အဆင့်ဆင့်',

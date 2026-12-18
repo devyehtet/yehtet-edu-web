@@ -59,7 +59,7 @@ export function GoalChat({ goals, title, text, open, teacher, all }: { goals: Go
           <div>
             {goal.replies.slice(0, shown).map((reply, i) => <p className="you" key={`${at}/${i}`}>{reply}</p>)}
             {shown >= total
-              ? <Link className="you card" key={`${at}/card`} href={goal.href}>{goal.picture}<small>{goal.name}</small><b>{open} →</b></Link>
+              ? <Link className="you card" key={`${at}/card`} href={goal.href}>{goal.picture}<small>{goal.name}</small><b>{open}</b></Link>
               : <p className="you dots" aria-hidden="true"><i /><i /><i /></p>}
           </div>
         </div>
