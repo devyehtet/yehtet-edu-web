@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createClient, type User } from '@supabase/supabase-js';
+import { createStudentSession, studentAuthOptions } from './studentSession';
 import { motion } from 'framer-motion';
 import { trackCourseEvent, trackPublicPage } from './marketingTracking';
 import { readAuthenticatedPayment } from './authenticatedPayment';
@@ -1451,32 +1453,48 @@ function isSupabaseConfigured() {
   return Boolean(supabaseConfig.url && supabaseConfig.publishableKey);
 }
 
-async function signInSupabaseStudent(email: string, password: string): Promise<Student | null> {
-  if (!isSupabaseConfigured()) return null;
-  const response = await fetch(`${supabaseConfig.url}/auth/v1/token?grant_type=password`, {
-    method: 'POST',
-    headers: { apikey: supabaseConfig.publishableKey, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password }),
-    signal: AbortSignal.timeout(15000),
-  });
-  if (response.status === 400 || response.status === 401 || response.status === 422) return null;
-  if (!response.ok) throw new Error('Student sign-in is temporarily unavailable. Please try again.');
-  const data = await response.json();
-  const user = data.user;
+function canWriteToSupabase() {
+  return isSupabaseConfigured() && getEnvSetting('VITE_SUPABASE_READ_ONLY').toLowerCase() !== 'true';
+}
+
+function mapAuthenticatedStudent(user: User): Student | null {
+  const email = user.email?.toLowerCase();
   // Enrollment is assigned by an administrator, never by editable user metadata.
-  const enrollment = user?.app_metadata;
-  if (!user?.id || user.email?.toLowerCase() !== email || enrollment?.lms_status !== 'Active') return null;
+  const enrollment = user.app_metadata;
+  if (!user.id || !email || enrollment?.lms_status !== 'Active') return null;
   const courses = Array.isArray(enrollment.lms_courses)
     ? enrollment.lms_courses.filter((title: unknown): title is string => typeof title === 'string' && Object.prototype.hasOwnProperty.call(courseDetailsByTitle, title))
     : [];
   if (!courses.length) return null;
+  const legacyStudent = seededStudentAccounts.find((student) => student.id === enrollment.lms_legacy_id && student.email.toLowerCase() === email);
   const student = normalizeStoredStudent({
-    id: user.id, email, name: user.user_metadata?.name || email,
+    id: legacyStudent?.id || user.id, email, name: user.user_metadata?.name || email,
     phone: user.user_metadata?.phone || '', authProvider: 'supabase',
     course: courses[0], courses, status: 'Active',
-    joined: new Date(user.created_at).toLocaleDateString('en-US'),
+    joined: legacyStudent?.joined || new Date(user.created_at).toLocaleDateString('en-US'),
   }, 0);
   return { ...student, tuitionPayment: readAuthenticatedPayment(enrollment.lms_payment, { ...student, courses }) };
+}
+
+const supabaseStudentClient = isSupabaseConfigured() ? createClient(supabaseConfig.url, supabaseConfig.publishableKey, {
+  auth: studentAuthOptions(supabaseConfig.url),
+  global: { fetch: (input, init) => fetch(input, { ...init, signal: init?.signal || AbortSignal.timeout(15000) }) },
+}) : null;
+const studentSession = supabaseStudentClient ? createStudentSession({
+  auth: supabaseStudentClient.auth,
+  projectUrl: supabaseConfig.url,
+  storage: {
+    getItem: (key) => window.localStorage.getItem(key),
+    setItem: (key, value) => window.localStorage.setItem(key, value),
+    removeItem: (key) => window.localStorage.removeItem(key),
+  },
+  mapUser: mapAuthenticatedStudent,
+  idleMs: sessionTimeoutMs,
+}) : null;
+
+async function signInSupabaseStudent(email: string, password: string): Promise<Student | null> {
+  if (!isSupabaseConfigured()) return null;
+  return studentSession!.signIn(email, password);
 }
 
 function isFirebaseConfigured() {
@@ -1520,7 +1538,7 @@ async function fetchSupabaseAppState<T>(stateKey: SupabaseAppStateKey, normalize
 }
 
 async function saveSupabaseAppState(stateKey: SupabaseAppStateKey, data: unknown) {
-  if (!isSupabaseConfigured()) return;
+  if (!canWriteToSupabase()) return;
   try {
     await fetch(`${supabaseRestBaseUrl}/app_state?on_conflict=state_key`, {
       method: 'POST',
@@ -1577,7 +1595,7 @@ async function fetchSupabaseLessonComments() {
 }
 
 async function saveLessonCommentToSupabase(comment: LessonComment) {
-  if (!isSupabaseConfigured()) return;
+  if (!canWriteToSupabase()) return;
   try {
     await fetch(`${supabaseRestBaseUrl}/lesson_comments?on_conflict=id`, {
       method: 'POST',
@@ -1593,7 +1611,7 @@ async function saveLessonCommentToSupabase(comment: LessonComment) {
 }
 
 async function deleteLessonCommentFromSupabase(commentId: string) {
-  if (!isSupabaseConfigured()) return;
+  if (!canWriteToSupabase()) return;
   try {
     await fetch(`${supabaseRestBaseUrl}/lesson_comments?id=eq.${encodeURIComponent(commentId)}`, {
       method: 'DELETE',
@@ -1656,7 +1674,7 @@ async function fetchSupabaseStudentProgress(lessons: LessonRecord[]) {
 }
 
 async function saveStudentProgressToSupabase(studentId: string, progress: LearningProgress) {
-  if (!isSupabaseConfigured()) return;
+  if (!canWriteToSupabase()) return;
   try {
     await fetch(`${supabaseRestBaseUrl}/student_progress?on_conflict=student_id`, {
       method: 'POST',
@@ -2398,7 +2416,7 @@ function mergeSeededStudentAccounts(students: Student[]) {
     const email = student.email.toLowerCase();
     existingEmails.add(email);
     const seededStudent = seededByEmail.get(email);
-    if (!seededStudent || student.password) return student;
+    if (!seededStudent || student.password || student.authProvider === 'supabase') return student;
     return { ...student, password: seededStudent.password };
   });
   const missingSeededAccounts = seededStudentAccounts.filter((student) => !existingEmails.has(student.email.toLowerCase()));
@@ -7308,8 +7326,15 @@ function recordFailedLoginAttempt(role: 'admin' | 'student', username: string) {
 // =====================================================================
 
 export default function App() {
+  const initialRoute = useRef(readUrlRoute());
+  const authRevision = useRef(0);
+  const authenticatedRole = useRef<Role>(null);
+  const authenticatedStudentId = useRef<string | null>(null);
+  const signingIn = useRef(false);
   const [active, setActive] = useState<PageName>(() => getNextPage(readUrlRoute().page, false, null));
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isRestoringSession, setIsRestoringSession] = useState(Boolean(studentSession));
+  const [sessionRestoreError, setSessionRestoreError] = useState(false);
   const [role, setRole] = useState<Role>(null);
   const [liveMeetings, setLiveMeetings] = useState<LiveClassMeeting[]>(() => readStoredMeetings());
   const [activeMeetingId, setActiveMeetingId] = useState<string | null>(null);
@@ -7328,8 +7353,78 @@ export default function App() {
   const currentStudent = students.find((student) => student.id === currentStudentId) || null;
   const selectedCourseLessons = getCourseLessons(selectedCourseTitle, lessons);
   const fullStackLessonsPending = selectedCourseTitle === fullStackCourse.name && selectedCourseLessons.length === 0;
+  const sessionContext = useRef({ lessons, studentProgressById, selectedCourseTitle });
+  sessionContext.current = { lessons, studentProgressById, selectedCourseTitle };
+
+  function applyAuthenticatedStudent(student: Student, target?: PageName, requestedCourse?: string | null) {
+    const context = sessionContext.current;
+    const courses = getStudentCourses(student);
+    const preferred = requestedCourse || (target ? '' : context.selectedCourseTitle);
+    const course = courses.includes(preferred) ? preferred : getPrimaryStudentCourse(student);
+    setStudents((prev) => {
+      const next = [student, ...prev.filter((item) => item.id !== student.id && item.email.toLowerCase() !== student.email)];
+      return isJsonEqual(prev, next) ? prev : next;
+    });
+    if (authenticatedStudentId.current !== student.id) {
+      setLearningProgress(getStudentProgress(student.id, context.studentProgressById, context.lessons));
+    }
+    authenticatedStudentId.current = student.id;
+    authenticatedRole.current = 'student';
+    setSelectedCourseTitle(course);
+    setCurrentStudentId(student.id);
+    setRole('student');
+    setIsLoggedIn(true);
+    if (target) setActive(getNextPage(target, true, 'student'));
+  }
+
+  function clearAuthenticatedView(target: PageName) {
+    authRevision.current += 1;
+    authenticatedRole.current = null;
+    authenticatedStudentId.current = null;
+    setIsLoggedIn(false);
+    setRole(null);
+    setCurrentStudentId(null);
+    setSelectedCourseTitle(defaultCourseTitle);
+    setActive(target);
+  }
 
   useEffect(() => {
+    if (!studentSession || !supabaseStudentClient) return;
+    let mounted = true;
+    let validating = false;
+    const validate = async (initial = false) => {
+      if (!mounted || validating || signingIn.current) return;
+      validating = true;
+      const revision = authRevision.current;
+      try {
+        const student = await studentSession.restore();
+        if (!mounted || revision !== authRevision.current) return;
+        if (student) {
+          const route = initialRoute.current;
+          applyAuthenticatedStudent(student, initial ? (route.page === 'Login' ? 'Student Dashboard' : route.page) : undefined, initial ? route.courseTitle : undefined);
+        } else if (authenticatedRole.current === 'student') clearAuthenticatedView('Login');
+      } catch {
+        if (mounted && initial && revision === authRevision.current) setSessionRestoreError(true);
+      } finally {
+        validating = false;
+        if (mounted && initial) setIsRestoringSession(false);
+      }
+    };
+    void validate(true);
+    const { data: { subscription } } = supabaseStudentClient.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT' && !signingIn.current && authenticatedRole.current === 'student') clearAuthenticatedView('Login');
+      // Never await another Auth operation inside the SDK's event callback.
+      if ((event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') && authenticatedRole.current === 'student') {
+        window.setTimeout(() => { if (mounted) void validate(); }, 0);
+      }
+    });
+    const onFocus = () => { if (authenticatedRole.current === 'student') void validate(); };
+    window.addEventListener('focus', onFocus);
+    return () => { mounted = false; subscription.unsubscribe(); window.removeEventListener('focus', onFocus); };
+  }, []);
+
+  useEffect(() => {
+    if (isRestoringSession || sessionRestoreError) return;
     const desired = buildCurrentPath(active, selectedCourseTitle, isEnrollmentOpen, enrollmentCourseTitle);
     if (window.location.pathname !== desired || window.location.hash) {
       const method = window.location.hash ? 'replaceState' : 'pushState';
@@ -7337,11 +7432,12 @@ export default function App() {
     }
     // Scroll to top on page change so users don't land mid-page
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [active, selectedCourseTitle, isEnrollmentOpen, enrollmentCourseTitle]);
+  }, [active, selectedCourseTitle, isEnrollmentOpen, enrollmentCourseTitle, isRestoringSession, sessionRestoreError]);
 
   useEffect(() => {
     const sync = () => {
       const nextRoute = readUrlRoute();
+      if (isRestoringSession) { initialRoute.current = nextRoute; return; }
       if (nextRoute.courseTitle) {
         setSelectedCourseTitle(nextRoute.courseTitle);
         setEnrollmentCourseTitle(nextRoute.courseTitle);
@@ -7356,9 +7452,10 @@ export default function App() {
       window.removeEventListener('hashchange', sync);
       window.removeEventListener('popstate', sync);
     };
-  }, [isLoggedIn, role]);
+  }, [isLoggedIn, role, isRestoringSession]);
 
   useEffect(() => {
+    if (isRestoringSession || sessionRestoreError) return;
     const routeCourseTitle = isEnrollmentOpen ? enrollmentCourseTitle : selectedCourseTitle;
     const routeCourseDetail = courseDetailsByTitle[routeCourseTitle];
     const publicPageSeo = publicPageSeoDetails[active];
@@ -7380,15 +7477,16 @@ export default function App() {
     document.querySelector('meta[name="twitter:title"]')?.setAttribute('content', pageTitle);
     document.querySelector('meta[name="twitter:description"]')?.setAttribute('content', description);
     document.querySelector('link[rel="canonical"]')?.setAttribute('href', canonicalUrl);
-  }, [active, enrollmentCourseTitle, isEnrollmentOpen, selectedCourseTitle]);
+  }, [active, enrollmentCourseTitle, isEnrollmentOpen, selectedCourseTitle, isRestoringSession, sessionRestoreError]);
 
   useEffect(() => {
+    if (isRestoringSession || sessionRestoreError) return;
     const path = buildCurrentPath(active, selectedCourseTitle, isEnrollmentOpen, enrollmentCourseTitle);
     const title = isEnrollmentOpen ? enrollmentCourseTitle : selectedCourseTitle;
     trackPublicPage(isLoggedIn ? '/private' : path, active === 'Full Stack Registration' ? { id: fullStackCourse.id, name: fullStackCourse.name, fee: fullStackCourse.fee } : {
       id: getCourseRouteSlug(title), name: title, fee: getCourseEnrollmentFee(title),
     });
-  }, [active, enrollmentCourseTitle, isEnrollmentOpen, isLoggedIn, selectedCourseTitle]);
+  }, [active, enrollmentCourseTitle, isEnrollmentOpen, isLoggedIn, selectedCourseTitle, isRestoringSession, sessionRestoreError]);
 
   useEffect(() => {
     window.localStorage.setItem(meetingStorageKey, JSON.stringify(liveMeetings));
@@ -7589,6 +7687,10 @@ export default function App() {
       && password === serverAuthCredentials.admin.password
     ) {
       clearLoginAttemptState(loginRole, normalizedUsername);
+      authRevision.current += 1;
+      authenticatedRole.current = 'admin';
+      authenticatedStudentId.current = null;
+      void studentSession?.signOut();
       setIsLoggedIn(true);
       setRole('admin');
       setCurrentStudentId(null);
@@ -7597,27 +7699,25 @@ export default function App() {
     }
 
     if (loginRole === 'student') {
-      let student = students.find((item) => item.authProvider !== 'supabase' && item.email.toLowerCase() === normalizedUsername && item.password === password && item.status === 'Active');
-      if (!student && isSupabaseConfigured()) {
+      let student: Student | undefined;
+      if (isSupabaseConfigured()) {
+        const revision = ++authRevision.current;
+        signingIn.current = true;
+        authenticatedRole.current = null;
+        authenticatedStudentId.current = null;
+        setIsLoggedIn(false);
+        setRole(null);
+        setCurrentStudentId(null);
         try {
           student = await signInSupabaseStudent(normalizedUsername, password) || undefined;
-          if (student) {
-            const authenticatedStudent = student;
-            setStudents((prev) => [authenticatedStudent, ...prev.filter((item) => item.id !== authenticatedStudent.id && item.email.toLowerCase() !== normalizedUsername)]);
-          }
+          if (revision !== authRevision.current) return { ok: false, message: 'Sign-in was cancelled. Please try again.' };
         } catch {
           return { ok: false, message: 'Unable to reach student sign-in. Please try again shortly.' };
-        }
-      }
+        } finally { signingIn.current = false; }
+      } else student = students.find((item) => item.authProvider !== 'supabase' && item.email.toLowerCase() === normalizedUsername && item.password === password && item.status === 'Active');
       if (student) {
         clearLoginAttemptState(loginRole, normalizedUsername);
-        const enrolledCourse = [...getStudentCourses(student)].reverse().find((courseTitle) => courseDetailsByTitle[courseTitle]) || defaultCourseTitle;
-        setLearningProgress(studentProgressById[student.id] || readStoredLearningProgress(lessons));
-        setSelectedCourseTitle(enrolledCourse);
-        setIsLoggedIn(true);
-        setRole('student');
-        setCurrentStudentId(student.id);
-        setActive('Student Dashboard');
+        applyAuthenticatedStudent(student, 'Student Dashboard');
         return { ok: true };
       }
       const failedMessage = recordFailedLoginAttempt(loginRole, normalizedUsername);
@@ -7629,11 +7729,8 @@ export default function App() {
   };
 
   const logout = () => {
-    setIsLoggedIn(false);
-    setRole(null);
-    setCurrentStudentId(null);
-    setSelectedCourseTitle(defaultCourseTitle);
-    setActive('Home');
+    clearAuthenticatedView('Home');
+    void studentSession?.signOut();
   };
 
   useEffect(() => {
@@ -7641,14 +7738,13 @@ export default function App() {
     let lastActivityAt = Date.now();
     const refreshActivity = () => {
       lastActivityAt = Date.now();
+      if (authenticatedRole.current === 'student') studentSession?.touch();
     };
     const checkSession = () => {
-      if (Date.now() - lastActivityAt < sessionTimeoutMs) return;
-      setIsLoggedIn(false);
-      setRole(null);
-      setCurrentStudentId(null);
-      setSelectedCourseTitle(defaultCourseTitle);
-      setActive('Home');
+      const expired = authenticatedRole.current === 'student' && studentSession
+        ? studentSession.isExpired()
+        : Date.now() - lastActivityAt >= sessionTimeoutMs;
+      if (expired) logout();
     };
     const activityEvents: Array<keyof WindowEventMap> = ['mousemove', 'keydown', 'click', 'touchstart'];
     activityEvents.forEach((eventName) => window.addEventListener(eventName, refreshActivity, { passive: true }));
@@ -7658,6 +7754,16 @@ export default function App() {
       window.clearInterval(timer);
     };
   }, [isLoggedIn]);
+
+  if (isRestoringSession || sessionRestoreError) return (
+    <main className="grid min-h-screen place-items-center bg-[#07111b] px-6 text-slate-100">
+      <div role={sessionRestoreError ? 'alert' : 'status'} className="space-y-4 text-center">
+        <Lock className="mx-auto h-6 w-6 text-emerald-300" />
+        <p>{sessionRestoreError ? 'Unable to verify your session. Please check your connection.' : 'Signing you in...'}</p>
+        {sessionRestoreError && <button className={ui.btnPrimary} onClick={() => window.location.reload()}>Try again <ArrowRight className="h-4 w-4" /></button>}
+      </div>
+    </main>
+  );
 
   return (
     <Shell active={active} go={go} isLoggedIn={isLoggedIn} role={role} onLogout={logout} onEnroll={active === 'Full Stack Registration' ? () => document.getElementById('full-stack-registration')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) : () => openEnrollment()}>
