@@ -24,6 +24,36 @@ test('poster facts and dedicated route do not inherit an existing course fee or 
   assert.equal(fullStackCourse.fee, 900000);
   assert.equal(fullStackCourse.installment * 3, fullStackCourse.fee);
   assert.equal(fullStackCourse.earlyBirdFee, fullStackCourse.fee * 0.9);
+  assert.equal(fullStackCourse.weeks, 14);
+  assert.equal(fullStackCourse.lessonCount, 42);
+  assert.equal(fullStackCourse.learningHours, 84);
+  assert.equal(fullStackCourse.levels, 5);
+  assert.equal(fullStackCourse.capstones, 1);
+});
+
+test('catalog integration uses the new course identity and an unpublished curriculum without changing existing defaults', () => {
+  const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+  const tree = ts.createSourceFile('App.tsx', app, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const names = ['fullStackModules', 'courseCards', 'publicCourseSlugsByTitle', 'getCourseModulesByTitle', 'getCourseEnrollmentFee'];
+  const extracted = tree.statements.filter((node) => ts.isFunctionDeclaration(node) ? names.includes(node.name?.text) : ts.isVariableStatement(node) && node.declarationList.declarations.some((declaration) => names.includes(declaration.name.getText(tree)))).map((node) => node.getText(tree)).join('\n');
+  const context = { fullStackCourse, defaultCourseTitle: 'Existing course', mediaPlanningBuyingCourseTitle: 'Media course', capstoneSupportCourseTitle: 'Portfolio course', digitalMarketingLessons: ['Existing lesson'], mediaPlanningBuyingLessonCount: 73, mediaPlanningBuyingModuleLabel: 'Intro + 11 modules', defaultCourseTuitionFee: 620000, mediaPlanningBuyingTuitionFee: 620000, modules: [], mediaPlanningBuyingModules: [], capstoneSupportModules: [], exports: {} };
+  vm.runInNewContext(ts.transpileModule(extracted + '\nexports.result = { fullStackModules, courseCards, publicCourseSlugsByTitle, fee: getCourseEnrollmentFee(fullStackCourse.name), modules: getCourseModulesByTitle(fullStackCourse.name) };', { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText, context);
+  const result = context.exports.result;
+  assert.equal(result.courseCards[0].title, 'Existing course');
+  assert.equal(result.courseCards.filter((course) => course.title === fullStackCourse.name).length, 1);
+  assert.equal(result.publicCourseSlugsByTitle[fullStackCourse.name], fullStackCourse.id);
+  assert.equal(result.fee, 900000);
+  assert.deepEqual(Array.from(result.modules, (module) => module.title), ['Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5', 'Capstone']);
+  assert.ok(result.modules.every((module) => module.lessons.length === 0));
+  assert.match(app, /slug === fullStackCourse.id\) return \{ page: 'Full Stack Registration'/);
+  assert.match(app, /nextCourseTitle === fullStackCourse.name\) \{ go\('Full Stack Registration'\); return; \}/);
+  assert.match(app, /active === 'Lesson Player' && !fullStackLessonsPending/);
+  assert.ok(readFileSync(new URL('../public/sitemap.xml', import.meta.url), 'utf8').includes('/courses/full-stack-digital-marketer'));
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const structuredData = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  const courseList = structuredData['@graph'].find((item) => item['@type'] === 'ItemList');
+  const entry = courseList.itemListElement.find((item) => item.item.name === fullStackCourse.name);
+  assert.equal(entry.url, 'https://www.yehtetedu.com/courses/full-stack-digital-marketer');
 });
 
 test('validates student identity and contact consent before submitting', () => {

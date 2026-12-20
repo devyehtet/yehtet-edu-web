@@ -777,6 +777,12 @@ const capstoneSupportModules: CourseModule[] = [
   },
 ];
 
+// Reserve course structure without publishing invented titles or sample videos.
+const fullStackModules: CourseModule[] = [
+  ...Array.from({ length: fullStackCourse.levels }, (_, index) => ({ title: `Level ${index + 1}`, name: `Level ${index + 1}`, status: 'Locked' as const, progress: 0, lessons: [] })),
+  { title: 'Capstone', name: 'Capstone', status: 'Locked', progress: 0, lessons: [] },
+];
+
 const getCourseLessonCount = (courseModules: CourseModule[]) => courseModules.reduce((total, module) => total + module.lessons.length, 0);
 const mediaPlanningBuyingLessonCount = getCourseLessonCount(mediaPlanningBuyingModules);
 const mediaPlanningBuyingModuleLabel = 'Intro + 11 modules';
@@ -784,10 +790,12 @@ const mediaPlanningBuyingModuleLabel = 'Intro + 11 modules';
 const courseCards: CourseCardRecord[] = [
   { title: defaultCourseTitle, level: 'Beginner to Professional', lessons: `${digitalMarketingLessons.length} lessons`, modules: '8 modules' },
   { title: mediaPlanningBuyingCourseTitle, level: 'Intermediate to Professional', lessons: `${mediaPlanningBuyingLessonCount} topics`, modules: mediaPlanningBuyingModuleLabel },
+  { title: fullStackCourse.name, level: '14-week video course', lessons: `${fullStackCourse.lessonCount} lessons`, modules: '5 levels + 1 capstone' },
   { title: capstoneSupportCourseTitle, level: 'Project-based', lessons: 'Portfolio project', modules: 'Capstone module' },
 ];
 
 const courseVisualsByTitle: Record<string, CourseVisualRecord> = {
+  [fullStackCourse.name]: { imageUrl: fullStackCourse.cover, imageAlt: 'Full Stack Digital Marketer: 14 weeks, 42 lessons, 84 learning hours, five levels and one capstone', badge: 'Video course' },
   [defaultCourseTitle]: {
     imageUrl: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80',
     imageAlt: 'Digital marketing analytics dashboard on a laptop',
@@ -812,6 +820,16 @@ const growthResourcesImageUrl = 'https://images.unsplash.com/photo-1556761175-b4
 const practicalWorkshopImageUrl = 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1400&q=80';
 
 const courseDetailsByTitle: Record<string, CourseDetailConfig> = {
+  [fullStackCourse.name]: {
+    title: 'Full Stack Digital Marketer',
+    description: 'A 14-week video course: 42 lessons, 84 learning hours, five levels and one capstone.',
+    modules: fullStackModules,
+    metrics: [
+      { icon: PlayCircle, label: 'Lessons', value: `${fullStackCourse.lessonCount}`, detail: 'Video course' },
+      { icon: CalendarDays, label: 'Duration', value: `${fullStackCourse.weeks} weeks`, detail: `${fullStackCourse.learningHours} learning hours` },
+      { icon: BookOpen, label: 'Course structure', value: `${fullStackCourse.levels} levels`, detail: '1 capstone' },
+    ],
+  },
   [defaultCourseTitle]: {
     title: 'Digital Marketing — Beginner to Professional.',
     description: 'Start with foundation, continue through paid ads, SEO, analytics, optimization, and finish with your portfolio project.',
@@ -845,6 +863,7 @@ const courseDetailsByTitle: Record<string, CourseDetailConfig> = {
 };
 
 const publicCourseSlugsByTitle: Record<string, string> = {
+  [fullStackCourse.name]: fullStackCourse.id,
   [defaultCourseTitle]: 'digital-marketing-beginner-to-professional',
   [mediaPlanningBuyingCourseTitle]: 'digital-media-planning-buying',
 };
@@ -889,6 +908,7 @@ function readUrlRoute(): UrlRouteState {
   const [section, slug] = segments;
 
   if (section === 'enroll') {
+    if (slug === fullStackCourse.id) return { page: 'Full Stack Registration', courseTitle: fullStackCourse.name, enrollmentOpen: false };
     return {
       page: 'Course Detail',
       courseTitle: getCourseTitleFromRouteSlug(slug),
@@ -986,6 +1006,7 @@ const lessonDurationsByTitle: Record<string, string> = {
 };
 
 function getCourseModulesByTitle(courseTitle: string) {
+  if (courseTitle === fullStackCourse.name) return fullStackModules;
   if (courseTitle === mediaPlanningBuyingCourseTitle) return mediaPlanningBuyingModules;
   if (courseTitle === capstoneSupportCourseTitle) return capstoneSupportModules;
   return modules;
@@ -1867,7 +1888,7 @@ const homeBenefits: Array<{ title: string; text: string; icon: IconType }> = [
 
 const platformSignals: Array<{ label: string; value: string; detail: string }> = [
   { label: 'Student access', value: '50+', detail: 'Prepared accounts for enrolled learners' },
-  { label: 'Course paths', value: '2', detail: 'Digital Marketing and Media Buying' },
+  { label: 'Course paths', value: '3', detail: 'Digital Marketing, Media Buying, and Full Stack Digital Marketer' },
   { label: 'Lesson activity', value: 'Live', detail: 'Progress and questions stay organized by lesson' },
   { label: 'Payment plans', value: 'Clear', detail: 'Paid amounts, balances, and dates in one place' },
 ];
@@ -1928,6 +1949,11 @@ const courseCatalogDetails: Record<
     skills: string[];
   }
 > = {
+  [fullStackCourse.name]: {
+    duration: '14 weeks', credential: '1 capstone', workload: '84 learning hours',
+    outcome: 'A video course organized across five levels and one capstone.',
+    project: 'One capstone project', skills: ['SEO', 'Ads', 'GA4', 'Content'],
+  },
   [defaultCourseTitle]: {
     duration: '8 modules',
     credential: 'Certificate-ready',
@@ -2080,7 +2106,7 @@ const answerEngineTopics: Array<{ question: string; answer: string }> = [
   },
   {
     question: 'What courses are available?',
-    answer: 'The current public course paths cover Digital Marketing Beginner to Professional and Digital Media Planning & Buying, with portfolio support available as a practical capstone path.',
+    answer: 'The public course paths cover Digital Marketing Beginner to Professional, Digital Media Planning & Buying, and Full Stack Digital Marketer, with portfolio support available as a practical capstone path.',
   },
   {
     question: 'How does enrollment work?',
@@ -2439,6 +2465,7 @@ function formatMmk(amount: number) {
 }
 
 function getCourseEnrollmentFee(courseTitle: string) {
+  if (courseTitle === fullStackCourse.name) return fullStackCourse.fee;
   if (courseTitle === mediaPlanningBuyingCourseTitle) return mediaPlanningBuyingTuitionFee;
   if (courseTitle === capstoneSupportCourseTitle) return 0;
   return defaultCourseTuitionFee;
@@ -2875,7 +2902,7 @@ function HomePage({
       {/* Courses */}
       <section>
         <PageHeader eyebrow="Course catalog" title="Choose a course with clear outcomes." description="Each course shows the level, path, practical project, and skills students can expect before they enroll." />
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
+        <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {courseCards.map((course) => (
             <CourseCard key={course.title} course={course} onViewDetail={viewCourse} onEnroll={onEnroll} />
           ))}
@@ -3123,8 +3150,8 @@ function CourseCard({
     <div className={cx(ui.card, 'flex h-full flex-col overflow-hidden')}>
       <div className="-m-6 mb-5 sm:-m-8 sm:mb-6">
         <div className="lms-visual-dark relative aspect-[4/3] overflow-hidden bg-slate-950">
-          <img src={visual.imageUrl} alt={visual.imageAlt} className="h-full w-full object-cover" loading="lazy" />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
+          <img src={visual.imageUrl} alt={visual.imageAlt} className={course.title === fullStackCourse.name ? 'full-stack-cover-image' : 'h-full w-full object-cover'} loading="lazy" />
+          {course.title !== fullStackCourse.name && <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />}
           <div className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-950">
             {visual.badge}
           </div>
@@ -3534,11 +3561,7 @@ function CoursesPage({
         title="Available digital marketing courses."
         description="Choose a course, review the details, then log in to access the lessons assigned to your account."
       />
-      <section className="flex flex-wrap items-center justify-between gap-5 border-y border-emerald-300/25 py-6">
-        <div><p className="text-xs font-semibold text-amber-200">Starts 7 December 2026</p><h2 className="mt-2 text-xl font-bold text-white">Full Stack Digital Marketer</h2><p className="mt-2 text-sm text-slate-300">Live Session or Video Class · 900,000 MMK · 14 weeks</p></div>
-        <button type="button" onClick={() => go('Full Stack Registration')} className={ui.btnPrimary}>Register <ArrowRight className="h-4 w-4" /></button>
-      </section>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2">
         {courseCards.map((course) => (
           <CourseCard key={course.title} course={course} onViewDetail={viewCourse} onEnroll={onEnroll} />
         ))}
@@ -3581,6 +3604,8 @@ function CourseDetailPage({
         }
       />
 
+      {currentCourseTitle === fullStackCourse.name && <figure className="relative mx-auto aspect-video w-full max-w-3xl overflow-hidden bg-[#17161d]"><img className="full-stack-cover-image" src={fullStackCourse.cover} alt={courseVisualsByTitle[fullStackCourse.name].imageAlt} /></figure>}
+
       <section className="grid gap-3 sm:grid-cols-3">
         {courseDetail.metrics.map((metric) => (
           <Metric key={metric.label} icon={metric.icon} label={metric.label} value={metric.value} detail={metric.detail} />
@@ -3588,10 +3613,12 @@ function CourseDetailPage({
       </section>
 
       <section>
-        <PageHeader eyebrow="Curriculum" title="Course modules and lessons." description="Complete each module to unlock the next. Click a module to expand its lesson list." />
+        <PageHeader eyebrow="Curriculum" title="Course modules and lessons." description={currentCourseTitle === fullStackCourse.name ? 'Five levels and one capstone. Detailed lesson titles and videos will be published here when available.' : 'Complete each module to unlock the next. Click a module to expand its lesson list.'} />
         <div className="mt-8 space-y-3">
           {courseDetail.modules.map((module, index) => (
-            <ModuleAccordion key={module.title} module={module} index={index} />
+            currentCourseTitle === fullStackCourse.name && !module.lessons.length
+              ? <div key={module.title} className="flex items-center justify-between border-b border-white/10 py-4"><h3 className="text-base font-semibold">{module.title}</h3><span className="text-sm text-slate-400">Lessons not published yet</span></div>
+              : <ModuleAccordion key={module.title} module={module} index={index} />
           ))}
         </div>
       </section>
@@ -7300,6 +7327,7 @@ export default function App() {
   const [enrollmentCourseTitle, setEnrollmentCourseTitle] = useState(() => readUrlRoute().courseTitle || defaultCourseTitle);
   const currentStudent = students.find((student) => student.id === currentStudentId) || null;
   const selectedCourseLessons = getCourseLessons(selectedCourseTitle, lessons);
+  const fullStackLessonsPending = selectedCourseTitle === fullStackCourse.name && selectedCourseLessons.length === 0;
 
   useEffect(() => {
     const desired = buildCurrentPath(active, selectedCourseTitle, isEnrollmentOpen, enrollmentCourseTitle);
@@ -7522,6 +7550,7 @@ export default function App() {
 
   const openEnrollment = (courseTitle = selectedCourseTitle) => {
     const nextCourseTitle = courseTitle || selectedCourseTitle || defaultCourseTitle;
+    if (nextCourseTitle === fullStackCourse.name) { go('Full Stack Registration'); return; }
     setSelectedCourseTitle(nextCourseTitle);
     setEnrollmentCourseTitle(nextCourseTitle);
     setActive('Course Detail');
@@ -7535,6 +7564,7 @@ export default function App() {
   };
 
   const handleEnrollmentCourseChange = (courseTitle: string) => {
+    if (courseTitle === fullStackCourse.name) { go('Full Stack Registration'); return; }
     setEnrollmentCourseTitle(courseTitle);
     setSelectedCourseTitle(courseTitle);
   };
@@ -7639,8 +7669,9 @@ export default function App() {
       {active === 'Course Detail' && <CourseDetailPage go={go} courseTitle={selectedCourseTitle} onEnroll={openEnrollment} />}
       {active === 'Full Stack Registration' && <FullStackRegistrationPage endpoint={registrationFormEndpoint} onBack={() => go('Courses')} />}
       {active === 'Admin Panel' && <AdminPanelPage go={go} meetings={liveMeetings} setMeetings={setLiveMeetings} onJoinMeeting={setActiveMeetingId} lessons={lessons} setLessons={setLessons} students={students} setStudents={setStudents} tuitionPayments={tuitionPayments} studentProgressById={studentProgressById} lessonComments={lessonComments} onUpdateComment={updateLessonComment} onDeleteComment={deleteLessonComment} />}
-      {active === 'Student Dashboard' && <StudentDashboardPage go={go} courseTitle={selectedCourseTitle} learningProgress={learningProgress} lessons={selectedCourseLessons} payment={currentStudent ? getStudentTuitionPayment(currentStudent, tuitionPayments) : undefined} />}
-      {active === 'Lesson Player' && <LessonPlayerPage go={go} courseTitle={selectedCourseTitle} learningProgress={learningProgress} setLearningProgress={setLearningProgress} lessons={selectedCourseLessons} currentStudent={currentStudent} lessonComments={lessonComments} setLessonComments={setLessonComments} onUpdateComment={updateLessonComment} onDeleteComment={deleteLessonComment} />}
+      {fullStackLessonsPending && (active === 'Student Dashboard' || active === 'Lesson Player') && <section className={ui.page}><PageHeader eyebrow="Full Stack Digital Marketer" title="Lessons are being prepared." description="Your course videos and detailed curriculum have not been published yet." /><button onClick={() => go('Course Detail')} className={ui.btnGhost}>Course overview <ArrowRight className="h-4 w-4" /></button></section>}
+      {active === 'Student Dashboard' && !fullStackLessonsPending && <StudentDashboardPage go={go} courseTitle={selectedCourseTitle} learningProgress={learningProgress} lessons={selectedCourseLessons} payment={currentStudent ? getStudentTuitionPayment(currentStudent, tuitionPayments) : undefined} />}
+      {active === 'Lesson Player' && !fullStackLessonsPending && <LessonPlayerPage go={go} courseTitle={selectedCourseTitle} learningProgress={learningProgress} setLearningProgress={setLearningProgress} lessons={selectedCourseLessons} currentStudent={currentStudent} lessonComments={lessonComments} setLessonComments={setLessonComments} onUpdateComment={updateLessonComment} onDeleteComment={deleteLessonComment} />}
       {active === 'Quiz' && <QuizPage go={go} />}
       {active === 'Assignments' && <AssignmentsPage go={go} />}
       {active === 'Resources' && <ResourcesPage go={go} />}

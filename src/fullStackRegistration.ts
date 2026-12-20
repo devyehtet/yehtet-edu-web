@@ -9,6 +9,12 @@ export const fullStackCourse = {
   installment: 300000,
   earlyBirdFee: 810000,
   poster: '/full-stack-digital-marketer-2026.png',
+  cover: '/full-stack-digital-marketer-cover.png',
+  weeks: 14,
+  lessonCount: 42,
+  learningHours: 84,
+  levels: 5,
+  capstones: 1,
 } as const;
 
 export type FullStackRegistration = {
