@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import vm from 'node:vm';
+import React, { useEffect, useRef } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import ts from 'typescript';
+
+const orientationSource = readFileSync(new URL('../src/fullStackOrientation.ts', import.meta.url), 'utf8');
+const orientationOutput = ts.transpileModule(orientationSource, { compilerOptions: { module: ts.ModuleKind.ES2022 } }).outputText;
+const { fullStackOrientation, getLoomEmbedUrl, isSelfReportedOrientation } = await import(`data:text/javascript;base64,${Buffer.from(orientationOutput).toString('base64')}`);
+const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+const tree = ts.createSourceFile('App.tsx', app, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+function extract(names) {
+  return tree.statements.filter((node) => ts.isFunctionDeclaration(node) ? names.includes(node.name?.text) : ts.isVariableStatement(node) && node.declarationList.declarations.some((declaration) => names.includes(declaration.name.getText(tree)))).map((node) => node.getText(tree)).join('\n');
+}
+const fullStackCourse = { name: 'Full Stack Digital Marketer', lessonCount: 42 };
+const scope = {
+  exports: {}, URL, React, useEffect, useRef, fullStackCourse, fullStackOrientation,
+  getLoomEmbedUrl, isSelfReportedOrientation, lessonCatalog: [],
+  sampleLessonVideoUrl: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+  cx: (...values) => values.filter(Boolean).join(' '), ui: { btnPrimary: 'primary' },
+  PlayCircle: () => null, CheckCircle2: () => null,
+};
+const names = ['sanitizeLessonVideoUrl', 'normalizeLessonVideoUrl', 'getTrustedHttpsUrl', 'getVimeoVideoId', 'getVimeoPrivateHash', 'isVimeoLessonUrl', 'getEmbeddableLessonUrl', 'getLessonVideoUrl', 'LessonVideoStage', 'getCompletedSet', 'isLessonUnlocked', 'getCompletedLessonCount', 'getCourseProgressPercent', 'getModuleLearningState'];
+vm.runInNewContext(ts.transpileModule(extract(names) + `\nexports.api = { ${names.join(', ')} };`, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React } }).outputText, scope);
+const api = scope.exports.api;
+const lessons = fullStackOrientation.map((lesson, index) => ({ ...lesson, courseTitle: fullStackCourse.name, moduleTitle: 'Getting Started', moduleIndex: 0, globalIndex: index, requiredWatchPercentage: 80, duration: 'Orientation video' }));
+
+test('owner-supplied orientation videos have stable IDs and preserve their intended order', () => {
+  assert.deepEqual(fullStackOrientation.map((lesson) => lesson.title), ['Full Stack Digital Marketer Intro', 'How to Learn in Class']);
+  assert.equal(fullStackOrientation[0].videoUrl, 'https://www.loom.com/share/1499f06283254536a17a15b2c434bb0f');
+  assert.equal(fullStackOrientation[1].videoUrl, 'https://www.loom.com/share/8ba883406535481ab2a99135162800f8');
+  assert.equal(new Set(fullStackOrientation.map((lesson) => lesson.id)).size, 2);
+});
+
+test('Loom URL parsing allows only HTTPS Loom share/embed IDs and strips unrelated parameters', () => {
+  for (const lesson of lessons) {
+    const embedded = getLoomEmbedUrl(lesson.videoUrl);
+    assert.equal(embedded, lesson.videoUrl.replace('/share/', '/embed/'));
+    assert.equal(api.getEmbeddableLessonUrl(lesson.videoUrl + '?sid=tracking'), embedded);
+    assert.equal(api.sanitizeLessonVideoUrl(lesson.videoUrl), lesson.videoUrl);
+  }
+  for (const url of ['http://www.loom.com/share/1499f06283254536a17a15b2c434bb0f', 'https://loom.com.evil.test/share/1499f06283254536a17a15b2c434bb0f', 'https://evil.loom.com/share/1499f06283254536a17a15b2c434bb0f', 'javascript:alert(1)', 'https://www.loom.com/share/invalid', 'https://user@www.loom.com/share/1499f06283254536a17a15b2c434bb0f', 'https://www.loom.com/embed/1499f06283254536a17a15b2c434bb0f/extra']) {
+    assert.equal(getLoomEmbedUrl(url), null, url);
+  }
+});
+
+test('self-reported completion is limited to the two matching Full Stack orientation records', () => {
+  assert.equal(isSelfReportedOrientation(lessons[0]), true);
+  for (const override of [{ id: 'old-lesson' }, { courseTitle: 'Existing course' }, { videoUrl: lessons[1].videoUrl }, { videoUrl: 'https://vimeo.com/1245528625' }]) {
+    assert.equal(isSelfReportedOrientation({ ...lessons[0], ...override }), false);
+  }
+});
+
+test('student stage renders an embedded Loom player and explicit self-report action, not an MP4 or fake watch percentage', () => {
+  for (const lesson of lessons) {
+    const html = renderToStaticMarkup(React.createElement(api.LessonVideoStage, { lesson, courseProgress: 0, watchedPercent: 0, isCompleted: false, onProgressChange() {}, onComplete() {} }));
+    assert.match(html, /<iframe/);
+    assert.ok(html.includes(getLoomEmbedUrl(lesson.videoUrl)));
+    assert.doesNotMatch(html, /<video|flower\.mp4|Current watch progress/);
+    assert.match(html, /Completion is self-reported/);
+    assert.match(html, /I have watched this video/);
+    assert.doesNotMatch(html, /disabled/);
+  }
+});
+
+test('existing Vimeo player still requires its configured watch percentage', () => {
+  const lesson = { ...lessons[0], id: 'existing', courseTitle: 'Existing course', videoUrl: 'https://vimeo.com/1245528625' };
+  const html = renderToStaticMarkup(React.createElement(api.LessonVideoStage, { lesson, courseProgress: 0, watchedPercent: 0, isCompleted: false, onProgressChange() {}, onComplete() {} }));
+  assert.match(html, /https:\/\/player.vimeo.com\/video\/1245528625/);
+  assert.match(html, /Watch 80% to complete/);
+  assert.match(html, /disabled/);
+  assert.doesNotMatch(html, /self-reported|I have watched/);
+});
+
+test('orientation completes in order without completing the 42 unpublished core lessons', () => {
+  const progress = { completedLessonIds: [], watchProgressByLessonId: {} };
+  assert.equal(api.isLessonUnlocked(lessons[0], progress, lessons), true);
+  assert.equal(api.isLessonUnlocked(lessons[1], progress, lessons), false);
+  progress.completedLessonIds.push(lessons[0].id);
+  assert.equal(api.isLessonUnlocked(lessons[1], progress, lessons), true);
+  progress.completedLessonIds.push(lessons[1].id);
+  assert.equal(api.getCourseProgressPercent(progress, lessons), 5);
+  assert.equal(api.getModuleLearningState(0, progress, lessons).status, 'Completed');
+  assert.equal(api.getModuleLearningState(1, progress, lessons).status, 'Locked');
+  assert.equal(api.getCourseProgressPercent(progress, lessons.map((lesson) => ({ ...lesson, courseTitle: 'Existing course' }))), 100);
+  assert.match(app, /!isSelfReportedOrientation\(activeLesson\) \? \{ \[activeLesson.id\]: 100 \} : \{\}/);
+});
+
+test('public course only lists orientation titles; enrolled player and admin preview support Loom', () => {
+  const component = extract(['CourseDetailPage']);
+  assert.match(component, /courseDetail.modules.map/);
+  assert.doesNotMatch(component, /<iframe|<video|lesson.videoUrl/);
+  const catalog = extract(['lessonCatalog']);
+  assert.match(catalog, /fullStackOrientation\.map/);
+  assert.doesNotMatch(catalog, /buildLessonCatalogForCourse\(fullStack/);
+  assert.match(app, /isVimeoLessonUrl\(selectedVideoUrl\) \|\| Boolean\(getLoomEmbedUrl\(selectedVideoUrl\)\)/);
+});

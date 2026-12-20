@@ -16,6 +16,8 @@ function compile(path, dependencies = {}) {
 }
 const contact = compile('../src/enrollmentContact.ts');
 const { fullStackCourse, validateFullStackRegistration, createFullStackRegistrationPayload } = compile('../src/fullStackRegistration.ts', { './enrollmentContact': contact });
+const { fullStackCurriculum } = compile('../src/fullStackCurriculum.ts');
+const { fullStackOrientation } = compile('../src/fullStackOrientation.ts');
 const valid = { mode: 'live', name: 'Test Student', email: 'STUDENT@example.com', country: 'Myanmar', phone: '09900000000', contact: 'Viber', plan: 'full', earlyBird: false, note: '', consent: true, website: '' };
 
 test('poster facts and dedicated route do not inherit an existing course fee or intake', () => {
@@ -26,25 +28,33 @@ test('poster facts and dedicated route do not inherit an existing course fee or 
   assert.equal(fullStackCourse.earlyBirdFee, fullStackCourse.fee * 0.9);
   assert.equal(fullStackCourse.weeks, 14);
   assert.equal(fullStackCourse.lessonCount, 42);
+  assert.equal(fullStackCourse.labs, 40);
+  assert.equal(fullStackCourse.coursePath, '/courses/full-stack-digital-marketer');
   assert.equal(fullStackCourse.learningHours, 84);
   assert.equal(fullStackCourse.levels, 5);
   assert.equal(fullStackCourse.capstones, 1);
 });
 
-test('catalog integration uses the new course identity and an unpublished curriculum without changing existing defaults', () => {
+test('catalog uses the sourced curriculum without changing existing defaults or publishing sample videos', () => {
   const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
   const tree = ts.createSourceFile('App.tsx', app, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const names = ['fullStackModules', 'courseCards', 'publicCourseSlugsByTitle', 'getCourseModulesByTitle', 'getCourseEnrollmentFee'];
   const extracted = tree.statements.filter((node) => ts.isFunctionDeclaration(node) ? names.includes(node.name?.text) : ts.isVariableStatement(node) && node.declarationList.declarations.some((declaration) => names.includes(declaration.name.getText(tree)))).map((node) => node.getText(tree)).join('\n');
   const context = { fullStackCourse, defaultCourseTitle: 'Existing course', mediaPlanningBuyingCourseTitle: 'Media course', capstoneSupportCourseTitle: 'Portfolio course', digitalMarketingLessons: ['Existing lesson'], mediaPlanningBuyingLessonCount: 73, mediaPlanningBuyingModuleLabel: 'Intro + 11 modules', defaultCourseTuitionFee: 620000, mediaPlanningBuyingTuitionFee: 620000, modules: [], mediaPlanningBuyingModules: [], capstoneSupportModules: [], exports: {} };
+  context.fullStackCurriculum = fullStackCurriculum;
+  context.fullStackOrientation = fullStackOrientation;
   vm.runInNewContext(ts.transpileModule(extracted + '\nexports.result = { fullStackModules, courseCards, publicCourseSlugsByTitle, fee: getCourseEnrollmentFee(fullStackCourse.name), modules: getCourseModulesByTitle(fullStackCourse.name) };', { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText, context);
   const result = context.exports.result;
   assert.equal(result.courseCards[0].title, 'Existing course');
   assert.equal(result.courseCards.filter((course) => course.title === fullStackCourse.name).length, 1);
   assert.equal(result.publicCourseSlugsByTitle[fullStackCourse.name], fullStackCourse.id);
   assert.equal(result.fee, 900000);
-  assert.deepEqual(Array.from(result.modules, (module) => module.title), ['Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5', 'Capstone']);
-  assert.ok(result.modules.every((module) => module.lessons.length === 0));
+  assert.deepEqual(Array.from(result.modules, (module) => module.title), ['Getting Started', 'Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5']);
+  assert.deepEqual(Array.from(result.modules, (module) => module.lessons.length), [2, 6, 12, 6, 12, 6]);
+  assert.equal(result.modules.slice(1).reduce((count, module) => count + module.lessons.length, 0), 42);
+  const catalog = tree.statements.find((node) => ts.isVariableStatement(node) && node.declarationList.declarations.some((declaration) => declaration.name.getText(tree) === 'lessonCatalog')).getText(tree);
+  assert.match(catalog, /fullStackOrientation\.map/);
+  assert.doesNotMatch(catalog, /buildLessonCatalogForCourse\(fullStack/);
   assert.match(app, /slug === fullStackCourse.id\) return \{ page: 'Full Stack Registration'/);
   assert.match(app, /nextCourseTitle === fullStackCourse.name\) \{ go\('Full Stack Registration'\); return; \}/);
   assert.match(app, /active === 'Lesson Player' && !fullStackLessonsPending/);

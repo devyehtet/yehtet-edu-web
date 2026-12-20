@@ -8,6 +8,9 @@ import { getPublishedVideoUpdate, googleAdsEcosystemVideoUrl } from './lessonVid
 import { getEnrollmentTransport, getPaymentSlipError, paymentSlipAccept, submitEnrollmentRequest } from './enrollmentSubmission';
 import FullStackRegistrationPage from './FullStackRegistrationPage';
 import { fullStackCourse } from './fullStackRegistration';
+import StudentCourseShelf from './StudentCourseShelf';
+import { fullStackCurriculum, fullStackSkills } from './fullStackCurriculum';
+import { fullStackOrientation, getLoomEmbedUrl, isSelfReportedOrientation } from './fullStackOrientation';
 import { enrollmentPhoneCountries, formatEnrollmentPhone, getEnrollmentPhoneCountry, isValidEnrollmentName, isValidEnrollmentPhone } from './enrollmentContact';
 import {
   ArrowRight,
@@ -274,6 +277,7 @@ const publicNavItems: NavItem[] = [
 
 const studentNavItems: NavItem[] = [
   { label: 'Dashboard', target: 'Student Dashboard' },
+  { label: 'Courses', target: 'Courses' },
   { label: 'Lessons', target: 'Lesson Player' },
   { label: 'Assignments', target: 'Assignments' },
   { label: 'Resources', target: 'Resources' },
@@ -779,11 +783,14 @@ const capstoneSupportModules: CourseModule[] = [
   },
 ];
 
-// Reserve course structure without publishing invented titles or sample videos.
-const fullStackModules: CourseModule[] = [
-  ...Array.from({ length: fullStackCourse.levels }, (_, index) => ({ title: `Level ${index + 1}`, name: `Level ${index + 1}`, status: 'Locked' as const, progress: 0, lessons: [] })),
-  { title: 'Capstone', name: 'Capstone', status: 'Locked', progress: 0, lessons: [] },
-];
+// Public curriculum only; videos are published separately in the lesson catalog.
+const fullStackModules: CourseModule[] = [{
+  title: 'Getting Started', name: 'Course orientation', status: 'Locked', progress: 0,
+  lessons: fullStackOrientation.map((lesson) => lesson.title),
+}, ...fullStackCurriculum.map((level) => ({
+  title: `Level ${level.level}`, name: level.name, status: 'Locked', progress: 0,
+  lessons: level.lessons.map((lesson) => lesson.title),
+} as CourseModule))];
 
 const getCourseLessonCount = (courseModules: CourseModule[]) => courseModules.reduce((total, module) => total + module.lessons.length, 0);
 const mediaPlanningBuyingLessonCount = getCourseLessonCount(mediaPlanningBuyingModules);
@@ -824,10 +831,10 @@ const practicalWorkshopImageUrl = 'https://images.unsplash.com/photo-1552664730-
 const courseDetailsByTitle: Record<string, CourseDetailConfig> = {
   [fullStackCourse.name]: {
     title: 'Full Stack Digital Marketer',
-    description: 'A 14-week video course: 42 lessons, 84 learning hours, five levels and one capstone.',
+    description: 'Build a complete marketing skill set across strategy, content, SEO, analytics, paid media, email, and AI. 42 lessons, 40 hands-on labs, and one capstone across 14 weeks.',
     modules: fullStackModules,
     metrics: [
-      { icon: PlayCircle, label: 'Lessons', value: `${fullStackCourse.lessonCount}`, detail: 'Video course' },
+      { icon: PlayCircle, label: 'Lessons', value: `${fullStackCourse.lessonCount}`, detail: `${fullStackCourse.labs} hands-on labs` },
       { icon: CalendarDays, label: 'Duration', value: `${fullStackCourse.weeks} weeks`, detail: `${fullStackCourse.learningHours} learning hours` },
       { icon: BookOpen, label: 'Course structure', value: `${fullStackCourse.levels} levels`, detail: '1 capstone' },
     ],
@@ -919,9 +926,10 @@ function readUrlRoute(): UrlRouteState {
   }
 
   if (section === 'courses' && slug) {
+    const courseTitle = getCourseTitleFromRouteSlug(slug);
     return {
-      page: 'Course Detail',
-      courseTitle: getCourseTitleFromRouteSlug(slug),
+      page: courseTitle === fullStackCourse.name ? 'Student Dashboard' : 'Course Detail',
+      courseTitle,
       enrollmentOpen: false,
     };
   }
@@ -1058,6 +1066,12 @@ const lessonCatalog: LessonRecord[] = [
   ...buildLessonCatalogForCourse(defaultCourseTitle, modules, defaultLessonVideoUrls),
   ...buildLessonCatalogForCourse(mediaPlanningBuyingCourseTitle, mediaPlanningBuyingModules, mediaPlanningBuyingVideoUrls),
   ...buildLessonCatalogForCourse(capstoneSupportCourseTitle, capstoneSupportModules),
+  ...fullStackOrientation.map((lesson, index) => ({
+    ...lesson, courseTitle: fullStackCourse.name,
+    moduleTitle: 'Getting Started', moduleName: 'Course orientation', moduleIndex: 0,
+    lessonIndex: index, globalIndex: index, duration: 'Orientation video',
+    resource: 'Course curriculum', resourceUrl: undefined, requiredWatchPercentage: 80,
+  })),
 ];
 
 function getCourseLessons(courseTitle: string, allLessons: LessonRecord[]) {
@@ -1239,6 +1253,8 @@ function getVimeoPrivateHash(rawUrl: string, videoId: string) {
 
 function getEmbeddableLessonUrl(rawUrl: string, playerId?: string) {
   const videoUrl = normalizeLessonVideoUrl(rawUrl);
+  const loomUrl = getLoomEmbedUrl(videoUrl);
+  if (loomUrl) return loomUrl;
   const vimeoId = getVimeoVideoId(videoUrl);
   if (!vimeoId) return videoUrl;
   const url = new URL(`https://player.vimeo.com/video/${vimeoId}`);
@@ -1378,6 +1394,7 @@ function sanitizeResourceUrl(rawUrl: string | undefined) {
 }
 
 function sanitizeLessonVideoUrl(rawUrl: string | undefined) {
+  if (rawUrl && getLoomEmbedUrl(rawUrl)) return rawUrl.trim();
   const vimeoUrl = getTrustedHttpsUrl(rawUrl, ['vimeo.com', 'player.vimeo.com']);
   if (vimeoUrl) return vimeoUrl;
   const sampleUrl = getTrustedHttpsUrl(rawUrl, ['interactive-examples.mdn.mozilla.net']);
@@ -1871,7 +1888,9 @@ function getCompletedLessonCount(progress: LearningProgress, lessons: LessonReco
 
 function getCourseProgressPercent(progress: LearningProgress, lessons: LessonRecord[] = lessonCatalog) {
   if (lessons.length === 0) return 0;
-  return Math.round((getCompletedLessonCount(progress, lessons) / lessons.length) * 100);
+  const total = lessons.every((lesson) => lesson.courseTitle === fullStackCourse.name)
+    ? Math.max(lessons.length, fullStackCourse.lessonCount + fullStackOrientation.length) : lessons.length;
+  return Math.round((getCompletedLessonCount(progress, lessons) / total) * 100);
 }
 
 function isLessonUnlocked(lesson: LessonRecord, progress: LearningProgress, lessons: LessonRecord[] = lessonCatalog) {
@@ -1886,7 +1905,7 @@ function getModuleLearningState(moduleIndex: number, progress: LearningProgress,
   const completedCount = moduleLessons.filter((lesson) => completed.has(lesson.id)).length;
   const progressValue = moduleLessons.length ? Math.round((completedCount / moduleLessons.length) * 100) : 0;
   const unlocked = moduleLessons.some((lesson) => isLessonUnlocked(lesson, progress, lessons));
-  const status = completedCount === moduleLessons.length ? 'Completed' : unlocked ? 'In progress' : 'Locked';
+  const status = moduleLessons.length > 0 && completedCount === moduleLessons.length ? 'Completed' : unlocked ? 'In progress' : 'Locked';
   return { completedCount, progressValue, status };
 }
 
@@ -1969,8 +1988,8 @@ const courseCatalogDetails: Record<
 > = {
   [fullStackCourse.name]: {
     duration: '14 weeks', credential: '1 capstone', workload: '84 learning hours',
-    outcome: 'A video course organized across five levels and one capstone.',
-    project: 'One capstone project', skills: ['SEO', 'Ads', 'GA4', 'Content'],
+    outcome: 'Plan, create, measure, and pitch a complete digital marketing campaign.',
+    project: 'One portfolio-ready campaign pitch', skills: [...fullStackSkills],
   },
   [defaultCourseTitle]: {
     duration: '8 modules',
@@ -2404,6 +2423,14 @@ function getStudentCourses(student: Student) {
   return Array.from(new Set(courses.filter(Boolean)));
 }
 
+function canStudentOpenCourse(student: Student | null, courseTitle: string) {
+  return Boolean(student && student.status === 'Active' && getStudentCourses(student).includes(courseTitle));
+}
+
+function getClassroomCourses(enrolledCourses: string[]) {
+  return courseCards.filter((course) => enrolledCourses.includes(course.title));
+}
+
 function getPrimaryStudentCourse(student: Student) {
   return [...getStudentCourses(student)].reverse().find((courseTitle) => courseDetailsByTitle[courseTitle]) || defaultCourseTitle;
 }
@@ -2593,8 +2620,10 @@ function cx(...classes: Array<string | false | null | undefined>) {
   return classes.filter(Boolean).join(' ');
 }
 
-function getNextPage(page: PageName, isLoggedIn: boolean, role: Role): PageName {
+function getNextPage(page: PageName, isLoggedIn: boolean, role: Role, courseTitle?: string): PageName {
+  if (page === 'Course Detail' && courseTitle === fullStackCourse.name) page = 'Student Dashboard';
   if (!isLoggedIn && protectedPages.includes(page)) return 'Login';
+  if (isLoggedIn && page === 'Login') return role === 'admin' ? 'Admin Panel' : 'Student Dashboard';
   if (isLoggedIn && role === 'student' && adminOnlyPages.includes(page)) return 'Student Dashboard';
   return page;
 }
@@ -2828,17 +2857,14 @@ function BackLink({ go, to, label }: { go: (v: PageName) => void; to: PageName; 
 
 function HomePage({
   go,
-  onSelectCourse,
+  onViewCourse,
   onEnroll,
 }: {
   go: (v: PageName) => void;
-  onSelectCourse: (courseTitle: string) => void;
+  onViewCourse: (courseTitle: string) => void;
   onEnroll: (courseTitle?: string) => void;
 }) {
-  const viewCourse = (courseTitle: string) => {
-    onSelectCourse(courseTitle);
-    go('Course Detail');
-  };
+  const viewCourse = onViewCourse;
 
   return (
     <div className={ui.page}>
@@ -3156,10 +3182,14 @@ function CourseCard({
   course,
   onViewDetail,
   onEnroll,
+  enrolled = false,
+  onContinue,
 }: {
   course: CourseCardRecord;
   onViewDetail: (courseTitle: string) => void;
   onEnroll: (courseTitle?: string) => void;
+  enrolled?: boolean;
+  onContinue?: (courseTitle: string) => void;
 }) {
   const visual = courseVisualsByTitle[course.title] || courseVisualsByTitle[defaultCourseTitle];
   const catalog = courseCatalogDetails[course.title] || courseCatalogDetails[defaultCourseTitle];
@@ -3211,12 +3241,12 @@ function CourseCard({
       </div>
       <p className="mt-5 text-xs font-medium uppercase tracking-[0.14em] text-emerald-300">{course.modules}</p>
       <div className="mt-6 flex flex-wrap gap-3">
-        <button onClick={() => onEnroll(course.title)} className={cx(ui.btnPrimary, 'px-5 py-2.5')}>
-          Enroll
+        <button onClick={() => course.title === fullStackCourse.name ? onViewDetail(course.title) : enrolled && onContinue ? onContinue(course.title) : onEnroll(course.title)} className={cx(ui.btnPrimary, 'px-5 py-2.5')}>
+          {enrolled || course.title === fullStackCourse.name ? 'Open class' : 'Enroll'}
         </button>
-        <button onClick={() => onViewDetail(course.title)} className={cx(ui.btnSubtle, 'px-5')}>
+        {course.title !== fullStackCourse.name && <button onClick={() => onViewDetail(course.title)} className={cx(ui.btnSubtle, 'px-5')}>
           View detail <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
-        </button>
+        </button>}
       </div>
     </div>
   );
@@ -3560,28 +3590,31 @@ function RuleCard({ title, items }: { title: string; items: string[] }) {
 
 function CoursesPage({
   go,
-  onSelectCourse,
+  onViewCourse,
   onEnroll,
+  enrolledCourses,
+  onOpenCourse,
+  isLoggedIn,
 }: {
   go: (v: PageName) => void;
-  onSelectCourse: (courseTitle: string) => void;
+  onViewCourse: (courseTitle: string) => void;
   onEnroll: (courseTitle?: string) => void;
+  enrolledCourses: string[];
+  onOpenCourse: (courseTitle: string) => void;
+  isLoggedIn: boolean;
 }) {
-  const viewCourse = (courseTitle: string) => {
-    onSelectCourse(courseTitle);
-    go('Course Detail');
-  };
+  const viewCourse = onViewCourse;
 
   return (
     <div className={ui.page}>
       <PageHeader
         eyebrow="Courses"
-        title="Available digital marketing courses."
-        description="Choose a course, review the details, then log in to access the lessons assigned to your account."
+        title={isLoggedIn ? 'My courses' : 'Available digital marketing courses.'}
+        description={isLoggedIn ? 'Continue the classes assigned to your student account.' : 'Choose a course and review its curriculum. One student account gives access to all your enrolled classes.'}
       />
       <div className="grid gap-4 sm:grid-cols-2">
-        {courseCards.map((course) => (
-          <CourseCard key={course.title} course={course} onViewDetail={viewCourse} onEnroll={onEnroll} />
+        {(isLoggedIn ? getClassroomCourses(enrolledCourses) : courseCards).map((course) => (
+          <CourseCard key={course.title} course={course} onViewDetail={viewCourse} onEnroll={onEnroll} enrolled={enrolledCourses.includes(course.title)} onContinue={onOpenCourse} />
         ))}
       </div>
     </div>
@@ -3596,47 +3629,48 @@ function CourseDetailPage({
   go,
   courseTitle,
   onEnroll,
+  isLoggedIn,
+  hasAccess,
+  onOpenCourse,
 }: {
   go: (v: PageName) => void;
   courseTitle: string;
   onEnroll: (courseTitle?: string) => void;
+  isLoggedIn: boolean;
+  hasAccess: boolean;
+  onOpenCourse: (courseTitle: string) => void;
 }) {
   const currentCourseTitle = courseDetailsByTitle[courseTitle] ? courseTitle : defaultCourseTitle;
   const courseDetail = courseDetailsByTitle[currentCourseTitle] || courseDetailsByTitle[defaultCourseTitle];
 
   return (
     <div className={ui.page}>
-      <PageHeader
-        eyebrow="Course detail"
-        title={courseDetail.title}
-        description={courseDetail.description}
-        actions={
-          <>
-            <button onClick={() => onEnroll(currentCourseTitle)} className={ui.btnPrimary}>
-              Enroll this course <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
-            </button>
-            <button onClick={() => go('Login')} className={ui.btnGhost}>
-              Student login
-            </button>
-          </>
-        }
-      />
+      <header className="grid items-center gap-6 border-b border-white/10 pb-7 md:grid-cols-[minmax(0,1fr)_240px]">
+        <div className="min-w-0">
+          <button type="button" onClick={() => go(isLoggedIn ? 'Student Dashboard' : 'Courses')} className="mb-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-slate-300"><ArrowLeft className="h-4 w-4" />{isLoggedIn ? 'My learning' : 'All courses'}</button>
+          <p className="text-xs font-semibold text-emerald-300">Course overview</p>
+          <h1 className="mt-3 text-2xl font-bold leading-tight text-white sm:text-3xl">{courseDetail.title}</h1>
+          <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-300">{courseDetail.description}</p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <button type="button" onClick={() => hasAccess ? onOpenCourse(currentCourseTitle) : onEnroll(currentCourseTitle)} className={ui.btnPrimary}>{hasAccess ? 'Open class' : 'Enroll this course'}<ArrowRight className="h-4 w-4" /></button>
+            {!isLoggedIn && <button type="button" onClick={() => onOpenCourse(currentCourseTitle)} className={ui.btnSubtle}>Already enrolled? Sign in</button>}
+          </div>
+        </div>
+        <img src={courseVisualsByTitle[currentCourseTitle]?.imageUrl} alt={courseVisualsByTitle[currentCourseTitle]?.imageAlt} className="hidden aspect-video w-full rounded-lg bg-[#17161d] object-contain md:block" />
+      </header>
 
-      {currentCourseTitle === fullStackCourse.name && <figure className="relative mx-auto aspect-video w-full max-w-3xl overflow-hidden bg-[#17161d]"><img className="full-stack-cover-image" src={fullStackCourse.cover} alt={courseVisualsByTitle[fullStackCourse.name].imageAlt} /></figure>}
-
-      <section className="grid gap-3 sm:grid-cols-3">
+      <section className="grid grid-cols-3 gap-3 border-b border-white/10 pb-6 sm:gap-6" aria-label="Course facts">
         {courseDetail.metrics.map((metric) => (
           <Metric key={metric.label} icon={metric.icon} label={metric.label} value={metric.value} detail={metric.detail} />
         ))}
       </section>
 
       <section>
-        <PageHeader eyebrow="Curriculum" title="Course modules and lessons." description={currentCourseTitle === fullStackCourse.name ? 'Five levels and one capstone. Detailed lesson titles and videos will be published here when available.' : 'Complete each module to unlock the next. Click a module to expand its lesson list.'} />
+        <h2 className="text-xl font-bold text-white">Course modules and lessons</h2>
+        <p className="mt-2 text-sm leading-7 text-slate-300">Explore the curriculum and open your class from your learning dashboard.</p>
         <div className="mt-8 space-y-3">
           {courseDetail.modules.map((module, index) => (
-            currentCourseTitle === fullStackCourse.name && !module.lessons.length
-              ? <div key={module.title} className="flex items-center justify-between border-b border-white/10 py-4"><h3 className="text-base font-semibold">{module.title}</h3><span className="text-sm text-slate-400">Lessons not published yet</span></div>
-              : <ModuleAccordion key={module.title} module={module} index={index} />
+            <ModuleAccordion key={module.title} module={module} index={index} />
           ))}
         </div>
       </section>
@@ -3651,30 +3685,28 @@ function CourseDetailPage({
 
 function Metric({ icon: Icon, label, value, detail }: { icon: IconType; label: string; value: string; detail: string }) {
   return (
-    <div className={ui.card}>
-      <div className="mb-4 grid h-10 w-10 place-items-center rounded-xl bg-emerald-300/10 text-emerald-300">
-        <Icon className="h-5 w-5" />
-      </div>
-      <p className="text-2xl font-black text-emerald-300">{value}</p>
-      <p className="mt-1 text-sm font-bold text-white">{label}</p>
-      <p className="mt-1 text-sm text-slate-400">{detail}</p>
+    <div className="min-w-0">
+      <Icon className="mb-3 h-5 w-5 text-emerald-300" aria-hidden="true" />
+      <p className="text-xl font-bold leading-7 text-emerald-300">{value}</p>
+      <p className="mt-1 text-xs font-semibold leading-6 text-white">{label}</p>
+      <p className="mt-1 text-xs leading-6 text-slate-300">{detail}</p>
     </div>
   );
 }
 
 function ModuleAccordion({ module, index }: { module: CourseModule; index: number }) {
-  const [open, setOpen] = useState(index === 1); // open the in-progress module
+  const [open, setOpen] = useState(index === 0);
   const isLocked = module.status === 'Locked';
   const statusTone =
     module.status === 'Completed' ? 'bg-emerald-300/15 text-emerald-300' : module.status === 'In progress' ? 'bg-emerald-300 text-slate-950' : 'bg-white/[0.06] text-slate-400';
 
   return (
     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.04 }} className="overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.02]">
-      <button onClick={() => setOpen(!open)} className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left transition hover:bg-white/[0.03] sm:px-6">
+      <button onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left transition hover:bg-white/[0.03] sm:px-6">
         <div className="flex min-w-0 items-center gap-4">
           <span className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">{module.title}</span>
           <div className="min-w-0">
-            <h3 className="truncate text-base font-bold text-white sm:text-lg">{module.name}</h3>
+            <h3 className="text-base font-bold leading-7 text-white">{module.name}</h3>
             <p className="mt-1 text-xs text-slate-500">{module.progress}% · {module.lessons.length} lessons</p>
           </div>
         </div>
@@ -3694,7 +3726,7 @@ function ModuleAccordion({ module, index }: { module: CourseModule; index: numbe
             <div key={lesson} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-300 transition hover:bg-white/[0.03]">
               {isLocked ? <Lock className="h-4 w-4 shrink-0 text-slate-600" /> : <PlayCircle className="h-4 w-4 shrink-0 text-emerald-300" />}
               <span className="text-xs font-semibold text-slate-500">{String(i + 1).padStart(2, '0')}</span>
-              <span className="truncate">{lesson}</span>
+              <span className="min-w-0 leading-6">{lesson}</span>
             </div>
           ))}
         </div>
@@ -3713,12 +3745,16 @@ function StudentDashboardPage({
   learningProgress,
   lessons,
   payment,
+  enrolledCourses,
+  onOpenCourse,
 }: {
   go: (v: PageName) => void;
   courseTitle: string;
   learningProgress: LearningProgress;
   lessons: LessonRecord[];
   payment?: TuitionPaymentRecord;
+  enrolledCourses: string[];
+  onOpenCourse: (title: string) => void;
 }) {
   const currentCourse = courseCards.find((course) => course.title === courseTitle) || courseCards[0];
   const courseModules = getCourseModulesByTitle(currentCourse.title);
@@ -3736,15 +3772,19 @@ function StudentDashboardPage({
   return (
     <div className={ui.page}>
       <PageHeader
-        eyebrow="Auto-enrolled course"
-        title={`${currentCourse.title}.`}
-        description="Your account is ready. Start the first lesson, complete lessons in order, and keep moving through the course path assigned to you."
+        eyebrow="Student dashboard"
+        title="My learning"
+        description="Your courses, lessons, and progress in one place."
         actions={
           <button onClick={() => go('Lesson Player')} className={ui.btnPrimary}>
             Continue learning <ArrowRight className="h-4 w-4" />
           </button>
         }
       />
+
+      <StudentCourseShelf courses={getClassroomCourses(enrolledCourses).map((course) => ({ ...course, ...courseVisualsByTitle[course.title], enrolled: true }))} selectedCourse={currentCourse.title} onOpen={onOpenCourse} />
+
+      <section aria-label="Selected class" className="border-t border-white/10 pt-6"><p className="text-xs font-semibold text-emerald-300">Current class</p><h2 className="mt-2 text-xl font-bold leading-8 text-white">{currentCourse.title}</h2></section>
 
       {payment && payment.course === courseTitle && (
         <section aria-label="Course payment" className="border-y border-emerald-300/20 py-5">
@@ -3763,6 +3803,8 @@ function StudentDashboardPage({
           </dl>
         </section>
       )}
+
+      {currentCourse.title === fullStackCourse.name && <p className="border-l-2 border-emerald-300 pl-4 text-sm leading-7 text-slate-300">Getting Started videos are available. The 42 core lesson videos will be published separately.</p>}
 
       {/* Hero progress + next lesson */}
       <section className="grid gap-4 md:grid-cols-3">
@@ -3832,6 +3874,7 @@ function StudentDashboardPage({
       </section>
 
       {/* Info row */}
+      {currentCourse.title !== fullStackCourse.name && <>
       <section className="grid gap-3 md:grid-cols-2">
         <InfoCard icon={CalendarDays} title="Upcoming live class" text="Saturday & Sunday · 7:00 PM – 8:30 PM" />
         <InfoCard icon={ClipboardCheck} title="Pending assignment" text="Marketing funnel worksheet — due before the next module." />
@@ -3842,6 +3885,7 @@ function StudentDashboardPage({
         </button>
         <p className="text-sm text-slate-400">Camera, mic, screen share, and recording are available inside the meeting room.</p>
       </div>
+      </>}
     </div>
   );
 }
@@ -3863,6 +3907,7 @@ function ModuleListRow({
   const isLocked = moduleState.status === 'Locked';
   const isCurrent = moduleState.status === 'In progress';
   const isDone = moduleState.status === 'Completed';
+  const videosPending = !lessons.some((lesson) => lesson.moduleIndex === moduleIndex);
   const Icon = isDone ? CheckCircle2 : isLocked ? Lock : PlayCircle;
   const iconTone = isDone ? 'text-emerald-300' : isLocked ? 'text-slate-600' : 'text-emerald-300';
 
@@ -3876,7 +3921,7 @@ function ModuleListRow({
         <h3 className="mt-1 text-base font-bold text-white sm:text-lg">{module.name}</h3>
         <div className="mt-3 max-w-md">
           <ProgressBar value={moduleState.progressValue} />
-          <p className="mt-2 text-xs text-slate-500">{moduleState.completedCount} / {module.lessons.length} lessons · {moduleState.status}</p>
+          <p className="mt-2 text-xs text-slate-500">{videosPending ? 'Videos coming soon' : `${moduleState.completedCount} / ${module.lessons.length} lessons · ${moduleState.status}`}</p>
         </div>
       </div>
       <button
@@ -3930,8 +3975,10 @@ function LessonVideoStage({
   const playerId = `lesson-player-${lesson.id}`;
   const embeddedUrl = getEmbeddableLessonUrl(videoUrl, playerId);
   const isVimeo = isVimeoLessonUrl(videoUrl);
+  const isLoom = Boolean(getLoomEmbedUrl(videoUrl));
+  const selfReported = isSelfReportedOrientation(lesson);
   const requiredPercent = lesson.requiredWatchPercentage;
-  const canComplete = isCompleted || watchedPercent >= requiredPercent;
+  const canComplete = isCompleted || selfReported || watchedPercent >= requiredPercent;
 
   useEffect(() => {
     progressHandlerRef.current = onProgressChange;
@@ -3992,8 +4039,8 @@ function LessonVideoStage({
         <span className="rounded-full bg-emerald-300/10 px-3 py-1 text-xs font-semibold text-emerald-300">{courseProgress}% course progress</span>
       </div>
 
-      <div className="grid min-h-[340px] place-items-center bg-black p-3 sm:min-h-[430px]">
-        {isVimeo ? (
+      <div className={isLoom ? 'aspect-video bg-black' : 'grid min-h-[340px] place-items-center bg-black p-3 sm:min-h-[430px]'}>
+        {isVimeo || isLoom ? (
           <iframe
             ref={iframeRef}
             key={lesson.id}
@@ -4001,7 +4048,7 @@ function LessonVideoStage({
             allow="autoplay; fullscreen; picture-in-picture"
             allowFullScreen
             title={`${lesson.title} video`}
-            className="h-full min-h-[320px] w-full rounded-xl border-0 bg-black sm:min-h-[410px]"
+            className={isLoom ? 'h-full w-full border-0 bg-black' : 'h-full min-h-[320px] w-full rounded-xl border-0 bg-black sm:min-h-[410px]'}
           />
         ) : (
           <video
@@ -4024,10 +4071,11 @@ function LessonVideoStage({
         <p className="text-sm text-slate-400">
           {isCompleted
             ? 'Lesson completed. You can review it anytime.'
+            : selfReported ? 'After watching, confirm below. Completion is self-reported; watch percentage is not measured.'
             : `Watch ${requiredPercent}% to complete. Current watch progress: ${watchedPercent}%.`}
         </p>
         <button onClick={onComplete} disabled={isCompleted || !canComplete} className={cx(ui.btnPrimary, (isCompleted || !canComplete) && 'cursor-default opacity-70')}>
-          <CheckCircle2 className="h-4 w-4" /> {isCompleted ? 'Completed' : 'Complete lesson'}
+          <CheckCircle2 className="h-4 w-4" /> {isCompleted ? 'Completed' : selfReported ? 'I have watched this video' : 'Complete lesson'}
         </button>
       </div>
     </div>
@@ -4307,16 +4355,16 @@ function LessonPlayerPage({
         currentLessonId: nextLessonId,
         watchProgressByLessonId: {
           ...prev.watchProgressByLessonId,
-          [activeLesson.id]: 100,
+          ...(!isSelfReportedOrientation(activeLesson) ? { [activeLesson.id]: 100 } : {}),
         },
       };
     });
     if (movePlayerToNext && unlocked) setActiveLessonId(unlocked.id);
-    setSavedMessage(unlocked ? 'Lesson completed. Next lesson is unlocked.' : 'Course completed. Great work.');
+    setSavedMessage(unlocked ? 'Lesson completed. Next lesson is unlocked.' : activeLesson.courseTitle === fullStackCourse.name ? 'Getting Started completed. The 42 core lessons will appear as their videos are published.' : 'Course completed. Great work.');
   };
 
   const completeLesson = () => {
-    if (watchedPercent < activeLesson.requiredWatchPercentage) {
+    if (!isSelfReportedOrientation(activeLesson) && watchedPercent < activeLesson.requiredWatchPercentage) {
       setSavedMessage(`Please watch at least ${activeLesson.requiredWatchPercentage}% before completing this lesson.`);
       return;
     }
@@ -5425,7 +5473,7 @@ function LessonManagerAdmin({
   const activeLesson = displayedLessons.find((lesson) => lesson.id === selectedLessonId) || displayedLessons[0];
   const selectedVideoUrl = activeLesson ? getLessonVideoUrl(activeLesson) : '';
   const selectedPreviewUrl = activeLesson ? getEmbeddableLessonUrl(selectedVideoUrl, `admin-preview-${activeLesson.id}`) : '';
-  const selectedPreviewIsVimeo = activeLesson ? isVimeoLessonUrl(selectedVideoUrl) : false;
+  const selectedPreviewIsVimeo = activeLesson ? isVimeoLessonUrl(selectedVideoUrl) || Boolean(getLoomEmbedUrl(selectedVideoUrl)) : false;
   const selectedLessonComments = activeLesson
     ? lessonComments.filter((comment) => comment.lessonId === activeLesson.id).sort((a, b) => b.createdAt - a.createdAt)
     : [];
@@ -5586,7 +5634,7 @@ function LessonManagerAdmin({
               <LessonMetaField label="Course" value={activeLesson.courseTitle} />
               <LessonMetaField label="Module" value={activeLesson.moduleName} />
               <LessonMetaField label="Video URL" value={selectedVideoUrl} mono />
-              <LessonMetaField label="Required watch" value={`${activeLesson.requiredWatchPercentage}%`} />
+              <LessonMetaField label="Required watch" value={isSelfReportedOrientation(activeLesson) ? 'Self-reported orientation completion' : `${activeLesson.requiredWatchPercentage}%`} />
               <LessonMetaField label="Unlock rule" value="Previous lesson must be completed" />
               <LessonMetaField label="Resource" value={activeLesson.resource} />
               {activeLesson.resourceUrl && <LessonMetaField label="Resource URL" value={activeLesson.resourceUrl} mono />}
@@ -7327,6 +7375,7 @@ function recordFailedLoginAttempt(role: 'admin' | 'student', username: string) {
 
 export default function App() {
   const initialRoute = useRef(readUrlRoute());
+  const pendingLearningCourse = useRef<string | null>(initialRoute.current.courseTitle || null);
   const authRevision = useRef(0);
   const authenticatedRole = useRef<Role>(null);
   const authenticatedStudentId = useRef<string | null>(null);
@@ -7351,8 +7400,10 @@ export default function App() {
   const [isEnrollmentOpen, setIsEnrollmentOpen] = useState(() => readUrlRoute().enrollmentOpen);
   const [enrollmentCourseTitle, setEnrollmentCourseTitle] = useState(() => readUrlRoute().courseTitle || defaultCourseTitle);
   const currentStudent = students.find((student) => student.id === currentStudentId) || null;
-  const selectedCourseLessons = getCourseLessons(selectedCourseTitle, lessons);
-  const fullStackLessonsPending = selectedCourseTitle === fullStackCourse.name && selectedCourseLessons.length === 0;
+  const enrolledCourses = role === 'admin' ? courseCards.map((course) => course.title) : currentStudent ? getStudentCourses(currentStudent) : [];
+  const learningCourseTitle = role === 'student' && currentStudent && !canStudentOpenCourse(currentStudent, selectedCourseTitle) ? getPrimaryStudentCourse(currentStudent) : selectedCourseTitle;
+  const selectedCourseLessons = getCourseLessons(learningCourseTitle, lessons);
+  const fullStackLessonsPending = learningCourseTitle === fullStackCourse.name && selectedCourseLessons.length === 0;
   const sessionContext = useRef({ lessons, studentProgressById, selectedCourseTitle });
   sessionContext.current = { lessons, studentProgressById, selectedCourseTitle };
 
@@ -7360,7 +7411,8 @@ export default function App() {
     const context = sessionContext.current;
     const courses = getStudentCourses(student);
     const preferred = requestedCourse || (target ? '' : context.selectedCourseTitle);
-    const course = courses.includes(preferred) ? preferred : getPrimaryStudentCourse(student);
+    const course = target === 'Course Detail' && requestedCourse && courseDetailsByTitle[requestedCourse]
+      ? requestedCourse : courses.includes(preferred) ? preferred : getPrimaryStudentCourse(student);
     setStudents((prev) => {
       const next = [student, ...prev.filter((item) => item.id !== student.id && item.email.toLowerCase() !== student.email)];
       return isJsonEqual(prev, next) ? prev : next;
@@ -7370,11 +7422,11 @@ export default function App() {
     }
     authenticatedStudentId.current = student.id;
     authenticatedRole.current = 'student';
-    setSelectedCourseTitle(course);
+    if (target || !courseDetailsByTitle[context.selectedCourseTitle]) setSelectedCourseTitle(course);
     setCurrentStudentId(student.id);
     setRole('student');
     setIsLoggedIn(true);
-    if (target) setActive(getNextPage(target, true, 'student'));
+    if (target) setActive(getNextPage(target, true, 'student', course));
   }
 
   function clearAuthenticatedView(target: PageName) {
@@ -7425,6 +7477,10 @@ export default function App() {
 
   useEffect(() => {
     if (isRestoringSession || sessionRestoreError) return;
+    if (active === 'Course Detail' && selectedCourseTitle === fullStackCourse.name) {
+      setActive(getNextPage(active, isLoggedIn, role, selectedCourseTitle));
+      return;
+    }
     const desired = buildCurrentPath(active, selectedCourseTitle, isEnrollmentOpen, enrollmentCourseTitle);
     if (window.location.pathname !== desired || window.location.hash) {
       const method = window.location.hash ? 'replaceState' : 'pushState';
@@ -7432,7 +7488,7 @@ export default function App() {
     }
     // Scroll to top on page change so users don't land mid-page
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [active, selectedCourseTitle, isEnrollmentOpen, enrollmentCourseTitle, isRestoringSession, sessionRestoreError]);
+  }, [active, selectedCourseTitle, isEnrollmentOpen, enrollmentCourseTitle, isRestoringSession, sessionRestoreError, isLoggedIn, role]);
 
   useEffect(() => {
     const sync = () => {
@@ -7443,7 +7499,7 @@ export default function App() {
         setEnrollmentCourseTitle(nextRoute.courseTitle);
       }
       setIsEnrollmentOpen(nextRoute.enrollmentOpen);
-      const resolved = getNextPage(nextRoute.page, isLoggedIn, role);
+      const resolved = getNextPage(nextRoute.page, isLoggedIn, role, nextRoute.courseTitle);
       setActive(resolved);
     };
     window.addEventListener('hashchange', sync);
@@ -7641,9 +7697,44 @@ export default function App() {
   };
 
   const go = (page: PageName) => {
-    const next = getNextPage(page, isLoggedIn, role);
+    if (page === 'Login' && active === 'Course Detail') pendingLearningCourse.current = selectedCourseTitle;
+    const next = getNextPage(page, isLoggedIn, role, selectedCourseTitle);
+    if (role === 'student' && protectedPages.includes(next) && !adminOnlyPages.includes(next)) setSelectedCourseTitle(learningCourseTitle);
     setIsEnrollmentOpen(false);
     setActive(next);
+  };
+
+  const viewCourse = (courseTitle: string) => {
+    if (courseTitle === fullStackCourse.name) {
+      if (!isLoggedIn) pendingLearningCourse.current = courseTitle;
+      const assignedCourse = role === 'student' && currentStudent && !canStudentOpenCourse(currentStudent, courseTitle) ? getPrimaryStudentCourse(currentStudent) : courseTitle;
+      setSelectedCourseTitle(assignedCourse);
+      setIsEnrollmentOpen(false);
+      setActive(getNextPage('Student Dashboard', isLoggedIn, role));
+      return;
+    }
+    setSelectedCourseTitle(courseTitle);
+    setIsEnrollmentOpen(false);
+    setActive('Course Detail');
+  };
+
+  const openClass = (courseTitle: string) => {
+    if (!courseDetailsByTitle[courseTitle]) return;
+    if (!isLoggedIn) {
+      pendingLearningCourse.current = courseTitle;
+      setSelectedCourseTitle(courseTitle);
+      setActive('Login');
+      return;
+    }
+    if (role !== 'admin' && !canStudentOpenCourse(currentStudent, courseTitle)) {
+      viewCourse(courseTitle);
+      return;
+    }
+    const courseLessons = getCourseLessons(courseTitle, lessons);
+    setSelectedCourseTitle(courseTitle);
+    setLearningProgress((prev) => ({ ...prev, currentLessonId: getCurrentLesson(prev, courseLessons)?.id || prev.currentLessonId }));
+    setIsEnrollmentOpen(false);
+    setActive('Student Dashboard');
   };
 
   const openEnrollment = (courseTitle = selectedCourseTitle) => {
@@ -7717,7 +7808,8 @@ export default function App() {
       } else student = students.find((item) => item.authProvider !== 'supabase' && item.email.toLowerCase() === normalizedUsername && item.password === password && item.status === 'Active');
       if (student) {
         clearLoginAttemptState(loginRole, normalizedUsername);
-        applyAuthenticatedStudent(student, 'Student Dashboard');
+        applyAuthenticatedStudent(student, 'Student Dashboard', pendingLearningCourse.current);
+        pendingLearningCourse.current = null;
         return { ok: true };
       }
       const failedMessage = recordFailedLoginAttempt(loginRole, normalizedUsername);
@@ -7767,17 +7859,17 @@ export default function App() {
 
   return (
     <Shell active={active} go={go} isLoggedIn={isLoggedIn} role={role} onLogout={logout} onEnroll={active === 'Full Stack Registration' ? () => document.getElementById('full-stack-registration')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) : () => openEnrollment()}>
-      {active === 'Home' && <HomePage go={go} onSelectCourse={setSelectedCourseTitle} onEnroll={openEnrollment} />}
-      {active === 'Courses' && <CoursesPage go={go} onSelectCourse={setSelectedCourseTitle} onEnroll={openEnrollment} />}
+      {active === 'Home' && <HomePage go={go} onViewCourse={viewCourse} onEnroll={openEnrollment} />}
+      {active === 'Courses' && <CoursesPage go={go} onViewCourse={viewCourse} onEnroll={openEnrollment} enrolledCourses={enrolledCourses} onOpenCourse={openClass} isLoggedIn={isLoggedIn} />}
       {active === 'Teaching Method' && <TeachingMethodPage go={go} onEnroll={openEnrollment} />}
       {active === 'Growth Resources' && <GrowthResourcesPage go={go} onEnroll={openEnrollment} />}
       {active === 'Learning Path' && <LearningPathPage go={go} />}
-      {active === 'Course Detail' && <CourseDetailPage go={go} courseTitle={selectedCourseTitle} onEnroll={openEnrollment} />}
+      {active === 'Course Detail' && selectedCourseTitle !== fullStackCourse.name && <CourseDetailPage go={go} courseTitle={selectedCourseTitle} onEnroll={openEnrollment} isLoggedIn={isLoggedIn} hasAccess={role === 'admin' || canStudentOpenCourse(currentStudent, selectedCourseTitle)} onOpenCourse={openClass} />}
       {active === 'Full Stack Registration' && <FullStackRegistrationPage endpoint={registrationFormEndpoint} onBack={() => go('Courses')} />}
       {active === 'Admin Panel' && <AdminPanelPage go={go} meetings={liveMeetings} setMeetings={setLiveMeetings} onJoinMeeting={setActiveMeetingId} lessons={lessons} setLessons={setLessons} students={students} setStudents={setStudents} tuitionPayments={tuitionPayments} studentProgressById={studentProgressById} lessonComments={lessonComments} onUpdateComment={updateLessonComment} onDeleteComment={deleteLessonComment} />}
-      {fullStackLessonsPending && (active === 'Student Dashboard' || active === 'Lesson Player') && <section className={ui.page}><PageHeader eyebrow="Full Stack Digital Marketer" title="Lessons are being prepared." description="Your course videos and detailed curriculum have not been published yet." /><button onClick={() => go('Course Detail')} className={ui.btnGhost}>Course overview <ArrowRight className="h-4 w-4" /></button></section>}
-      {active === 'Student Dashboard' && !fullStackLessonsPending && <StudentDashboardPage go={go} courseTitle={selectedCourseTitle} learningProgress={learningProgress} lessons={selectedCourseLessons} payment={currentStudent ? getStudentTuitionPayment(currentStudent, tuitionPayments) : undefined} />}
-      {active === 'Lesson Player' && !fullStackLessonsPending && <LessonPlayerPage go={go} courseTitle={selectedCourseTitle} learningProgress={learningProgress} setLearningProgress={setLearningProgress} lessons={selectedCourseLessons} currentStudent={currentStudent} lessonComments={lessonComments} setLessonComments={setLessonComments} onUpdateComment={updateLessonComment} onDeleteComment={deleteLessonComment} />}
+      {fullStackLessonsPending && (active === 'Student Dashboard' || active === 'Lesson Player') && <section className={ui.page}><PageHeader eyebrow="Full Stack Digital Marketer" title="Video lessons are being prepared." description="The complete course curriculum is available. Video lessons will appear here when published." /><button onClick={() => go('Course Detail')} className={ui.btnGhost}>Course overview <ArrowRight className="h-4 w-4" /></button></section>}
+      {active === 'Student Dashboard' && !fullStackLessonsPending && <StudentDashboardPage go={go} courseTitle={learningCourseTitle} learningProgress={learningProgress} lessons={selectedCourseLessons} payment={currentStudent ? getStudentTuitionPayment(currentStudent, tuitionPayments) : undefined} enrolledCourses={enrolledCourses} onOpenCourse={openClass} />}
+      {active === 'Lesson Player' && !fullStackLessonsPending && <LessonPlayerPage go={go} courseTitle={learningCourseTitle} learningProgress={learningProgress} setLearningProgress={setLearningProgress} lessons={selectedCourseLessons} currentStudent={currentStudent} lessonComments={lessonComments} setLessonComments={setLessonComments} onUpdateComment={updateLessonComment} onDeleteComment={deleteLessonComment} />}
       {active === 'Quiz' && <QuizPage go={go} />}
       {active === 'Assignments' && <AssignmentsPage go={go} />}
       {active === 'Resources' && <ResourcesPage go={go} />}

@@ -192,7 +192,12 @@ test('authenticated mapping preserves legacy progress identity and both courses 
 });
 
 test('the app waits before rewriting a private URL, keeps admin sessions ephemeral, and denies configured local fallback', () => {
-  assert.match(appSource, /if \(isRestoringSession \|\| sessionRestoreError\) return;\s+const desired = buildCurrentPath/);
+  const pathWrite = appSource.indexOf('const desired = buildCurrentPath');
+  const routeEffect = appSource.slice(appSource.lastIndexOf('  useEffect(() => {', pathWrite), pathWrite + 39);
+  const sessionGuard = routeEffect.indexOf('if (isRestoringSession || sessionRestoreError) return;');
+  assert.ok(sessionGuard >= 0, 'Routing must wait for session verification.');
+  assert.ok(sessionGuard < routeEffect.indexOf('const desired = buildCurrentPath'), 'URL changes must follow the session guard.');
+  if (routeEffect.includes('setActive(')) assert.ok(sessionGuard < routeEffect.indexOf('setActive('), 'Legacy course redirects must also wait for session verification.');
   assert.match(appSource, /initialRoute = useRef\(readUrlRoute\(\)\)/);
   assert.match(appSource, /event === 'SIGNED_OUT'.*authenticatedRole.current === 'student'/);
   assert.match(appSource, /else student = students.find/);

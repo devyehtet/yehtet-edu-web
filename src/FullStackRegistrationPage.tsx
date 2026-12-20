@@ -52,7 +52,7 @@ export default function FullStackRegistrationPage({ endpoint, onBack }: { endpoi
 
   return (
     <section className="fs-registration" aria-labelledby="fs-title">
-      <button className="fs-back" type="button" onClick={onBack}><ArrowLeft size={16} /> All courses</button>
+      <nav className="fs-page-nav" aria-label="Course navigation"><button className="fs-back" type="button" onClick={onBack}><ArrowLeft size={16} /> All courses</button><a className="fs-back" href={fullStackCourse.coursePath}>Student classroom <ArrowRight size={16} /></a></nav>
       <header className="fs-heading">
         <div>
           <p className="fs-kicker">December 2026 intake</p>
@@ -62,7 +62,7 @@ export default function FullStackRegistrationPage({ endpoint, onBack }: { endpoi
         <div className="fs-start"><CalendarDays size={19} /><div><span>Starts</span><time dateTime={fullStackCourse.startDate}>7 December 2026</time></div></div>
       </header>
       <dl className="fs-course-facts">
-        {[['42', 'Lessons'], ['40', 'Labs'], ['14 weeks', 'Duration'], ['84 hours', 'Learning time']].map(([value, label]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+        {[[String(fullStackCourse.lessonCount), 'Lessons'], [String(fullStackCourse.labs), 'Labs'], [`${fullStackCourse.weeks} weeks`, 'Duration'], [`${fullStackCourse.learningHours} hours`, 'Learning time']].map(([value, label]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
       </dl>
 
       <div className="fs-workspace">

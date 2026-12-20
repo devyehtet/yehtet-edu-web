@@ -4,6 +4,9 @@
 .fs-registration button, .fs-registration a { cursor: pointer; }
 .fs-registration :focus-visible { outline: 2px solid #f8db65; outline-offset: 4px; }
 .fs-back { display: inline-flex; align-items: center; gap: 8px; border: 0; padding: 0; color: var(--fs-muted); background: none; font-size: 13px; min-height: 32px; }
+.fs-page-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.fs-page-nav a { text-decoration: none; }
+.fs-page-nav a:hover { color: var(--fs-mint); }
 .fs-heading { display: flex; justify-content: space-between; gap: 24px; align-items: center; padding: 20px 0 28px; }
 .fs-kicker { color: #f8db65; font-size: 12px; font-weight: 700; margin: 0 0 10px; }
 .fs-heading h1 { margin: 0; font-size: 36px; line-height: 1.2; font-weight: 750; }
