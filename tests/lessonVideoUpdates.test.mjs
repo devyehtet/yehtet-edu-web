@@ -29,13 +29,19 @@ const normalizer = { ...literals, ...updates.exports, exports: {}, lessonCatalog
 };
 compile(extract(['retiredLessonIds', 'retiredLessonTitles', 'reindexLessons', 'normalizeStoredLessons']) + '\nexports.normalize=normalizeStoredLessons;', normalizer);
 
-test('removes only the requested lesson from the curriculum without moving module boundaries', () => {
-  assert.equal(curriculum.exports.lessons.length, 55);
+test('updates the requested lessons while preserving module boundaries and existing lesson IDs', () => {
+  assert.equal(curriculum.exports.lessons.length, 53);
   assert.equal(curriculum.exports.lessons.includes('TikTok Targeting and Scaling Strategy'), false);
   assert.equal(curriculum.exports.modules[3].lessons[0], google.title);
-  assert.equal(curriculum.exports.modules[3].lessons.length, 10);
+  assert.equal(curriculum.exports.modules[3].lessons.length, 11);
   assert.equal(curriculum.exports.modules[4].lessons[0], 'Advanced Optimization Beyond A/B Testing');
   assert.equal(curriculum.exports.modules[4].lessons.length, 10);
+  assert.equal(curriculum.exports.modules[2].lessons.length, 14);
+  assert.equal(curriculum.exports.modules[3].lessons[1], 'Google Ads Keyword Research & Planning');
+  assert.equal(curriculum.exports.ids['Google Ads Keyword Research & Planning'], 'm4-l2-keyword-research-planning');
+  for (const title of ['Audience Targeting in Meta Ads', 'Creative Strategy for Meta Ads', 'TikTok Ads Overview and Creative Best Practices']) {
+    assert.equal(curriculum.exports.lessons.includes(title), false);
+  }
   assert.equal(curriculum.exports.ids[google.title], 'm4-l2');
   assert.equal(curriculum.exports.ids[neighbor.title], 'm4-l3');
 });
@@ -62,4 +68,19 @@ test('later admin video changes survive after the published revision was applied
   const edited = { ...first[0], videoUrl: 'https://vimeo.com/222222222' };
   assert.equal(normalizer.exports.normalize([edited])[0].videoUrl, edited.videoUrl);
   assert.equal(Object.keys(updates.exports.getPublishedVideoUpdate('Other course', google.id)).length, 0);
+});
+
+test('all newly retired lessons stay removed from stored catalogs by ID and title', () => {
+  const titles = ['Audience Targeting in Meta Ads', 'Creative Strategy for Meta Ads', 'TikTok Ads Overview and Creative Best Practices'];
+  const stored = titles.flatMap((title, index) => [
+    { ...google, id: `m3-l${index + 7}`, title },
+    { ...google, id: `custom-${index}`, title },
+  ]);
+  assert.equal(normalizer.exports.normalize(stored).length, 2);
+});
+
+test('keyword research uses the supplied video and preserves later admin changes', () => {
+  const update = updates.exports.getPublishedVideoUpdate(course, 'm4-l2-keyword-research-planning');
+  assert.equal(update.videoUrl, 'https://vimeo.com/1258016392?share=copy&fl=sv&fe=ci');
+  assert.equal(Object.keys(updates.exports.getPublishedVideoUpdate(course, 'm4-l2-keyword-research-planning', update.videoRevision)).length, 0);
 });

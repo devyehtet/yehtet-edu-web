@@ -4,7 +4,7 @@ import { createStudentSession, studentAuthOptions } from './studentSession';
 import { motion } from 'framer-motion';
 import { trackCourseEvent, trackPublicPage } from './marketingTracking';
 import { readAuthenticatedPayment } from './authenticatedPayment';
-import { getPublishedVideoUpdate, googleAdsEcosystemVideoUrl } from './lessonVideoUpdates';
+import { getPublishedVideoUpdate, googleAdsEcosystemVideoUrl, googleAdsKeywordResearchVideoUrl } from './lessonVideoUpdates';
 import { getEnrollmentTransport, getPaymentSlipError, paymentSlipAccept, submitEnrollmentRequest } from './enrollmentSubmission';
 import FullStackRegistrationPage from './FullStackRegistrationPage';
 import { fullStackCourse } from './fullStackRegistration';
@@ -563,10 +563,8 @@ const digitalMarketingLessons = [
   'Meta - App Promotion Objective',
   'Meta - Sale Objective',
   'Meta Ads Budget and Bidding Strategies',
-  'Audience Targeting in Meta Ads',
-  'Creative Strategy for Meta Ads',
-  'TikTok Ads Overview and Creative Best Practices',
   'The Google Ads Ecosystem',
+  'Google Ads Keyword Research & Planning',
   'Search Intent and Keyword Strategy',
   'Google Ads Basics: Your Digital Storefront',
   'Performance Max: AI-Powered Campaigns',
@@ -591,9 +589,9 @@ const digitalMarketingLessons = [
 const modules: CourseModule[] = [
   { title: 'Module 01', name: 'Digital Marketing Foundation', status: 'Completed' as const, progress: 100, lessons: digitalMarketingLessons.slice(0, 12) },
   { title: 'Module 02', name: 'Content & Social Media Strategy', status: 'In progress' as const, progress: 65, lessons: digitalMarketingLessons.slice(12, 18) },
-  { title: 'Module 03', name: 'Meta Ads Strategy & Campaign Setup', status: 'Locked' as const, progress: 0, lessons: digitalMarketingLessons.slice(18, 35) },
-  { title: 'Module 04', name: 'TikTok, Google Ads, SEO & Analytics', status: 'Locked' as const, progress: 0, lessons: digitalMarketingLessons.slice(35, 45) },
-  { title: 'Module 05', name: 'Optimization, Career Path & Capstone', status: 'Locked' as const, progress: 0, lessons: digitalMarketingLessons.slice(45, 55) },
+  { title: 'Module 03', name: 'Meta Ads Strategy & Campaign Setup', status: 'Locked' as const, progress: 0, lessons: digitalMarketingLessons.slice(18, 32) },
+  { title: 'Module 04', name: 'TikTok, Google Ads, SEO & Analytics', status: 'Locked' as const, progress: 0, lessons: digitalMarketingLessons.slice(32, 43) },
+  { title: 'Module 05', name: 'Optimization, Career Path & Capstone', status: 'Locked' as const, progress: 0, lessons: digitalMarketingLessons.slice(43, 53) },
 ];
 
 const mediaPlanningBuyingModules: CourseModule[] = [
@@ -977,6 +975,7 @@ const stableLessonIdsByTitle: Record<string, string> = {
   'TikTok Ads Overview and Creative Best Practices': 'm3-l9',
   'TikTok Targeting and Scaling Strategy': 'm4-l1',
   'The Google Ads Ecosystem': 'm4-l2',
+  'Google Ads Keyword Research & Planning': 'm4-l2-keyword-research-planning',
   'Search Intent and Keyword Strategy': 'm4-l3',
   'Google Ads Basics: Your Digital Storefront': 'm4-l4',
   'Performance Max: AI-Powered Campaigns': 'm4-l5',
@@ -998,8 +997,8 @@ const stableLessonIdsByTitle: Record<string, string> = {
   'Your Future is Digital, Strategic, and Yours': 'm5-l10',
 };
 
-const retiredLessonIds = new Set(['m2-l2', 'm3-l2', 'm4-l1']);
-const retiredLessonTitles = new Set(['Mastering Social Media in 2025', 'Mastering Social Media in 2026', 'Campaign, Ad Set, and Ad Level Explained', 'TikTok Targeting and Scaling Strategy']);
+const retiredLessonIds = new Set(['m2-l2', 'm3-l2', 'm4-l1', 'm3-l7', 'm3-l8', 'm3-l9']);
+const retiredLessonTitles = new Set(['Mastering Social Media in 2025', 'Mastering Social Media in 2026', 'Campaign, Ad Set, and Ad Level Explained', 'TikTok Targeting and Scaling Strategy', 'Audience Targeting in Meta Ads', 'Creative Strategy for Meta Ads', 'TikTok Ads Overview and Creative Best Practices']);
 
 const lessonResourceUrlsByTitle: Record<string, string> = {
   [ecosystemMapTemplateTitle]: ecosystemMapTemplateResourceUrl,
@@ -1055,7 +1054,7 @@ function buildLessonCatalogForCourse(courseTitle: string, courseModules: CourseM
         practice: getLessonPractice(title),
         resource: resourceUrl ? title : `${module.name} checklist`,
         resourceUrl,
-        videoUrl: courseTitle === defaultCourseTitle && title === 'The Google Ads Ecosystem' ? googleAdsEcosystemVideoUrl : videoUrls[globalIndex] || sampleLessonVideoUrl,
+        videoUrl: courseTitle === defaultCourseTitle && title === 'The Google Ads Ecosystem' ? googleAdsEcosystemVideoUrl : courseTitle === defaultCourseTitle && title === 'Google Ads Keyword Research & Planning' ? googleAdsKeywordResearchVideoUrl : videoUrls[globalIndex] || sampleLessonVideoUrl,
         requiredWatchPercentage: 80,
       };
     }),
