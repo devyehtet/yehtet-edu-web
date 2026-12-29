@@ -13,6 +13,13 @@ export const fullStackOrientation = [
     outcome: 'Prepare to follow the class and organize your learning.',
     practice: 'Prepare your study schedule and a place to keep your class work.',
   },
+  {
+    id: 'full-stack-getting-started-trust-sources',
+    title: 'Trust sources in this order',
+    videoUrl: 'https://vimeo.com/1258586221?share=copy&fl=sv&fe=ci',
+    outcome: 'Evaluate learning sources using the class trust order.',
+    practice: 'Review your learning sources and apply the trust order from this lesson.',
+  },
 ] as const;
 
 export function getLoomEmbedUrl(rawUrl: string): string | null {
@@ -27,7 +34,8 @@ export function getLoomEmbedUrl(rawUrl: string): string | null {
 }
 
 export function isSelfReportedOrientation(lesson: { id: string; courseTitle: string; videoUrl: string }): boolean {
-  return lesson.courseTitle === 'Full Stack Digital Marketer' && fullStackOrientation.some((item) => (
-    item.id === lesson.id && getLoomEmbedUrl(item.videoUrl) === getLoomEmbedUrl(lesson.videoUrl)
+  const loomEmbedUrl = getLoomEmbedUrl(lesson.videoUrl);
+  return Boolean(loomEmbedUrl) && lesson.courseTitle === 'Full Stack Digital Marketer' && fullStackOrientation.some((item) => (
+    item.id === lesson.id && getLoomEmbedUrl(item.videoUrl) === loomEmbedUrl
   ));
 }

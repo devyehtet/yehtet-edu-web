@@ -28,14 +28,16 @@ const api = scope.exports.api;
 const lessons = fullStackOrientation.map((lesson, index) => ({ ...lesson, courseTitle: fullStackCourse.name, moduleTitle: 'Getting Started', moduleIndex: 0, globalIndex: index, requiredWatchPercentage: 80, duration: 'Orientation video' }));
 
 test('owner-supplied orientation videos have stable IDs and preserve their intended order', () => {
-  assert.deepEqual(fullStackOrientation.map((lesson) => lesson.title), ['Full Stack Digital Marketer Intro', 'How to Learn in Class']);
+  assert.deepEqual(fullStackOrientation.map((lesson) => lesson.title), ['Full Stack Digital Marketer Intro', 'How to Learn in Class', 'Trust sources in this order']);
   assert.equal(fullStackOrientation[0].videoUrl, 'https://www.loom.com/share/1499f06283254536a17a15b2c434bb0f');
   assert.equal(fullStackOrientation[1].videoUrl, 'https://www.loom.com/share/8ba883406535481ab2a99135162800f8');
-  assert.equal(new Set(fullStackOrientation.map((lesson) => lesson.id)).size, 2);
+  assert.equal(fullStackOrientation[2].id, 'full-stack-getting-started-trust-sources');
+  assert.equal(fullStackOrientation[2].videoUrl, 'https://vimeo.com/1258586221?share=copy&fl=sv&fe=ci');
+  assert.equal(new Set(fullStackOrientation.map((lesson) => lesson.id)).size, 3);
 });
 
 test('Loom URL parsing allows only HTTPS Loom share/embed IDs and strips unrelated parameters', () => {
-  for (const lesson of lessons) {
+  for (const lesson of lessons.filter(isSelfReportedOrientation)) {
     const embedded = getLoomEmbedUrl(lesson.videoUrl);
     assert.equal(embedded, lesson.videoUrl.replace('/share/', '/embed/'));
     assert.equal(api.getEmbeddableLessonUrl(lesson.videoUrl + '?sid=tracking'), embedded);
@@ -48,13 +50,16 @@ test('Loom URL parsing allows only HTTPS Loom share/embed IDs and strips unrelat
 
 test('self-reported completion is limited to the two matching Full Stack orientation records', () => {
   assert.equal(isSelfReportedOrientation(lessons[0]), true);
+  assert.equal(isSelfReportedOrientation(lessons[1]), true);
+  assert.equal(isSelfReportedOrientation(lessons[2]), false);
+  assert.equal(isSelfReportedOrientation({ ...lessons[2], videoUrl: 'https://vimeo.com/111111111' }), false);
   for (const override of [{ id: 'old-lesson' }, { courseTitle: 'Existing course' }, { videoUrl: lessons[1].videoUrl }, { videoUrl: 'https://vimeo.com/1245528625' }]) {
     assert.equal(isSelfReportedOrientation({ ...lessons[0], ...override }), false);
   }
 });
 
 test('student stage renders an embedded Loom player and explicit self-report action, not an MP4 or fake watch percentage', () => {
-  for (const lesson of lessons) {
+  for (const lesson of lessons.filter(isSelfReportedOrientation)) {
     const html = renderToStaticMarkup(React.createElement(api.LessonVideoStage, { lesson, courseProgress: 0, watchedPercent: 0, isCompleted: false, onProgressChange() {}, onComplete() {} }));
     assert.match(html, /<iframe/);
     assert.ok(html.includes(getLoomEmbedUrl(lesson.videoUrl)));
@@ -74,14 +79,27 @@ test('existing Vimeo player still requires its configured watch percentage', () 
   assert.doesNotMatch(html, /self-reported|I have watched/);
 });
 
+test('Trust sources uses the Vimeo player and measured watch progress', () => {
+  const lesson = lessons[2];
+  const html = renderToStaticMarkup(React.createElement(api.LessonVideoStage, { lesson, courseProgress: 0, watchedPercent: 0, isCompleted: false, onProgressChange() {}, onComplete() {} }));
+  assert.match(html, /https:\/\/player.vimeo.com\/video\/1258586221/);
+  assert.match(html, /Watch 80% to complete/);
+  assert.match(html, /disabled/);
+  assert.doesNotMatch(html, /self-reported|I have watched/);
+});
+
 test('orientation completes in order without completing the 42 unpublished core lessons', () => {
   const progress = { completedLessonIds: [], watchProgressByLessonId: {} };
   assert.equal(api.isLessonUnlocked(lessons[0], progress, lessons), true);
   assert.equal(api.isLessonUnlocked(lessons[1], progress, lessons), false);
   progress.completedLessonIds.push(lessons[0].id);
   assert.equal(api.isLessonUnlocked(lessons[1], progress, lessons), true);
+  assert.equal(api.isLessonUnlocked(lessons[2], progress, lessons), false);
   progress.completedLessonIds.push(lessons[1].id);
-  assert.equal(api.getCourseProgressPercent(progress, lessons), 5);
+  assert.equal(api.isLessonUnlocked(lessons[2], progress, lessons), true);
+  assert.equal(api.getModuleLearningState(0, progress, lessons).status, 'In progress');
+  progress.completedLessonIds.push(lessons[2].id);
+  assert.equal(api.getCourseProgressPercent(progress, lessons), 7);
   assert.equal(api.getModuleLearningState(0, progress, lessons).status, 'Completed');
   assert.equal(api.getModuleLearningState(1, progress, lessons).status, 'Locked');
   assert.equal(api.getCourseProgressPercent(progress, lessons.map((lesson) => ({ ...lesson, courseTitle: 'Existing course' }))), 100);
