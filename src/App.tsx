@@ -1071,6 +1071,18 @@ const lessonCatalog: LessonRecord[] = [
     lessonIndex: index, globalIndex: index, duration: 'Orientation video',
     resource: 'Course curriculum', resourceUrl: undefined, requiredWatchPercentage: 80,
   })),
+  {
+    id: 'full-stack-level-1-strategy-1',
+    courseTitle: fullStackCourse.name,
+    title: 'LEVEL 1 - STRATEGY',
+    moduleTitle: 'Level 1', moduleName: 'Strategy', moduleIndex: 1,
+    lessonIndex: 0, globalIndex: fullStackOrientation.length,
+    duration: 'Video lesson',
+    videoUrl: 'https://vimeo.com/1258691406?share=copy&fl=sv&fe=ci',
+    outcome: 'Begin Level 1: Strategy.',
+    practice: 'Review the Strategy video and take notes for class.',
+    resource: 'Course curriculum', resourceUrl: undefined, requiredWatchPercentage: 80,
+  },
 ];
 
 function getCourseLessons(courseTitle: string, allLessons: LessonRecord[]) {
@@ -3803,7 +3815,7 @@ function StudentDashboardPage({
         </section>
       )}
 
-      {currentCourse.title === fullStackCourse.name && <p className="border-l-2 border-emerald-300 pl-4 text-sm leading-7 text-slate-300">Getting Started videos are available. The 42 core lesson videos will be published separately.</p>}
+      {currentCourse.title === fullStackCourse.name && <p className="border-l-2 border-emerald-300 pl-4 text-sm leading-7 text-slate-300">Getting Started and the first Level 1 Strategy video are available. More course videos will be published as they become available.</p>}
 
       {/* Hero progress + next lesson */}
       <section className="grid gap-4 md:grid-cols-3">
@@ -4359,7 +4371,7 @@ function LessonPlayerPage({
       };
     });
     if (movePlayerToNext && unlocked) setActiveLessonId(unlocked.id);
-    setSavedMessage(unlocked ? 'Lesson completed. Next lesson is unlocked.' : activeLesson.courseTitle === fullStackCourse.name ? 'Getting Started completed. The 42 core lessons will appear as their videos are published.' : 'Course completed. Great work.');
+    setSavedMessage(unlocked ? 'Lesson completed. Next lesson is unlocked.' : activeLesson.courseTitle === fullStackCourse.name ? 'You have completed all currently published videos. More lessons will appear as their videos are published.' : 'Course completed. Great work.');
   };
 
   const completeLesson = () => {
