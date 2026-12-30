@@ -1083,6 +1083,18 @@ const lessonCatalog: LessonRecord[] = [
     practice: 'Review the Strategy video and take notes for class.',
     resource: 'Course curriculum', resourceUrl: undefined, requiredWatchPercentage: 80,
   },
+  {
+    id: 'full-stack-level-1-the-full-stack-marketer',
+    courseTitle: fullStackCourse.name,
+    title: 'Lesson 1- The full stack marketer',
+    moduleTitle: 'Level 1', moduleName: 'Strategy', moduleIndex: 1,
+    lessonIndex: 1, globalIndex: fullStackOrientation.length + 1,
+    duration: 'Video lesson',
+    videoUrl: 'https://vimeo.com/1258691799?share=copy&fl=sv&fe=ci',
+    outcome: 'Understand the role of the full stack marketer.',
+    practice: 'Review the lesson and take notes for class.',
+    resource: 'Course curriculum', resourceUrl: undefined, requiredWatchPercentage: 80,
+  },
 ];
 
 function getCourseLessons(courseTitle: string, allLessons: LessonRecord[]) {
@@ -3815,7 +3827,7 @@ function StudentDashboardPage({
         </section>
       )}
 
-      {currentCourse.title === fullStackCourse.name && <p className="border-l-2 border-emerald-300 pl-4 text-sm leading-7 text-slate-300">Getting Started and the first Level 1 Strategy video are available. More course videos will be published as they become available.</p>}
+      {currentCourse.title === fullStackCourse.name && <p className="border-l-2 border-emerald-300 pl-4 text-sm leading-7 text-slate-300">Getting Started and Level 1 Strategy videos are available. More course videos will be published as they become available.</p>}
 
       {/* Hero progress + next lesson */}
       <section className="grid gap-4 md:grid-cols-3">
