@@ -1095,6 +1095,18 @@ const lessonCatalog: LessonRecord[] = [
     practice: 'Review the lesson and take notes for class.',
     resource: 'Course curriculum', resourceUrl: undefined, requiredWatchPercentage: 80,
   },
+  {
+    id: 'full-stack-level-1-go-broad-across-channels-deep-in-one',
+    courseTitle: fullStackCourse.name,
+    title: 'Go Broad Across Channels, Deep in One',
+    moduleTitle: 'Level 1', moduleName: 'Strategy', moduleIndex: 1,
+    lessonIndex: 2, globalIndex: fullStackOrientation.length + 2,
+    duration: 'Video lesson',
+    videoUrl: 'https://vimeo.com/1258919972?share=copy&fl=sv&fe=ci',
+    outcome: 'Explore broad channel knowledge and deep specialization in one channel.',
+    practice: 'Review the lesson and take notes for class.',
+    resource: 'Course curriculum', resourceUrl: undefined, requiredWatchPercentage: 80,
+  },
 ];
 
 function getCourseLessons(courseTitle: string, allLessons: LessonRecord[]) {
