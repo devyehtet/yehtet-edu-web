@@ -1107,6 +1107,18 @@ const lessonCatalog: LessonRecord[] = [
     practice: 'Review the lesson and take notes for class.',
     resource: 'Course curriculum', resourceUrl: undefined, requiredWatchPercentage: 80,
   },
+  {
+    id: 'full-stack-level-1-marketing-stack-five-layers',
+    courseTitle: fullStackCourse.name,
+    title: 'Marketing works as a stack of five layers',
+    moduleTitle: 'Level 1', moduleName: 'Strategy', moduleIndex: 1,
+    lessonIndex: 3, globalIndex: fullStackOrientation.length + 3,
+    duration: 'Video lesson',
+    videoUrl: 'https://vimeo.com/1259114068?share=copy&fl=sv&fe=ci',
+    outcome: 'Understand marketing as a stack of five layers.',
+    practice: 'Review the lesson and take notes for class.',
+    resource: 'Course curriculum', resourceUrl: undefined, requiredWatchPercentage: 80,
+  },
 ];
 
 function getCourseLessons(courseTitle: string, allLessons: LessonRecord[]) {

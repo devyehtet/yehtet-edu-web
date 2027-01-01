@@ -38,7 +38,7 @@ test('Strategy videos follow Getting Started and unlock in their published order
   vm.runInNewContext(ts.transpileModule(extract(['lessonCatalog']) + '\nexports.lessons = lessonCatalog;', { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, catalogScope);
   const catalog = catalogScope.exports.lessons;
   const strategy = catalog.filter((lesson) => lesson.moduleIndex === 1);
-  assert.equal(strategy.length, 3);
+  assert.equal(strategy.length, 4);
   const lesson = strategy[0];
   assert.equal(lesson.id, 'full-stack-level-1-strategy-1');
   assert.equal(lesson.courseTitle, fullStackCourse.name);
@@ -97,9 +97,23 @@ test('Strategy videos follow Getting Started and unlock in their published order
   assert.match(thirdHtml, /Watch 80% to complete/);
   assert.match(thirdHtml, /disabled/);
   assert.doesNotMatch(thirdHtml, /self-reported|I have watched/);
+  const fourth = strategy[3];
+  assert.equal(fourth.title, 'Marketing works as a stack of five layers');
+  assert.equal(fourth.lessonIndex, 3);
+  assert.equal(fourth.globalIndex, fullStackOrientation.length + 3);
+  assert.equal(fourth.videoUrl, 'https://vimeo.com/1259114068?share=copy&fl=sv&fe=ci');
+  assert.equal(catalog[catalog.indexOf(fourth) - 1].id, third.id);
+  assert.equal(api.isLessonUnlocked(fourth, progress, catalog), false);
   progress.completedLessonIds.push(third.id);
-  assert.equal(api.getModuleLearningState(1, progress, catalog).status, 'Completed');
+  assert.equal(api.isLessonUnlocked(fourth, progress, catalog), true);
+  assert.equal(api.getModuleLearningState(1, progress, catalog).status, 'In progress');
   assert.equal(api.getCourseProgressPercent(progress, catalog), 13);
+  const fourthHtml = renderToStaticMarkup(React.createElement(api.LessonVideoStage, { lesson: fourth, courseProgress: 13, watchedPercent: 0, isCompleted: false, onProgressChange() {}, onComplete() {} }));
+  assert.match(fourthHtml, /https:\/\/player.vimeo.com\/video\/1259114068/);
+  assert.match(fourthHtml, /Watch 80% to complete/);
+  assert.match(fourthHtml, /disabled/);
+  progress.completedLessonIds.push(fourth.id);
+  assert.equal(api.getModuleLearningState(1, progress, catalog).status, 'Completed');
 });
 
 test('owner-supplied orientation videos have stable IDs and preserve their intended order', () => {
