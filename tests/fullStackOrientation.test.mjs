@@ -38,7 +38,7 @@ test('Strategy videos follow Getting Started and unlock in their published order
   vm.runInNewContext(ts.transpileModule(extract(['lessonCatalog']) + '\nexports.lessons = lessonCatalog;', { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, catalogScope);
   const catalog = catalogScope.exports.lessons;
   const strategy = catalog.filter((lesson) => lesson.moduleIndex === 1);
-  assert.equal(strategy.length, 4);
+  assert.equal(strategy.length, 5);
   const lesson = strategy[0];
   assert.equal(lesson.id, 'full-stack-level-1-strategy-1');
   assert.equal(lesson.courseTitle, fullStackCourse.name);
@@ -112,7 +112,21 @@ test('Strategy videos follow Getting Started and unlock in their published order
   assert.match(fourthHtml, /https:\/\/player.vimeo.com\/video\/1259114068/);
   assert.match(fourthHtml, /Watch 80% to complete/);
   assert.match(fourthHtml, /disabled/);
+  const fifth = strategy[4];
+  assert.equal(fifth.title, 'Meet Kopi Kart, our practice brand');
+  assert.equal(fifth.lessonIndex, 4);
+  assert.equal(fifth.globalIndex, fullStackOrientation.length + 4);
+  assert.equal(fifth.videoUrl, 'https://vimeo.com/1259202712');
+  assert.equal(catalog[catalog.indexOf(fifth) - 1].id, fourth.id);
+  assert.equal(api.isLessonUnlocked(fifth, progress, catalog), false);
   progress.completedLessonIds.push(fourth.id);
+  assert.equal(api.isLessonUnlocked(fifth, progress, catalog), true);
+  assert.equal(api.getModuleLearningState(1, progress, catalog).status, 'In progress');
+  const fifthHtml = renderToStaticMarkup(React.createElement(api.LessonVideoStage, { lesson: fifth, courseProgress: 16, watchedPercent: 0, isCompleted: false, onProgressChange() {}, onComplete() {} }));
+  assert.match(fifthHtml, /https:\/\/player.vimeo.com\/video\/1259202712/);
+  assert.match(fifthHtml, /Watch 80% to complete/);
+  assert.match(fifthHtml, /disabled/);
+  progress.completedLessonIds.push(fifth.id);
   assert.equal(api.getModuleLearningState(1, progress, catalog).status, 'Completed');
 });
 

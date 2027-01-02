@@ -1119,6 +1119,18 @@ const lessonCatalog: LessonRecord[] = [
     practice: 'Review the lesson and take notes for class.',
     resource: 'Course curriculum', resourceUrl: undefined, requiredWatchPercentage: 80,
   },
+  {
+    id: 'full-stack-level-1-meet-kopi-kart-practice-brand',
+    courseTitle: fullStackCourse.name,
+    title: 'Meet Kopi Kart, our practice brand',
+    moduleTitle: 'Level 1', moduleName: 'Strategy', moduleIndex: 1,
+    lessonIndex: 4, globalIndex: fullStackOrientation.length + 4,
+    duration: 'Video lesson',
+    videoUrl: 'https://vimeo.com/1259202712',
+    outcome: 'Meet Kopi Kart, the practice brand for class.',
+    practice: 'Review the lesson and take notes for class.',
+    resource: 'Course curriculum', resourceUrl: undefined, requiredWatchPercentage: 80,
+  },
 ];
 
 function getCourseLessons(courseTitle: string, allLessons: LessonRecord[]) {
